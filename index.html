@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353758';
+window.KIRA_V='1796353759';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353758"></script>
+<script src="shim.js?v=1796353759"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wstrip b{display:grid;place-items:center;width:36px;height:36px;margin:2px auto 0;border-radius:18px;font-size:17px;font-weight:600}
 .wstrip .on b{background:var(--acc);color:var(--accInk)}
 .wstrip .td small{color:var(--ink);font-weight:700}
+.wstrip .td:not(.on) b{box-shadow:inset 0 0 0 2px var(--acc);color:var(--ink)}
 .wstrip i{display:block;width:4px;height:4px;border-radius:2px;margin:3px auto 0}
 .wstrip i.d{background:var(--mute)}
 .wscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
