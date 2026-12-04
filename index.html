@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353179';
+window.KIRA_V='1796353515';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353179"></script>
+<script src="shim.js?v=1796353515"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -250,8 +250,8 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .cgt{position:relative}.cgt span{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--mute)}
 .cgc{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 44px);min-width:0}
 .cgc.now{background-color:#ffffff06}
-.cgev{position:absolute;border-radius:7px;background:color-mix(in srgb,var(--c) 28%,#1a1a1a);border-left:3px solid var(--c);padding:2px 4px;text-align:left;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
-.cgev b{font-size:11px;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:anywhere;hyphens:auto}
+.cgev{position:absolute;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#1c1c1c);box-shadow:0 0 0 1px #1a1a1a;border-left:3px solid var(--c);padding:2px 4px;text-align:left;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.cgev b{font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:none}
 .cgev small{font-size:10px;color:var(--mute)}
 .cgev.ad{position:static;font-size:11px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;display:block}
 .cgn{position:absolute;left:0;right:0;height:2px;background:#ff5a5a;pointer-events:none}.cgn::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
@@ -267,6 +267,7 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .pit{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}.pit b{font-weight:600}.pit small{color:var(--mute);font-size:13px}
 .pia{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.pia b{font-weight:600}.pia small{font-size:12px}
 .pib{font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--card2);color:var(--ink)}
+.cg.w7 .cgev{padding:2px 3px}.cg.w7 .cgev b{font-size:10px;font-weight:600;-webkit-line-clamp:5}
 </style>
 </head>
 <body>
@@ -551,7 +552,7 @@ const evRow=({e,from,to,tail})=>h('button',{class:'evr',on:{click:()=>openEv(e)}
   h('div',null,h('b',null,e.title),h('small',null,e.who?h('span',{class:'who'},nm('people',e.who)):null,[e.place,e.note].filter(Boolean).join(' · '))));
 const repText=e=>e.rep==='week'?(e.days||[]).map(d=>WD[d]).join(', '):e.rep==='cycle'?`каждые ${e.every} дн.`:dShort(e.date);
 // ---------- календарь ----------
-const CAL={mode:'week',at:null,who:'all',list:false};
+const CAL={mode:'3',at:null,who:'all',list:false};
 const CALW={rajan:'#7cc7e8',ademi:'#ef9a8f',common:'#9fd8a8','':'#bdb4f5'};
 function calItems(ds){return dayItems(ds).filter(x=>CAL.who==='all'||(x.e.who||'')===CAL.who)}
 function calLanes(items){
@@ -562,7 +563,7 @@ function calLanes(items){
   return {timed:ev,allday:items.filter(x=>!x.from&&!x.tail)};
 }
 function calGrid(days){
-  const H=44;const wrap=h('div',{class:'cg'});
+  const H=44;const wrap=h('div',{class:'cg'+(days.length>3?' w7':'')});
   const head=h('div',{class:'cgh',style:`grid-template-columns:40px repeat(${days.length},1fr)`},h('div'),
     days.map(ds=>h('button',{class:'cgd'+(ds===TODAY?' now':''),on:{click:()=>{CAL.mode='day';CAL.at=ds;render()}}},h('small',null,WD[wdi(ds)]),h('b',null,String(toD(ds).getDate())))));
   const all=days.map(ds=>calLanes(calItems(ds)));
@@ -571,7 +572,7 @@ function calGrid(days){
   const body=h('div',{class:'cgb',style:`grid-template-columns:40px repeat(${days.length},1fr);height:${24*H}px`});
   body.append(h('div',{class:'cgt'},Array.from({length:24},(_,i)=>h('span',{style:`top:${i*H}px`},i?pad(i)+':00':''))));
   all.forEach((x,di)=>{const col=h('div',{class:'cgc'+(days[di]===TODAY?' now':''),on:{click:ev=>{if(ev.target!==col)return;const y=ev.offsetY;const hh=Math.floor(y/H);openEv({date:days[di],rep:'once',start:pad(hh)+':00',end:pad(Math.min(23,hh+1))+':00'})}}});
-    for(const it of x.timed){const w=100/it.n;col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${it.lane*w}% + 1px);width:calc(${w}% - 2px);--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e)}},
+    for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e)}},
       h('b',null,it.e.title),(it.b-it.a)>=45&&days.length<4?h('small',null,(it.tail?'… ':it.from)+(it.to?'–'+it.to:'')):null))}
     if(days[di]===TODAY){const d=new Date();col.append(h('i',{class:'cgn',style:`top:${(d.getHours()*60+d.getMinutes())/60*H}px`}))}
     body.append(col)});
@@ -963,7 +964,7 @@ function dayView(){
       h('button',{on:{click:()=>tab('money')}},h('small',null,'Потрачено'),h('b',null,money(spent))),
       h('button',{on:{click:()=>tab('proj')}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`)))];
   const left=[],right=[];
-  left.push(sl('Расписание',h('button',{on:{click:()=>openEv({date:SD})}},'+ событие')),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
+  left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>{CAL.list=false;CAL.mode='3';CAL.at=SD;push({v:'sched'})}}},'календарь'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
   left.push(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),
     dueT.length||doneT.length?list(dueT.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===SD})),doneT.map(t=>taskCard(t,{proj:true,parent:true,noDue:true}))):h('p',{class:'empty'},'На этот день задач нет'));
   if(sugg.length)left.push(sl('✦ Можно сделать',h('button',{on:{click:()=>tab('proj')}},'все дела')),list(sugg.map(t=>taskCard(t,{proj:true,parent:true}))));
