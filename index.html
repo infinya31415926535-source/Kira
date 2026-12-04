@@ -13,7 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V=1796353758'1796353757';
+window.KIRA_V='1796353758';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
