@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353760';
+window.KIRA_V='1796353761';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353760"></script>
+<script src="shim.js?v=1796353761"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -124,6 +124,7 @@ main{position:relative;max-width:700px;margin:0 auto;padding:0 14px}
 .cash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr));gap:8px;margin-top:8px}
 .cash label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
 .li{display:flex;gap:10px;align-items:center;padding:13px 2px;border-top:1px solid var(--line);width:100%;text-align:left}
+.list>.li{padding:13px 14px}.list>.li:first-child{border-top:0}
 .li:first-child{border-top:0}.li .t{flex:1}.li .t div{font-weight:500}.li .t small{display:block;color:var(--mute);font-size:13px}
 .li.off{opacity:.45}
 .day{font-size:13px;color:var(--mute);margin:16px 4px 6px;font-weight:600}
@@ -897,6 +898,18 @@ function openGoal(){
     field('Белки · Жиры · Углеводы, г',h('div',{class:'mac'},['p','f','c'].map(k=>h('input',{type:'number',inputMode:'numeric',value:v[k],'aria-label':k,on:{input:x=>v[k]=+x.target.value||0}})))),
     actions(false,null,async()=>{try{await db.doc(ME.PB).set({goal:v});close();toast('Сохранено')}catch(e){toast('Не сохранилось')}},close));
 }
+function openDaySpend(ds){
+  const {box,close}=sheet();
+  const ops=S.ops.filter(o=>o.date===ds&&(o.type==='exp'||o.type==='inc')).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const ex=ops.filter(o=>o.type==='exp'),inc=ops.filter(o=>o.type==='inc');const tot=ex.reduce((a,o)=>a+(+o.amount||0),0);
+  const row=o=>h('button',{class:'li',on:{click:()=>{close();openOp(o)}}},h('div',{class:'t'},h('div',null,o.note||nm(o.type,o.cat)),h('small',null,[o.note?nm(o.type,o.cat):null,o.who?nm('people',o.who):null].filter(Boolean).join(' · '))),h('div',{class:'num'+(o.type==='inc'?' pos':'')},(o.type==='inc'?'+':'−')+money(o.amount)));
+  const byWho=[...new Set(ex.map(o=>o.who||''))].map(w=>[w,ex.filter(o=>(o.who||'')===w)]);
+  rc(box,h('h3',null,'Траты · '+(ds===TODAY?'сегодня':dLong(ds))),
+    h('div',{class:'fsum'},h('b',null,money(tot)),h('span',{class:'muted'},byWho.map(([w,a])=>`${w?nm('people',w):'без пометки'} ${money(a.reduce((x,o)=>x+(+o.amount||0),0))}`).join(' · '))),
+    ex.length?list(ex.map(row)):h('p',{class:'empty'},'Трат нет'),
+    inc.length?[sl('Доходы'),list(inc.map(row))]:null,
+    h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{close();openOp({date:ds})}}},'+ запись')));
+}
 function openDayFood(ds){
   const {box,close}=sheet();
   const draw=()=>{const fd=foodOf(ds),t=sumF(fd),g=H.goal||{};
@@ -1027,11 +1040,11 @@ function dayView(){
     h('div',{class:'stats'},
       h('button',{on:{click:()=>H.ready&&openDayFood(SD)}},h('small',null,'Еда'),h('b',null,kc!=null?`${kc} ккал`:'—')),
       h('button',{on:{click:()=>H.ready&&openWeight(SD)}},h('small',null,'Вес'),h('b',null,wt?wt+' кг':'—')),
-      h('button',{on:{click:()=>tab('money')}},h('small',null,'Потрачено'),h('b',null,money(spent))),
-      h('button',{on:{click:()=>tab('proj')}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`)))];
+      h('button',{on:{click:()=>openDaySpend(SD)}},h('small',null,'Потрачено'),h('b',null,money(spent))),
+      h('button',{on:{click:()=>{const e=document.getElementById('dtasks');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`)))];
   const left=[],right=[];
   left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>openDayTL(SD)}},'по часам'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
-  left.push(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),
+  left.push(Object.assign(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),{id:'dtasks'}),
     dueT.length||doneT.length?list(dueT.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===SD})),doneT.map(t=>taskCard(t,{proj:true,parent:true,noDue:true}))):h('p',{class:'empty'},'На этот день задач нет'));
   if(sugg.length)left.push(sl('✦ Можно сделать',h('button',{on:{click:()=>tab('proj')}},'все дела')),list(sugg.map(t=>taskCard(t,{proj:true,parent:true}))));
   if(ME.PB)left.push(timeFor(SD));
