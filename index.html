@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353757';
+window.KIRA_V=1796353758'1796353757';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353757"></script>
+<script src="shim.js?v=1796353758"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .wstrip .td small{color:var(--ink);font-weight:700}
 .wstrip i{display:block;width:4px;height:4px;border-radius:2px;margin:3px auto 0}
 .wstrip i.d{background:var(--mute)}
+.wscroll{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wscroll::-webkit-scrollbar{display:none}
+.wscroll .wk{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.wstrip button b{transition:background .18s,color .18s}
+.wkm{font-size:12px;color:var(--mute);text-align:center;margin:-6px 0 6px;letter-spacing:.02em}
+@media(prefers-reduced-motion:no-preference){.dIn{animation:dIn .22s cubic-bezier(.2,.8,.2,1)}.dInL{animation:dInL .22s cubic-bezier(.2,.8,.2,1)}@keyframes dIn{from{opacity:0;transform:translateX(18px)}}@keyframes dInL{from{opacity:0;transform:translateX(-18px)}}}
 main{position:relative;max-width:700px;margin:0 auto;padding:0 14px}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 4px 2px}
 .dh h2{font-size:24px;font-weight:600;margin:0;letter-spacing:-.01em}
@@ -979,11 +985,23 @@ function openTime(x){
 }
 
 // ---------- вкладка «День» ----------
+let WK=null,LSD=null,DAYANIM=0;
+const monOf=d=>addD(d,-wdi(d));
+function weekRow(mon){return h('div',{class:'wstrip wk'},[...Array(7)].map((_,i)=>{const d=addD(mon,i);const has=dayItems(d).length||S.tasks.some(t=>t.due===d&&t.status!=='done');
+  return h('button',{class:(d===SD?'on':'')+(d===TODAY?' td':''),'aria-label':dName(d),on:{click:()=>{if(d===SD)return;DAYANIM=d>SD?1:-1;SD=d;LSD=d;render()}}},h('small',null,WD[i]),h('b',null,String(toD(d).getDate())),h('i',{class:has?'d':''}))}))}
+function weekScroller(){
+  const sc=h('div',{class:'wscroll'});let busy=false,tm=0;
+  const fill=()=>{busy=true;rc(sc,weekRow(addD(WK,-7)),weekRow(WK),weekRow(addD(WK,7)));sc.scrollLeft=sc.clientWidth;requestAnimationFrame(()=>{sc.scrollLeft=sc.clientWidth;busy=false})};
+  sc.addEventListener('scroll',()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>{const w=sc.clientWidth;if(!w)return;const i=Math.round(sc.scrollLeft/w);if(i!==1&&Math.abs(sc.scrollLeft-i*w)<2){WK=addD(WK,(i-1)*7);fill();const ml=document.getElementById('wkm');if(ml)ml.textContent=wkLabel()}},90)},{passive:true});
+  rc(sc,weekRow(addD(WK,-7)),weekRow(WK),weekRow(addD(WK,7)));
+  requestAnimationFrame(()=>{busy=true;sc.scrollLeft=sc.clientWidth;requestAnimationFrame(()=>busy=false)});
+  return sc}
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const wkLabel=()=>{const a=toD(WK),b=toD(addD(WK,6));const cur=monOf(TODAY)===WK?'эта неделя · ':'';return cur+(a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}`:`${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`)};
 function dayView(){
-  const days=[...Array(7)].map((_,i)=>addD(SD,i-3));
+  if(SD!==LSD){WK=monOf(SD);LSD=SD}
   hInit();
-  rc(topEl,avatar(),h('div',{class:'wstrip'},days.map(d=>{const has=dayItems(d).length||S.tasks.some(t=>t.due===d&&t.status!=='done');
-    return h('button',{class:(d===SD?'on':'')+(d===TODAY?' td':''),'aria-label':dName(d),on:{click:()=>{SD=d;render()}}},h('small',null,WD[wdi(d)]),h('b',null,String(toD(d).getDate())),h('i',{class:has?'d':''}))})),
+  rc(topEl,avatar(),weekScroller(),
     icBtn('edit','Добавить',()=>quickAdd('day')));
   const ev=dayItems(SD);const isT=SD===TODAY;
   const dueT=S.tasks.filter(t=>t.status!=='done'&&t.due&&(t.due===SD||(isT&&t.due<TODAY))).sort((a,b)=>a.due.localeCompare(b.due)||byProj(a)-byProj(b));
@@ -991,7 +1009,7 @@ function dayView(){
   const sugg=isT?S.tasks.filter(t=>t.status==='todo'&&!t.due&&!S.tasks.some(k=>k.parent===t.id&&k.status!=='done')).sort((a,b)=>byProj(a)-byProj(b)||(a.created||0)-(b.created||0)).slice(0,5):[];
   const spent=S.ops.filter(o=>o.type==='exp'&&o.date===SD).reduce((a,o)=>a+(+o.amount||0),0);
   const kc=H.ready?sumF(foodOf(SD)).kcal:null;const wt=H.ready?(H.days[SD]||{}).weight:null;
-  const out=[h('div',{class:'dh'},h('h2',null,dLong(SD)),isT?h('span',{class:'muted'},'сегодня'):h('button',{class:'chip sm',on:{click:()=>{SD=TODAY;render()}}},'Сегодня')),
+  const out=[h('div',{class:'wkm',id:'wkm'},wkLabel()),h('div',{class:'dh'},h('h2',null,dLong(SD)),isT?h('span',{class:'muted'},'сегодня'):h('button',{class:'chip sm',on:{click:()=>{DAYANIM=TODAY>SD?1:-1;SD=TODAY;render()}}},'Сегодня')),
     h('div',{class:'stats'},
       h('button',{on:{click:()=>H.ready&&openFood({date:SD})}},h('small',null,'Еда'),h('b',null,kc!=null?`${kc} ккал`:'—')),
       h('button',{on:{click:()=>H.ready&&openWeight(SD)}},h('small',null,'Вес'),h('b',null,wt?wt+' кг':'—')),
@@ -1005,6 +1023,7 @@ function dayView(){
   if(ME.PB)left.push(timeFor(SD));
   right.push(healthForDay(SD),diaryFor(SD));
   out.push(h('div',{class:'cols'},h('div',null,left),h('div',null,right)));
+  if(DAYANIM){const d=DAYANIM;DAYANIM=0;out.forEach(n=>n&&n.classList&&n.classList.add(d>0?'dIn':'dInL'))}
   rc(app,out);
 }
 
