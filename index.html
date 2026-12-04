@@ -149,7 +149,7 @@ nav button.on{color:var(--ink);font-weight:600}
 /* листы */
 .ov{position:fixed;inset:0;z-index:10;background:#000a;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#1a1a1a;width:100%;max-width:600px;max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom))}
-.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#3a3a3a;margin:0 auto 14px}
+.sheet::before{content:"";display:block;width:48px;height:5px;border-radius:3px;background:#4a4a4a;margin:2px auto 18px;box-shadow:0 0 0 14px transparent}
 .sheet h3{margin:0 0 8px;font-size:21px;font-weight:600}
 .f{margin:13px 0}.f>label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .qrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:var(--card);margin:8px 0;text-align:left}
@@ -350,7 +350,18 @@ function render(){
 }
 
 // ---------- шаблоны ----------
-const sheet=()=>{const box=h('div',{class:'sheet'});const ov=h('div',{class:'ov',on:{click:e=>{if(e.target===ov)ov.remove()}}},box);document.body.append(ov);return{box,close:()=>ov.remove()}};
+const sheet=()=>{const box=h('div',{class:'sheet'});const ov=h('div',{class:'ov',on:{click:e=>{if(e.target===ov)ov.remove()}}},box);document.body.append(ov);
+  // смахнуть вниз, чтобы закрыть: за полоску сверху или когда окно прокручено к началу
+  let y0=0,t0=0,dy=0,drag=null;
+  box.addEventListener('touchstart',e=>{const t=e.touches[0];const top=t.clientY-box.getBoundingClientRect().top;
+    drag=(top<56||box.scrollTop<=0)?'maybe':null;y0=t.clientY;t0=Date.now();dy=0},{passive:true});
+  box.addEventListener('touchmove',e=>{if(!drag)return;dy=e.touches[0].clientY-y0;
+    if(drag==='maybe'){if(dy>6){const top=y0-box.getBoundingClientRect().top;if(top<56||box.scrollTop<=0)drag='on';else{drag=null;return}}else if(dy<-6){drag=null;return}else return}
+    e.preventDefault();box.style.transition='none';box.style.transform=`translateY(${Math.max(0,dy)}px)`;ov.style.background=`rgba(0,0,0,${Math.max(0,.66-dy/600)})`},{passive:false});
+  box.addEventListener('touchend',()=>{if(drag!=='on'){drag=null;return}drag=null;const fast=dy/(Date.now()-t0)>.6;
+    box.style.transition='transform .2s ease';
+    if(dy>110||(fast&&dy>40)){box.style.transform='translateY(100%)';setTimeout(()=>ov.remove(),180)}else{box.style.transform='';ov.style.background=''}});
+  return{box,close:()=>ov.remove()}};
 const field=(l,el)=>h('div',{class:'f'},h('label',null,l),el);
 const chips=(opts,cur,set)=>h('div',{class:'chips'},opts.map(o=>h('button',{type:'button',class:'chip'+(cur===o?' on':''),on:{click:()=>set(o)}},o)));
 const pick=(k,cur,set,extra)=>{const items=[...(extra||[]),...vis(k)];const cx=L(k).find(x=>x.id===cur);if(cx&&cx.hidden)items.push(cx);
