@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796352807';
+window.KIRA_V='1796353179';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796352807"></script>
+<script src="shim.js?v=1796353179"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -263,6 +263,10 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .cmc span{font-size:10px;line-height:1.25;border-left:2px solid var(--c);padding-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmc em{font-size:10px;color:var(--mute);font-style:normal}
 .chip[style*="--c"].on{background:color-mix(in srgb,var(--c) 35%,#1a1a1a);border-color:var(--c)}
+.pir{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.pir:last-child{border-bottom:0}
+.pit{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}.pit b{font-weight:600}.pit small{color:var(--mute);font-size:13px}
+.pia{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.pia b{font-weight:600}.pia small{font-size:12px}
+.pib{font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--card2);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -333,8 +337,8 @@ const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
 // ---------- данные ----------
-const S={ops:[],rec:[],buy:[],one:[],sched:[],proj:[],tasks:[],time:[],set:null,got:new Set()};
-const COLS=['ops','rec','buy','one','sched'];
+const S={ops:[],rec:[],buy:[],one:[],sched:[],pinc:[],proj:[],tasks:[],time:[],set:null,got:new Set()};
+const COLS=['ops','rec','buy','one','sched','pinc'];
 const ME={ready:false,owner:false,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
 async function meInit(){const cl=window.claude;const u=cl&&cl.use?await cl.use('user'):null;
   try{ME.owner=u?(await u.isOwner())===true:false;ME.uid=u&&u.id?await u.id():null}catch(e){}
@@ -988,6 +992,8 @@ function calc(m){
   c.remain=c.cats.reduce((a,k)=>a+Math.max(0,(c.plan[k]||0)-(c.fact[k]||0)),0);
   c.outsideCats=c.cats.filter(k=>!c.plan[k]);c.outside=c.outsideCats.reduce((a,k)=>a+c.fact[k],0);
   c.zap=c.rest-c.remain;c.spentPlan=c.total-c.remain;
+  c.pinc=S.pinc.filter(x=>x.kind==='monthly'?((!x.from||x.from<=m)&&(!x.to||x.to>=m)):x.month===m).map(x=>{const got=ops.filter(o=>o.type==='inc'&&o.pinc===x.id).reduce((a,o)=>a+(+o.amount||0),0);return {...x,got}});
+  c.expect=c.pinc.filter(x=>!x.got).reduce((a,x)=>a+(+x.amount||0),0);c.expectEst=c.pinc.some(x=>!x.got&&x.est);c.zap2=c.zap+c.expect;
   c.n=mDays(m);c.left=m===CUR?c.n-Number(TODAY.slice(8))+1:(m>CUR?c.n:0);c.perDay=c.left?c.remain/c.left:0;
   c.days=[];let cum=0;const upto=m===CUR?Number(TODAY.slice(8)):(m<CUR?c.n:0);
   for(let i=1;i<=c.n;i++){const ds=`${m}-${pad(i)}`;const v=ops.filter(o=>o.type==='exp'&&o.date===ds).reduce((a,o)=>a+(+o.amount||0),0);cum+=v;c.days.push({i,v,cum:i<=upto?cum:null})}
@@ -1023,7 +1029,8 @@ function moneyView(){
 }
 function mOverview(c){
   const out=[h('div',{class:'hero'},h('div',{class:'lbl'},M===CUR?'Должно быть на руках':'Остаток за месяц'),h('div',{class:'big'},money(c.rest)),
-    h('div',{class:'pills'},h('span',{class:c.zap<0?'neg':''},(c.zap<0?'не хватит на план ':'после плана останется ')+money(Math.abs(c.zap))),c.left?h('span',null,'на день '+money(c.perDay)):null,c.left?h('span',null,`ещё ${c.left} дн.`):null)),
+    h('div',{class:'pills'},h('span',{class:c.zap<0?'neg':''},(c.zap<0?'не хватит на план ':'после плана останется ')+money(Math.abs(c.zap))),c.left?h('span',null,'на день '+money(c.perDay)):null,c.left?h('span',null,`ещё ${c.left} дн.`):null),
+    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('span',null,'ожидается доходов '+est(c.expect,c.expectEst)),h('span',{class:c.zap2<0?'neg':''},'с ними '+(c.zap2<0?'не хватит ':'останется ')+est(Math.abs(c.zap2),c.expectEst))):null),
     h('div',{class:'grid'},tile('Доходы',c.inc),tile('Потрачено',c.exp),tile('Дали в долг',c.debt),tile('Отложено',c.save))];
   const accs=vis('accounts');
   if(M===CUR&&accs.length){const fact=accs.reduce((a,x)=>a+(+x.balance||0),0);const diff=fact-c.rest;
@@ -1061,6 +1068,7 @@ function mPlan(c){
     c.outside?h('p',{class:'note'},`${money(c.outside)} потрачено на статьи без лимита (${c.outsideCats.map(k=>nm('exp',k)).join(', ')}).`):null,
     sl('По статьям',h('span',null,'нажми, чтобы поменять')),withP.length?h('div',{class:'card',style:'padding:4px 16px'},withP.map(x=>{const p=c.parts[x.id];return prow(x.name,c.fact[x.id]||0,c.plan[x.id],p.est,()=>openLimit(x))})):h('p',{class:'empty'},'Лимитов пока нет'),
     noP.length?[h('div',{class:'day'},'Без лимита'),h('div',{class:'card',style:'padding:0 16px'},noP.map(x=>h('button',{class:'li',on:{click:()=>openLimit(x)}},h('div',{class:'t'},h('div',null,x.name),h('small',null,c.fact[x.id]?`потрачено ${money(c.fact[x.id])}`:'лимит не задан')),h('span',{class:'muted'},'задать'))))]:null,
+    sl('Ожидаемые доходы',h('button',{on:{click:()=>openPinc({})}},'+ добавить')),c.pinc.length?h('div',{class:'card',style:'padding:0 16px'},c.pinc.map(pincRow)):h('p',{class:'empty'},'Зарплата, стипендия, оплата заказов — что должно прийти.'),
     sl('Разовые траты в этом месяце',h('button',{on:{click:()=>openOne({})}},'+ добавить')),one.length?h('div',{class:'card',style:'padding:0 16px'},one):h('p',{class:'empty'},'Только на этот месяц: техника, праздник. Пока нет.'),
     sl('Регулярные платежи',h('button',{on:{click:()=>openRec({})}},'+ добавить')),recs.length?h('div',{class:'card',style:'padding:0 16px'},recs):h('p',{class:'empty'},'Кредит, подписки, связь — пока нет.')];
 }
@@ -1080,7 +1088,7 @@ function openOp(o,title){
   const v={type:o.type||'exp',cat:o.cat||'',amount:o.amount??'',who:o.who??(ppl[0]?ppl[0].id:''),date:o.date||(M===CUR?TODAY:M+'-01'),note:o.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});let first=true;
   const save=async()=>{const a=+String(v.amount).replace(',','.');if(!(a>0)){err.textContent='Впиши сумму';return}if(v.type!=='carry'&&!v.cat){err.textContent='Выбери статью';return}if(!v.date){err.textContent='Выбери дату';return}
-    if(await put('ops',o.id,{type:v.type,cat:v.type==='carry'?'':v.cat,amount:a,who:v.who,date:v.date,note:v.note.trim(),createdAt:o.createdAt||Date.now()})){close();toast('Записано')}};
+    if(await put('ops',o.id,{type:v.type,cat:v.type==='carry'?'':v.cat,amount:a,who:v.who,date:v.date,note:v.note.trim(),createdAt:o.createdAt||Date.now(),...(o.pinc?{pinc:o.pinc}:{})})){close();toast('Записано')}};
   const draw=()=>{const amt=h('input',{class:'amt',type:'number',inputMode:'decimal',value:v.amount,placeholder:'0','aria-label':'Сумма',on:{input:e=>v.amount=e.target.value}});
     rc(box,h('h3',null,title||(o.id?'Запись':'Новая запись')),field('Сумма',amt),
       field('Тип',chips(TYPES.map(t=>t[1]),TL[v.type],l=>{const k=TYPES.find(t=>t[1]===l)[0];if(k!==v.type){v.type=k;v.cat=k!=='carry'&&vis(k).length===1?vis(k)[0].id:''}draw()})),
@@ -1106,6 +1114,32 @@ function openRec(r){
     h('div',{class:'cash'},field('С какого',h('input',{type:'date',value:v.from,on:{input:x=>v.from=x.target.value}})),field('По какое',h('input',{type:'date',value:v.to,on:{input:x=>v.to=x.target.value}}))),
     field('Заметка',h('input',{type:'text',value:v.note,on:{input:x=>v.note=x.target.value}})),err,
     actions(!!r.id,()=>remove('rec',r.id),save,close));
+  draw();
+}
+function pincRow(x){
+  const when=x.kind==='monthly'?(x.when?x.when+' числа каждый месяц':'каждый месяц'):(x.when?x.when+' '+mName(x.month).split(' ')[0].toLowerCase():mName(x.month));
+  return h('div',{class:'pir'},h('button',{class:'pit',on:{click:()=>openPinc(x)}},h('b',null,x.name),h('small',null,[x.who?nm('people',x.who):null,when].filter(Boolean).join(' · '))),
+    h('div',{class:'pia'},h('b',{class:x.est&&!x.got?'approx':''},x.got?money(x.got):est(x.amount,x.est)),
+      x.got?h('small',{class:'pos'},'пришло ✓'):h('button',{class:'pib',on:{click:()=>gotPinc(x)}},'пришло')))}
+function gotPinc(x){openOp({type:'inc',cat:x.cat||'',amount:x.amount||'',who:x.who||'',note:x.name,pinc:x.id,date:M===CUR?TODAY:M+'-01'},'Пришёл доход')}
+function openPinc(x){
+  const v={name:x.name||'',amount:x.amount??'',est:x.est??true,who:x.who??'',cat:x.cat||'',kind:x.kind||'once',month:x.month||M,when:x.when||'',from:x.from||M,to:x.to||''};
+  const {box,close}=sheet();const err=h('div',{class:'err'});
+  const save=async()=>{if(!v.name.trim()){err.textContent='Впиши, что за доход';return}if(!(+v.amount>0)){err.textContent='Впиши сумму';return}
+    const d={name:v.name.trim(),amount:+v.amount,est:v.est,who:v.who,cat:v.cat,kind:v.kind,when:v.when.trim()};
+    if(v.kind==='monthly'){d.from=v.from;d.to=v.to}else d.month=v.month;
+    if(await put('pinc',x.id,d)){close();toast('Сохранено')}};
+  const mstep=(k)=>h('div',{class:'step'},h('button',{class:'icb','aria-label':'Раньше',on:{click:()=>{v[k]=shift(v[k]||M,-1);draw()}}},'‹'),h('b',{style:'flex:1;text-align:center'},v[k]?mName(v[k]):'без конца'),h('button',{class:'icb','aria-label':'Позже',on:{click:()=>{v[k]=shift(v[k]||M,1);draw()}}},'›'));
+  const draw=()=>rc(box,h('h3',null,x.id?'Ожидаемый доход':'Новый ожидаемый доход'),
+    field('Что',h('input',{type:'text',value:v.name,placeholder:'например, стипендия',on:{input:e=>v.name=e.target.value}})),
+    field('Сумма',h('input',{type:'number',inputMode:'numeric',value:v.amount,on:{input:e=>v.amount=e.target.value}})),
+    field('Сумма',chips(['Точная','Примерная'],v.est?'Примерная':'Точная',y=>{v.est=y==='Примерная';draw()})),
+    vis('people').length?field('Чей',pick('people',v.who,id=>{v.who=v.who===id?'':id;draw()})):null,
+    vis('inc').length?field('Статья',pick('inc',v.cat,id=>{v.cat=v.cat===id?'':id;draw()})):null,
+    field('Как часто',chips(['Один раз','Каждый месяц'],v.kind==='monthly'?'Каждый месяц':'Один раз',y=>{v.kind=y==='Каждый месяц'?'monthly':'once';draw()})),
+    field('Какого числа',h('input',{type:'text',value:v.when,placeholder:'например, 10 или 20–25',on:{input:e=>v.when=e.target.value}})),
+    v.kind==='monthly'?[field('С какого месяца',mstep('from')),field('По какой',h('div',null,mstep('to'),v.to?h('button',{class:'btn ghost',style:'margin-top:6px;width:100%',on:{click:()=>{v.to='';draw()}}},'Без конца'):null))]:field('Месяц',mstep('month')),err,
+    actions(!!x.id,()=>remove('pinc',x.id),save,close));
   draw();
 }
 function openOne(x){
