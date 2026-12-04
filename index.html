@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353765';
+window.KIRA_V='1796353766';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353765"></script>
+<script src="shim.js?v=1796353766"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -559,6 +559,7 @@ function openImport(){
 function occurs(e,ds){
   if(!e.date||ds<e.date||(e.until&&ds>e.until))return false;
   if(e.rep==='once')return ds===e.date;
+  if(e.skip&&e.skip.includes(ds))return false;
   if(e.rep==='cycle')return diffD(ds,e.date)%Math.max(1,+e.every||1)===0;
   return (e.days||[]).includes(wdi(ds));
 }
@@ -597,7 +598,7 @@ function calGrid(days){
   const body=h('div',{class:'cgb',style:`grid-template-columns:40px repeat(${days.length},1fr);height:${24*H}px`});
   body.append(h('div',{class:'cgt'},Array.from({length:24},(_,i)=>h('span',{style:`top:${i*H}px`},i?pad(i)+':00':''))));
   all.forEach((x,di)=>{const col=h('div',{class:'cgc'+(days[di]===TODAY?' now':''),on:{click:ev=>{if(ev.target!==col)return;const y=ev.offsetY;const hh=Math.floor(y/H);openEv({date:days[di],rep:'once',start:pad(hh)+':00',end:pad(Math.min(23,hh+1))+':00'})}}});
-    for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e)}},
+    for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e,days[di])}},
       h('b',null,it.e.title),(it.b-it.a)>=45&&days.length<4?h('small',null,(it.tail?'… ':it.from)+(it.to?'–'+it.to:'')):null))}
     if(days[di]===TODAY){const d=new Date();col.append(h('i',{class:'cgn',style:`top:${(d.getHours()*60+d.getMinutes())/60*H}px`}))}
     body.append(col)});
@@ -622,13 +623,13 @@ function openDayTL(ds){
       hrs.map(i=>h('div',{class:'tlh',style:`top:${(i-from)*H}px`},h('span',null,pad(i)+':00'),h('i'))),
       hrs.map(i=>h('button',{class:'tlslot',style:`top:${(i-from)*H}px;height:${H}px`,'aria-label':'Добавить в '+pad(i)+':00',on:{click:()=>{close();openEv({date:ds,rep:'once',start:pad(i)+':00',end:pad(Math.min(23,i+1))+':00'})}}})),
       timed.map(it=>{const top=(it.a/60-from)*H+6,ht=Math.max(34,(it.b-it.a)/60*H-12);const off=Math.min(it.lane*18,54);
-        return h('button',{class:'tle'+(ht<48?' one':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);z-index:${2+it.lane};--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e)}}},
+        return h('button',{class:'tle'+(ht<48?' one':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);z-index:${2+it.lane};--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e,ds)}}},
           h('b',null,it.e.title),h('small',null,it.tail?'до '+it.to:(it.from+(it.to?'–'+it.to:''))))}),
       ds===TODAY?(()=>{const d=new Date();const m=d.getHours()*60+d.getMinutes();return m>=from*60?h('i',{class:'tln',style:`top:${(m/60-from)*H}px`}):null})():null);
     rc(box,h('div',{class:'tlhd'},h('button',{class:'icb','aria-label':'Предыдущий день',on:{click:()=>{ds=addD(ds,-1);draw()}}},ic('back')),
         h('b',null,toD(ds).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),
         h('button',{class:'icb','aria-label':'Следующий день',on:{click:()=>{ds=addD(ds,1);draw()}}},ic('chev'))),
-      allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
+      allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e,ds)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
       grid,h('button',{class:'btn ghost',style:'width:100%;margin-top:10px',on:{click:()=>{close();CAL.list=false;CAL.mode='3';CAL.at=ds;push({v:'sched'})}}},'Открыть календарь'));
     const n=(ds===TODAY?new Date().getHours():(timed[0]?Math.floor(timed[0].a/60):from))-from;setTimeout(()=>{box.scrollTop=Math.max(0,n-1)*H},0)};
   draw();
@@ -656,11 +657,11 @@ function schedListView(){
   out.push(h('button',{class:'btn ghost add',on:{click:()=>openEv({date:TODAY})}},'+ Добавить в расписание'));
   rc(app,out);
 }
-function openEv(e){
+function openEv(e,day){day=day||SD;
   const v={title:e.title||'',who:e.who??'',kind:e.kind||'other',rep:e.rep||(e.id?'week':'once'),days:[...(e.days||[wdi(e.date||SD)])],every:e.every||2,date:e.date||SD,until:e.until||'',start:e.start||'',end:e.end||'',place:e.place||'',note:e.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});
   const save=async()=>{if(!v.title.trim()){err.textContent='Впиши название';return}if(v.rep==='week'&&!v.days.length){err.textContent='Выбери дни недели';return}if(!v.date){err.textContent='Укажи дату';return}
-    if(await put('sched',e.id,{title:v.title.trim(),who:v.who,kind:v.kind,rep:v.rep,days:v.rep==='week'?[...v.days].sort():[],every:v.rep==='cycle'?Math.max(1,+v.every||1):null,date:v.date,until:v.rep==='once'?'':v.until,start:v.start,end:v.end,place:v.place.trim(),note:v.note.trim()})){close();toast('Сохранено')}};
+    if(await put('sched',e.id,{title:v.title.trim(),who:v.who,kind:v.kind,rep:v.rep,days:v.rep==='week'?[...v.days].sort():[],every:v.rep==='cycle'?Math.max(1,+v.every||1):null,date:v.date,until:v.rep==='once'?'':v.until,start:v.start,end:v.end,place:v.place.trim(),note:v.note.trim(),skip:(e.skip||[]).filter(d=>d>=addD(TODAY,-60))})){close();toast('Сохранено')}};
   const draw=()=>rc(box,h('h3',null,e.id?'Событие':'Новое событие'),
     field('Название',h('input',{type:'text',value:v.title,placeholder:'например, Эргономика',on:{input:x=>v.title=x.target.value}})),
     vis('people').length?field('Чьё',pick('people',v.who,id=>{v.who=v.who===id?'':id;draw()})):null,
@@ -673,6 +674,7 @@ function openEv(e){
     h('div',{class:'cash'},field(v.rep==='once'?'Дата':v.rep==='cycle'?'Первый день':'С какого',h('input',{type:'date',value:v.date,on:{input:x=>v.date=x.target.value}})),v.rep!=='once'?field('По какое',h('input',{type:'date',value:v.until,on:{input:x=>v.until=x.target.value}})):null),
     field('Место',h('input',{type:'text',value:v.place,placeholder:'необязательно',on:{input:x=>v.place=x.target.value}})),
     field('Заметка',h('input',{type:'text',value:v.note,placeholder:'преподаватель, что взять…',on:{input:x=>v.note=x.target.value}})),err,
+    e.id&&e.rep!=='once'&&occurs(e,day)?h('button',{class:'btn ghost',style:'width:100%;margin:4px 0 8px',on:{click:async()=>{if(await put('sched',e.id,{...clean(e),skip:[...(e.skip||[]),day]})){close();toast('Убрал на '+dShort(day))}}}},'Убрать только на '+dShort(day)):null,
     actions(!!e.id,()=>remove('sched',e.id),save,close));
   draw();
 }
