@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353764';
+window.KIRA_V='1796353765';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353764"></script>
+<script src="shim.js?v=1796353765"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1028,7 +1028,8 @@ function weekScroller(){
   const fill=()=>{busy=true;rc(sc,weekRow(addD(WK,-7)),weekRow(WK),weekRow(addD(WK,7)));sc.scrollLeft=sc.clientWidth;requestAnimationFrame(()=>{sc.scrollLeft=sc.clientWidth;busy=false})};
   sc.addEventListener('scroll',()=>{if(busy)return;clearTimeout(tm);tm=setTimeout(()=>{const w=sc.clientWidth;if(!w)return;const i=Math.round(sc.scrollLeft/w);if(i!==1&&Math.abs(sc.scrollLeft-i*w)<2){WK=addD(WK,(i-1)*7);fill();const ml=document.getElementById('wkm');if(ml)ml.textContent=wkLabel()}},90)},{passive:true});
   rc(sc,weekRow(addD(WK,-7)),weekRow(WK),weekRow(addD(WK,7)));
-  requestAnimationFrame(()=>{busy=true;sc.scrollLeft=sc.clientWidth;requestAnimationFrame(()=>busy=false)});
+  const ctr=()=>{if(!sc.clientWidth)return;busy=true;sc.scrollLeft=sc.clientWidth;requestAnimationFrame(()=>busy=false)};
+  requestAnimationFrame(ctr);if(window.ResizeObserver)new ResizeObserver(ctr).observe(sc);
   return sc}
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const wkLabel=()=>{const a=toD(WK),b=toD(addD(WK,6));const cur=monOf(TODAY)===WK?'эта неделя · ':'';return cur+(a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}`:`${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`)};
@@ -1045,7 +1046,7 @@ function dayView(){
   const kc=H.ready?sumF(foodOf(SD)).kcal:null;const wt=H.ready?(H.days[SD]||{}).weight:null;
   const out=[h('div',{class:'wkm',id:'wkm'},wkLabel()),h('div',{class:'dh'},h('h2',null,dLong(SD)),isT?h('span',{class:'muted'},'сегодня'):h('button',{class:'chip sm',on:{click:()=>{DAYANIM=TODAY>SD?1:-1;SD=TODAY;render()}}},'Сегодня')),
     h('div',{class:'stats'},
-      h('button',{on:{click:()=>H.ready&&openDayFood(SD)}},h('small',null,'Еда'),h('b',null,kc!=null?`${kc} ккал`:'—')),
+      h('button',{on:{click:()=>H.ready&&openDayFood(SD)}},h('small',null,'Еда, ккал'),h('b',null,kc!=null?String(kc):'—')),
       h('button',{on:{click:()=>H.ready&&openWeight(SD)}},h('small',null,'Вес'),h('b',null,wt?wt+' кг':'—')),
       h('button',{on:{click:()=>openDaySpend(SD)}},h('small',null,'Потрачено'),h('b',null,money(spent))),
       h('button',{on:{click:()=>{const e=document.getElementById('dtasks');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`)))];
