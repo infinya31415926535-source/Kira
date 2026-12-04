@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353515';
+window.KIRA_V='1796353757';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353515"></script>
+<script src="shim.js?v=1796353757"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -250,7 +250,7 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .cgt{position:relative}.cgt span{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--mute)}
 .cgc{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 44px);min-width:0}
 .cgc.now{background-color:#ffffff06}
-.cgev{position:absolute;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#1c1c1c);box-shadow:0 0 0 1px #1a1a1a;border-left:3px solid var(--c);padding:2px 4px;text-align:left;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.cgev{position:absolute;border-radius:7px;background:#2b2b2b;box-shadow:0 0 0 1px #1a1a1a;border-left:3px solid var(--c);padding:2px 4px;text-align:left;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
 .cgev b{font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:none}
 .cgev small{font-size:10px;color:var(--mute)}
 .cgev.ad{position:static;font-size:11px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;display:block}
@@ -268,6 +268,19 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .pia{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.pia b{font-weight:600}.pia small{font-size:12px}
 .pib{font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--card2);color:var(--ink)}
 .cg.w7 .cgev{padding:2px 3px}.cg.w7 .cgev b{font-size:10px;font-weight:600;-webkit-line-clamp:5}
+.tlsheet{height:92vh;height:92dvh}
+.tlhd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tlhd b{flex:1;text-align:center;font-weight:600;font-size:16px}
+.tlad{display:flex;flex-direction:column;gap:6px;margin:0 0 10px 64px}
+.tl{position:relative}
+.tlh{position:absolute;left:0;right:0;height:0}.tlh span{position:absolute;left:0;top:-8px;width:52px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tlh i{position:absolute;left:64px;right:0;top:0;border-top:1px solid #2c2c2c}
+.tlslot{position:absolute;left:64px;right:0;background:none}
+.tle{position:absolute;right:0;background:#2b2b2b;border-radius:12px;padding:7px 12px 7px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden;box-shadow:0 0 0 1px #1a1a1a;color:var(--ink)}
+.tle::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--c)}
+.tle b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:12px;color:var(--mute)}
+.tle.one{flex-direction:row;align-items:center;justify-content:space-between;padding-top:0;padding-bottom:0}
+.tle.ad{position:relative;right:auto}
+.tln{position:absolute;left:58px;right:0;height:2px;background:#ff5a5a;z-index:20;pointer-events:none}.tln::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
 </style>
 </head>
 <body>
@@ -586,6 +599,27 @@ function calMonth(ds){
   return h('div',{class:'cm'},WD.map(w=>h('small',{class:'cmw'},w)),cells.map(x=>{const its=calItems(x).sort((a,b)=>(a.from||'').localeCompare(b.from||''));
     return h('button',{class:'cmc'+(toD(x).getMonth()!==m?' out':'')+(x===TODAY?' now':''),on:{click:()=>{CAL.mode='day';CAL.at=x;render()}}},h('b',null,String(toD(x).getDate())),
       its.slice(0,3).map(it=>h('span',{style:`--c:${CALW[it.e.who||'']||'#888'}`},it.e.title)),its.length>3?h('em',null,'+'+(its.length-3)):null)}));
+}
+function openDayTL(ds){
+  const {box,close}=sheet();box.classList.add('tlsheet');const H=76;
+  const draw=()=>{
+    const {timed,allday}=calLanes(dayItems(ds));
+    const first=timed.length?Math.min(...timed.map(x=>Math.floor(x.a/60))):8;const from=Math.max(0,Math.min(first,8));
+    const hrs=[];for(let i=from;i<24;i++)hrs.push(i);
+    const grid=h('div',{class:'tl',style:`height:${(24-from)*H+20}px`},
+      hrs.map(i=>h('div',{class:'tlh',style:`top:${(i-from)*H}px`},h('span',null,pad(i)+':00'),h('i'))),
+      hrs.map(i=>h('button',{class:'tlslot',style:`top:${(i-from)*H}px;height:${H}px`,'aria-label':'Добавить в '+pad(i)+':00',on:{click:()=>{close();openEv({date:ds,rep:'once',start:pad(i)+':00',end:pad(Math.min(23,i+1))+':00'})}}})),
+      timed.map(it=>{const top=(it.a/60-from)*H+6,ht=Math.max(34,(it.b-it.a)/60*H-12);const off=Math.min(it.lane*18,54);
+        return h('button',{class:'tle'+(ht<48?' one':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);z-index:${2+it.lane};--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e)}}},
+          h('b',null,it.e.title),h('small',null,it.tail?'до '+it.to:(it.from+(it.to?'–'+it.to:''))))}),
+      ds===TODAY?(()=>{const d=new Date();const m=d.getHours()*60+d.getMinutes();return m>=from*60?h('i',{class:'tln',style:`top:${(m/60-from)*H}px`}):null})():null);
+    rc(box,h('div',{class:'tlhd'},h('button',{class:'icb','aria-label':'Предыдущий день',on:{click:()=>{ds=addD(ds,-1);draw()}}},ic('back')),
+        h('b',null,toD(ds).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),
+        h('button',{class:'icb','aria-label':'Следующий день',on:{click:()=>{ds=addD(ds,1);draw()}}},ic('chev'))),
+      allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${CALW[it.e.who||'']||'#f3f3f3'}`,on:{click:()=>{close();openEv(it.e)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
+      grid,h('button',{class:'btn ghost',style:'width:100%;margin-top:10px',on:{click:()=>{close();CAL.list=false;CAL.mode='3';CAL.at=ds;push({v:'sched'})}}},'Открыть календарь'));
+    const n=(ds===TODAY?new Date().getHours():(timed[0]?Math.floor(timed[0].a/60):from))-from;setTimeout(()=>{box.scrollTop=Math.max(0,n-1)*H},0)};
+  draw();
 }
 function calView(){
   const at=CAL.at||TODAY;const md=CAL.mode;
@@ -964,7 +998,7 @@ function dayView(){
       h('button',{on:{click:()=>tab('money')}},h('small',null,'Потрачено'),h('b',null,money(spent))),
       h('button',{on:{click:()=>tab('proj')}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`)))];
   const left=[],right=[];
-  left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>{CAL.list=false;CAL.mode='3';CAL.at=SD;push({v:'sched'})}}},'календарь'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
+  left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>openDayTL(SD)}},'по часам'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
   left.push(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),
     dueT.length||doneT.length?list(dueT.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===SD})),doneT.map(t=>taskCard(t,{proj:true,parent:true,noDue:true}))):h('p',{class:'empty'},'На этот день задач нет'));
   if(sugg.length)left.push(sl('✦ Можно сделать',h('button',{on:{click:()=>tab('proj')}},'все дела')),list(sugg.map(t=>taskCard(t,{proj:true,parent:true}))));
