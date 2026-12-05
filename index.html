@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353780';
+window.KIRA_V='1796478800';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353780"></script>
+<script src="shim.js?v=1796478800"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -178,7 +178,7 @@ nav button.on{color:var(--ink);font-weight:600}
 .cal .hd{font-size:11px;color:var(--mute);padding:4px 0}
 .cal .c{border-radius:12px;padding:7px 0 5px;font-size:14px;min-height:42px;border:1px solid transparent;text-align:center}
 .cal .c.td{border-color:#ffffff55}.cal .c.per{background:#ef6a5f40}.cal .c.pred{background:#ef6a5f18;border:1px dashed #ef6a5f66}
-.cal .c i{display:block;width:6px;height:6px;border-radius:3px;margin:3px auto 0}.cal .c i.on{background:var(--acc)}
+.cal .c .dts{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}.cal .c .dts i{width:6px;height:6px;border-radius:3px;background:var(--acc)}
 .qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.qa .btn{font-size:14px;line-height:1.2;min-height:58px}
 .pin{display:flex;gap:12px;justify-content:center;margin:18px 0}.pin span{width:14px;height:14px;border-radius:7px;border:1.5px solid var(--mute)}.pin span.f{background:var(--ink);border-color:var(--ink)}
 .kp{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}.kp button{height:72px;border-radius:36px;background:var(--card);font-size:24px;text-align:center}
@@ -1644,8 +1644,8 @@ function intimView(){
   const ci=cycleInfo();const E=[...P.data.entries].sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
   const m=P.cm;const off=wdi(m+'-01');const n=mDays(m);
   const cells=WD.map(d=>h('div',{class:'hd'},d));for(let i=0;i<off;i++)cells.push(h('div'));
-  for(let d=1;d<=n;d++){const ds=`${m}-${pad(d)}`;const cl=E.some(e=>e.date===ds&&e.kind==='close');
-    cells.push(h('button',{class:'c'+(ci.per.has(ds)?' per':ci.pred.has(ds)?' pred':'')+(ds===TODAY?' td':''),on:{click:()=>openIn({date:ds})}},String(d),h('i',{class:cl?'on':''})))}
+  for(let d=1;d<=n;d++){const ds=`${m}-${pad(d)}`;const cl=E.filter(e=>e.date===ds&&e.kind==='close').length;
+    cells.push(h('button',{class:'c'+(ci.per.has(ds)?' per':ci.pred.has(ds)?' pred':'')+(ds===TODAY?' td':''),on:{click:()=>openIn({date:ds})}},String(d),h('span',{class:'dts'},Array.from({length:Math.min(cl,4)},()=>h('i')))))}
   const thisM=E.filter(e=>e.date.startsWith(CUR)&&e.kind==='close').length;
   rc(app,
     h('div',{class:'hero',style:'text-align:left'},h('div',{class:'lbl'},'Видите только вы двое'),h('div',{class:'big',style:'white-space:normal;font-size:clamp(28px,8vw,40px);margin-bottom:8px'},ci.last?(ci.onNow?`Месячные, день ${ci.day}`:`День цикла ${ci.day}`):'Цикл не отмечен'),
