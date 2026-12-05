@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353778';
+window.KIRA_V='1796353779';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353778"></script>
+<script src="shim.js?v=1796353779"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -224,6 +224,8 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .fold{padding:14px 16px;margin-bottom:8px}.fold summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer}.fold summary::-webkit-details-marker{display:none}.fold summary span::after{content:' ›';color:var(--mute)}.fold[open] summary span::after{content:' ⌄'}
 .prj{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border-top:1px solid var(--line);color:var(--ink)}.prj:first-child{border-top:0}.prj .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.prh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.prh b{font-weight:600;font-size:16px}.prh small{color:var(--mute);font-size:13px}.prj .meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.pbar{display:block;height:3px;border-radius:2px;background:#ffffff14;overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;background:var(--ink);opacity:.55}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border-radius:20px;padding:14px;min-height:130px;color:var(--ink)}.pcard .pci{font-size:24px}.pcard b{font-size:15px;font-weight:600;line-height:1.2}.pcard small{color:var(--mute);font-size:12px}.pcard .pcn{color:var(--mute);font-size:12px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.pcard .bar{height:4px}
+.flow{display:flex;flex-direction:column;gap:2px}.fr{display:grid;grid-template-columns:108px 1fr 98px;gap:10px;align-items:center;padding:6px 0;font-size:14px;color:var(--ink);text-align:left;width:100%}.fr .fl{color:var(--mute)}.fr .fb{height:8px;border-radius:4px;background:#ffffff0d;overflow:hidden}.fr .fb i{display:block;height:100%;border-radius:4px}.fr .fb i.in{background:#6fcf97}.fr .fb i.out{background:#8c8c8c}.fr .fb i.base{background:var(--ink);opacity:.8}.fr .fv{font-weight:600;font-size:14px;text-align:right;white-space:nowrap}.fr.tot{border-top:1px solid #ffffff1a;margin-top:4px;padding-top:10px}.fr.tot .fl{color:var(--ink);font-weight:600}
+.fnext{display:flex;justify-content:space-between;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);color:var(--ink);font-size:14px;text-align:left}.fnext span{color:var(--mute)}.fnext b{white-space:nowrap;margin-left:10px}
 .hrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .stats button{background:var(--card);border-radius:14px;padding:9px 10px;text-align:left}
@@ -1358,10 +1360,15 @@ function moneyView(){
 }
 function mOverview(c){
   const hasPlan=c.total>0;
-  const out=[h('div',{class:'hero'},h('div',{class:'lbl'},M===CUR?'Должно быть на руках':'Остаток за месяц'),h('div',{class:'big'},money(c.rest)),
-    hasPlan||c.left?h('div',{class:'pills'},hasPlan?h('span',null,(c.zap<0?'на план не хватает ':'после плана останется ')+money(Math.abs(c.zap))):null,c.left?h('span',null,`до конца месяца ${c.left} дн.`):null):null,
-    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('button',{class:'pillb',on:{click:()=>openExpect(c)}},'ожидается доходов '+est(c.expect,c.expectEst)+' ›'),h('span',null,'с ними будет '+est(c.rest+c.expect,c.expectEst))):null),
-    h('div',{class:'grid'},tile('Доходы',c.inc),tile('Потрачено',c.exp),tile('Дали в долг',c.debt),tile('Отложено',c.save))];
+  const flow=[['Было на 1-е',c.carry,'carry',null],['Пришло',c.inc,'inc','inc'],['Потрачено',-c.exp,'exp','exp'],['Дали в долг',-c.debt,'debt','debt'],['Отложено',-c.save,'save','save']].filter(x=>x[1]||x[2]==='carry'||x[2]==='exp');
+  const fmx=Math.max(1,...flow.map(x=>Math.abs(x[1])),Math.abs(c.rest));
+  const go=t=>{if(!t)return;OF=t;R.mt='ops';setHash();render()};
+  const out=[h('div',{class:'hero',style:'text-align:left'},
+    h('div',{class:'lbl'},M===CUR?'Сейчас должно быть на руках':'Осталось за месяц'),h('div',{class:'big',style:'margin-bottom:2px'},money(c.rest)),
+    h('div',{class:'muted',style:'font-size:13px;margin-bottom:12px'},M===CUR?'все карты и наличные вместе, по записям':'по записям за месяц'),
+    h('div',{class:'flow'},flow.map(([l,v,k,t])=>h(t?'button':'div',{class:'fr',on:t?{click:()=>go(t)}:null},h('span',{class:'fl'},(v>0&&k!=='carry'?'+ ':v<0?'− ':'')+l),h('span',{class:'fb'},h('i',{class:v<0?'out':k==='carry'?'base':'in',style:`width:${Math.max(1.5,Math.abs(v)/fmx*100)}%`})),h('b',{class:'fv'},money(Math.abs(v))))),
+      h('div',{class:'fr tot'},h('span',{class:'fl'},'= Сейчас'),h('span',{class:'fb'},h('i',{class:'base',style:`width:${Math.max(1.5,Math.abs(c.rest)/fmx*100)}%`})),h('b',{class:'fv'},money(c.rest)))),
+    c.expect?h('button',{class:'fnext',on:{click:()=>openExpect(c)}},h('span',null,'Ещё ожидается в этом месяце'),h('b',null,'+'+est(c.expect,c.expectEst)+' ›')):null)];
   const tl=timeline(c);if(tl)out.push(...tl);
   out.push(...scenarios(c),...analytics(c));
   const cats=Object.keys(c.fact).filter(k=>c.fact[k]>0).sort((a,b)=>c.fact[b]-c.fact[a]);const mx=cats.length?c.fact[cats[0]]:0;
