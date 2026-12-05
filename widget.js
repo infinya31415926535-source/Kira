@@ -102,82 +102,139 @@ async function load() {
 }
 
 // ---------- отрисовка ----------
-function bar(v, max, color, w = 120) {
+const RF = n => (Font.boldRoundedSystemFont ? Font.boldRoundedSystemFont(n) : Font.boldSystemFont(n));
+const MF = n => (Font.mediumRoundedSystemFont ? Font.mediumRoundedSystemFont(n) : Font.mediumSystemFont(n));
+const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WDN = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+function ring(v, max, color, big, small, S = 64) {
   const dc = new DrawContext();
-  dc.size = new Size(w, 6); dc.opaque = false; dc.respectScreenScale = true;
-  const p = new Path(); p.addRoundedRect(new Rect(0, 0, w, 6), 3, 3);
-  dc.addPath(p); dc.setFillColor(C.bar); dc.fillPath();
+  dc.size = new Size(S * 3, S * 3); dc.opaque = false; dc.respectScreenScale = false;
+  const k = 3, lw = 6.5 * k, r = (S * k - lw) / 2, c = S * k / 2;
+  dc.setLineWidth(lw);
+  dc.setStrokeColor(new Color('#ffffff', 0.09));
+  const bg = new Path(); bg.addEllipse(new Rect(lw / 2, lw / 2, S * k - lw, S * k - lw)); dc.addPath(bg); dc.strokePath();
   const f = Math.max(0, Math.min(1, max ? v / max : 0));
-  if (f > 0) { const q = new Path(); q.addRoundedRect(new Rect(0, 0, Math.max(6, w * f), 6), 3, 3); dc.addPath(q); dc.setFillColor(color); dc.fillPath(); }
+  if (f > 0) {
+    const pts = [], n = Math.max(2, Math.round(120 * f));
+    for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + 2 * Math.PI * f * i / n; pts.push(new Point(c + r * Math.cos(a), c + r * Math.sin(a))); }
+    const p = new Path(); p.addLines(pts); dc.addPath(p); dc.setStrokeColor(color); dc.strokePath();
+    for (const pt of [pts[0], pts[pts.length - 1]]) { const d = new Path(); d.addEllipse(new Rect(pt.x - lw / 2, pt.y - lw / 2, lw, lw)); dc.addPath(d); dc.setFillColor(color); dc.fillPath(); }
+  }
+  dc.setTextAlignedCenter();
+  dc.setFont(RF(big.length > 4 ? 15 * k : 17 * k)); dc.setTextColor(C.text);
+  dc.drawTextInRect(big, new Rect(0, c - 13 * k, S * k, 20 * k));
+  dc.setFont(MF(9 * k)); dc.setTextColor(C.mute);
+  dc.drawTextInRect(small, new Rect(0, c + 5 * k, S * k, 12 * k));
   return dc.getImage();
 }
 
-function txt(st, s, size, color = C.text, bold = false) {
+function txt(st, s, size, color = C.text, font) {
   const t = st.addText(s);
-  t.font = bold ? Font.boldSystemFont(size) : Font.systemFont(size);
-  t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.7;
+  t.font = font || Font.systemFont(size);
+  t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.65;
   return t;
 }
 
-function stat(st, label, value, sub, prog, color, w) {
-  const s = st.addStack(); s.layoutVertically(); s.spacing = 2;
-  txt(s, label, 11, C.mute);
-  const r = s.addStack(); r.bottomAlignContent();
-  txt(r, value, 17, C.text, true);
-  if (sub) { r.addSpacer(3); txt(r, sub, 11, C.mute); }
-  if (prog != null) { const im = s.addImage(bar(prog[0], prog[1], color, w)); im.imageSize = new Size(w, 6); }
-  return s;
+function bg(w) {
+  const g = new LinearGradient();
+  g.colors = [new Color('#1d1830'), new Color('#0e0e11')];
+  g.locations = [0, 1];
+  g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
+  w.backgroundGradient = g;
 }
 
-function evLine(st, e) {
-  const r = st.addStack(); r.centerAlignContent(); r.spacing = 6;
-  txt(r, e.start || '—', 12, C.acc, true).font = Font.boldMonospacedSystemFont(12);
-  txt(r, e.title || '', 12, C.text);
+function ringBox(st, img, label, S) {
+  const b = st.addStack(); b.layoutVertically(); b.centerAlignContent();
+  const i = b.addImage(img); i.imageSize = new Size(S, S);
+  b.addSpacer(4);
+  const l = b.addStack(); l.size = new Size(S, 0); l.centerAlignContent();
+  txt(l, label, 10, C.mute, MF(10));
+}
+
+function chip(st, label, color) {
+  const c = st.addStack(); c.setPadding(2, 6, 2, 6); c.cornerRadius = 6;
+  c.backgroundColor = new Color(color.hex, 0.18);
+  txt(c, label, 11, color, Font.boldMonospacedSystemFont(11));
+  return c;
+}
+
+function events(st, D, max) {
+  const ev = D.events.slice(0, max);
+  if (!ev.length) { txt(st, 'Больше ничего', 12, C.mute, MF(12)); return; }
+  ev.forEach(e => {
+    const r = st.addStack(); r.centerAlignContent(); r.spacing = 7;
+    if (e.start) chip(r, e.start, C.acc); else chip(r, ' · ', C.mute);
+    txt(r, e.title || '', 13, C.text, MF(13));
+    st.addSpacer(5);
+  });
+}
+
+function header(st, right) {
+  const h = st.addStack(); h.centerAlignContent();
+  txt(h, `${WDN[wdi(TODAY)]}, ${now.getDate()} ${MON[now.getMonth()]}`, 12, C.mute, Font.semiboldSystemFont(12));
+  h.addSpacer();
+  if (right) txt(h, right, 12, C.mute, Font.semiboldSystemFont(12));
 }
 
 function build(D, fam) {
   const w = new ListWidget();
-  w.backgroundColor = C.bg; w.url = SITE;
-  w.setPadding(14, 14, 14, 14);
+  bg(w); w.url = SITE;
   w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
   const over = D.kcal > D.goal.kcal;
+  const kc = over ? C.warn : C.acc;
+  const med = D.med ? Math.round(D.med / 60) + ' мин' : '—';
 
   if (fam === 'small') {
-    w.url = SITE + '#health';
-    txt(w, 'Сегодня', 12, C.mute, true); w.addSpacer(6);
-    stat(w, 'Еда', String(D.kcal), `из ${D.goal.kcal}`, [D.kcal, D.goal.kcal], over ? C.warn : C.acc, 120); w.addSpacer(8);
-    stat(w, 'Вода', liters(D.water), null, [D.water, WATER_GOAL], C.water, 120); w.addSpacer();
-    txt(w, 'Потрачено ' + money(D.spent), 11, C.mute);
+    w.setPadding(14, 14, 14, 14); w.url = SITE + '#health';
+    header(w);
+    w.addSpacer();
+    const r = w.addStack(); r.addSpacer();
+    const i = r.addImage(ring(D.kcal, D.goal.kcal, kc, String(D.kcal), 'из ' + D.goal.kcal, 78)); i.imageSize = new Size(78, 78);
+    r.addSpacer();
+    w.addSpacer();
+    const b = w.addStack(); b.centerAlignContent();
+    txt(b, '💧 ' + liters(D.water), 12, C.water, MF(12)); b.addSpacer();
+    txt(b, money(D.spent), 12, C.mute, MF(12));
     return w;
   }
 
+  w.setPadding(14, 16, 14, 16);
   const top = w.addStack(); top.layoutHorizontally();
-  const L = top.addStack(); L.layoutVertically(); L.spacing = 8;
-  txt(L, 'Сегодня', 12, C.mute, true);
-  stat(L, 'Еда, ккал', String(D.kcal), `/ ${D.goal.kcal}`, [D.kcal, D.goal.kcal], over ? C.warn : C.acc, 110);
-  stat(L, 'Вода', liters(D.water), null, [D.water, WATER_GOAL], C.water, 110);
-  const r2 = L.addStack(); r2.spacing = 14;
-  stat(r2, 'Медитация', D.med ? Math.round(D.med / 60) + ' мин' : '—');
-  stat(r2, 'Потрачено', money(D.spent));
-  top.addSpacer(14);
+  const L = top.addStack(); L.layoutVertically();
+  header(L);
+  L.addSpacer(8);
+  const rings = L.addStack(); rings.spacing = 12;
+  ringBox(rings, ring(D.kcal, D.goal.kcal, kc, String(D.kcal), 'ккал', 62), 'из ' + D.goal.kcal, 62);
+  ringBox(rings, ring(D.water, WATER_GOAL, C.water, (D.water / 1000).toFixed(1).replace('.', ','), 'литра', 62), 'из 2,5 л', 62);
+  L.addSpacer(8);
+  const st = L.addStack(); st.spacing = 10;
+  txt(st, '🧘 ' + med, 12, C.text, MF(12));
+  txt(st, '₸ ' + money(D.spent).replace(' ₸', ''), 12, C.text, MF(12));
 
-  const R = top.addStack(); R.layoutVertically(); R.spacing = 5;
-  txt(R, 'Дальше', 12, C.mute, true);
-  const ev = D.events.slice(0, fam === 'large' ? 5 : 4);
-  if (ev.length) ev.forEach(e => evLine(R, e)); else txt(R, 'Свободно', 12, C.mute);
+  top.addSpacer(16);
+  const R = top.addStack(); R.layoutVertically();
+  txt(R, 'ДАЛЬШЕ', 10, C.mute, Font.semiboldSystemFont(10));
+  R.addSpacer(8);
+  events(R, D, fam === 'large' ? 5 : 4);
   R.addSpacer();
+  top.addSpacer();
 
   if (fam === 'large') {
-    w.addSpacer(14);
-    txt(w, 'Ближайшие дела', 12, C.mute, true); w.addSpacer(6);
+    w.addSpacer(12);
+    const line = w.addStack(); line.size = new Size(0, 1); line.backgroundColor = new Color('#ffffff', 0.08); line.addSpacer();
+    w.addSpacer(10);
+    txt(w, 'БЛИЖАЙШИЕ ДЕЛА', 10, C.mute, Font.semiboldSystemFont(10));
+    w.addSpacer(8);
     const list = D.soon.slice(0, 5);
-    if (!list.length) txt(w, 'Сроков на неделе нет', 12, C.mute);
+    if (!list.length) txt(w, 'Сроков на неделе нет', 12, C.mute, MF(12));
     list.forEach(t => {
       const r = w.addStack(); r.spacing = 8; r.centerAlignContent();
       const dd = diffD(t.due, TODAY);
-      txt(r, dd < 0 ? 'был срок' : dd === 0 ? 'сегодня' : dd === 1 ? 'завтра' : `${+t.due.slice(8)}.${t.due.slice(5, 7)}`, 12, dd < 0 ? C.warn : C.acc, true);
-      txt(r, t.title || '', 13, C.text);
-      w.addSpacer(4);
+      chip(r, dd < 0 ? 'срок!' : dd === 0 ? 'сегодня' : dd === 1 ? 'завтра' : `${+t.due.slice(8)} ${MON[+t.due.slice(5, 7) - 1]}`, dd < 0 ? C.warn : C.acc);
+      txt(r, t.title || '', 13, C.text, MF(13));
+      r.addSpacer();
+      w.addSpacer(6);
     });
   }
   w.addSpacer();
@@ -185,8 +242,8 @@ function build(D, fam) {
 }
 
 function errWidget(msg) {
-  const w = new ListWidget(); w.backgroundColor = C.bg; w.url = SITE;
-  txt(w, 'Кира', 14, C.text, true); w.addSpacer(6);
+  const w = new ListWidget(); bg(w); w.url = SITE;
+  txt(w, 'Кира', 14, C.text, Font.boldSystemFont(14)); w.addSpacer(6);
   const t = w.addText(msg); t.font = Font.systemFont(12); t.textColor = C.mute;
   return w;
 }
