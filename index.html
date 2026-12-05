@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353770';
+window.KIRA_V='1796353771';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353770"></script>
+<script src="shim.js?v=1796353771"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -218,6 +218,7 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .lr .li2{width:34px;height:34px;border-radius:11px;background:var(--card2);display:grid;place-items:center;flex:none}.lr .li2 .ico{width:18px;height:18px}
 .lr .t{flex:1}.lr .t b{display:block;font-weight:500;font-size:15px}.lr .t .meta{margin-top:1px}
 .lr .num{font-weight:600}
+.notebody{width:100%;min-height:45dvh;resize:vertical;font:inherit;font-size:15px;line-height:1.45;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px 14px;box-sizing:border-box}
 .hrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .stats button{background:var(--card);border-radius:14px;padding:9px 10px;text-align:left}
@@ -389,13 +390,13 @@ const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
 // ---------- данные ----------
-const S={ops:[],rec:[],buy:[],one:[],sched:[],pinc:[],proj:[],tasks:[],time:[],set:null,got:new Set()};
+const S={ops:[],rec:[],buy:[],one:[],sched:[],pinc:[],proj:[],tasks:[],time:[],notes:[],set:null,got:new Set()};
 const COLS=['ops','rec','buy','one','sched','pinc'];
 const ME={ready:false,owner:false,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
 async function meInit(){const cl=window.claude;const u=cl&&cl.use?await cl.use('user'):null;
   try{ME.owner=u?(await u.isOwner())===true:false;ME.uid=u&&u.id?await u.id():null}catch(e){}
   ME.PB=ME.uid?'u/'+ME.uid+'/me':null;ME.ready=true;
-  if(ME.PB){for(const k of ['tasks','proj','time'])db.collection(pc(k)).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);rerender()},()=>{})}
+  if(ME.PB){for(const k of ['tasks','proj','time','notes'])db.collection(pc(k)).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);rerender()},()=>{})}
   rerender()}
 let db=null;
 const C=()=>S.set;
@@ -433,7 +434,7 @@ function render(){
   document.title=S.set.name;
   const cur=R.stack[R.stack.length-1];
   if(!cur||cur.v!=='intim')P.unlocked=false;
-  if(cur)({project:projectView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
+  if(cur)({project:projectView,notes:notesView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
   else({day:dayView,proj:projectsView,health:healthView,money:moneyView})[R.tab]();
 }
 
@@ -733,7 +734,8 @@ function projectsView(){
   rc(app,
     list(lrow('inbox','Входящие',[h('span',null,'задачи без проекта')],cnt(S.tasks.filter(t=>!t.proj&&t.status!=='done').length),()=>push({v:'project',id:''})),
       lrow('cart','Покупки',null,cnt(S.buy.filter(b=>b.status!=='done').length),()=>push({v:'buy'})),
-      lrow('repeat','Расписание',null,cnt(S.sched.length),()=>push({v:'sched'}))),
+      lrow('repeat','Расписание',null,cnt(S.sched.length),()=>push({v:'sched'})),
+      lrow('note','Заметки',[h('span',null,'идеи, черновики, наработки')],cnt(S.notes.length),()=>push({v:'notes'}))),
     late.length?[sl('Просрочено'),list(late.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
     wait.length?[sl('Жду ответа'),list(wait.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
     sl('Проекты',h('button',{on:{click:()=>openProj({})}},'+ проект')),
@@ -1362,6 +1364,22 @@ function openOne(x){
 }
 
 // ---------- покупки ----------
+function notesView(){
+  backTop('Заметки',icBtn('edit','Новая заметка',()=>openNote({}),true));
+  const ns=[...S.notes].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  rc(app,ns.length?list(ns.map(n=>lrow('note',n.title||'Без названия',[n.tags?h('span',null,n.tags):null,h('span',null,(n.body||'').split('\n').find(x=>x.trim())||'')].filter(Boolean),null,()=>openNote(n)))):h('p',{class:'empty'},'Пока пусто. Сюда — идеи для роликов, черновики, мысли.'),
+    h('button',{class:'btn ghost add',on:{click:()=>openNote({})}},'+ Новая заметка'));
+}
+function openNote(n){
+  const v={title:n.title||'',tags:n.tags||'',body:n.body||''};
+  const {box,close}=sheet();
+  const ta=h('textarea',{class:'notebody',placeholder:'текст',on:{input:x=>v.body=x.target.value}});ta.value=v.body;
+  rc(box,h('h3',null,n.id?'Заметка':'Новая заметка'),
+    field('Название',h('input',{type:'text',value:v.title,on:{input:x=>v.title=x.target.value}})),
+    field('Метки',h('input',{type:'text',value:v.tags,placeholder:'например: ролик, идея',on:{input:x=>v.tags=x.target.value}})),
+    field('Текст',ta),
+    actions(!!n.id,()=>remove(pc('notes'),n.id),async()=>{if(!v.title.trim()&&!v.body.trim()){toast('Пусто');return}if(await put(pc('notes'),n.id,{title:v.title.trim(),tags:v.tags.trim(),body:v.body,created:n.created||Date.now(),updated:Date.now()})){close();toast('Сохранено')}},close));
+}
 function buyView(){
   backTop('Покупки',icBtn('edit','Новая покупка',()=>openBuy({prio:BF==='done'?'need':BF}),true));
   const lst=S.buy.filter(b=>BF==='done'?b.status==='done':(b.prio===BF&&b.status!=='done')).sort((a,b)=>(+a.price||0)-(+b.price||0));
