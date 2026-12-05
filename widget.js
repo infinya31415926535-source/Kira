@@ -198,10 +198,10 @@ module.exports = async function run() {
   try { D = await load(); if (D) fm.writeString(cache, JSON.stringify(D)); }
   catch (e) { err = e.message; if (fm.fileExists(cache)) try { D = JSON.parse(fm.readString(cache)); } catch (_) {} }
   let w;
-  if (D) w = build(D, fam);
-  else w = errWidget(err || 'Открой скрипт в Scriptable и войди');
+  try { w = D ? build(D, fam) : errWidget(err || 'Открой скрипт в Scriptable и войди'); }
+  catch (e) { w = errWidget('Ошибка: ' + e.message); }
   if (config.runsInWidget) Script.setWidget(w);
-  else if (D) { await w.presentMedium(); }
+  else if (D) { await (fam === 'small' ? w.presentSmall() : fam === 'large' ? w.presentLarge() : w.presentMedium()); }
   else if (err) { const a = new Alert(); a.title = 'Кира'; a.message = err; a.addAction('Ок'); await a.present(); }
   Script.complete();
 };
