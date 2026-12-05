@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353779';
+window.KIRA_V='1796353780';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353779"></script>
+<script src="shim.js?v=1796353780"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1530,10 +1530,17 @@ function buyBody(){
       h('button',{class:'pill '+(b.status||'todo'),on:{click:()=>cycle(b)}},SL[b.status]||SL.todo)))):h('p',{class:'empty'},'Пусто'),
     h('button',{class:'btn ghost add',on:{click:()=>openBuy({prio:BF==='done'?'need':BF})}},'+ Покупка')];
 }
-async function cycle(b){
-  const order=ST.map(s=>s[0]);const next=order[(Math.max(0,order.indexOf(b.status))+1)%3];
-  if(!await put('buy',b.id,{...clean(b),status:next}))return;
-  if(next==='done'){const bc=L('buyCats').find(x=>x.id===b.cat);openOp({type:'exp',cat:bc&&bc.exp||'',amount:b.price||'',note:b.name},'Записать покупку как трату?')}
+function cycle(b){
+  const {box,close}=sheet();const cur=b.status||'todo';
+  const set=async(st,withOp)=>{if(st!==cur&&!await put('buy',b.id,{...clean(b),status:st}))return;close();
+    if(withOp){const bc=L('buyCats').find(x=>x.id===b.cat);openOp({type:'exp',cat:bc&&bc.exp||'',amount:b.price||'',note:b.name},'Трата за покупку')}else if(st!==cur)toast(SL[st])};
+  rc(box,h('h3',null,b.name),h('p',{class:'muted'},'Сейчас: '+SL[cur]),
+    h('div',{style:'display:flex;flex-direction:column;gap:8px'},
+      cur!=='todo'?h('button',{class:'btn',on:{click:()=>set('todo')}},'Не куплено'):null,
+      cur!=='chosen'?h('button',{class:'btn',on:{click:()=>set('chosen')}},'Выбрано — присмотрел, ещё не купил'):null,
+      cur!=='done'?h('button',{class:'btn pri',on:{click:()=>set('done',true)}},'Куплено и записать трату'):null,
+      cur!=='done'?h('button',{class:'btn',on:{click:()=>set('done',false)}},'Куплено, трату не записывать'):null,
+      h('button',{class:'btn ghost',on:{click:close}},'Отмена')));
 }
 function openBuy(b){
   const v={name:b.name||'',cat:b.cat||(vis('buyCats')[0]||{}).id||'',prio:b.prio||'need',price:b.price??'',est:!!b.est,status:b.status||'todo',note:b.note||''};
