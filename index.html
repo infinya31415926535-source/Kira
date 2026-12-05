@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353775';
+window.KIRA_V='1796353776';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353775"></script>
+<script src="shim.js?v=1796353776"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1250,6 +1250,7 @@ function timeline(c){
   for(const r of S.rec){if(!r.amount||!r.cat)continue;const f1=M+'-01';if(r.from&&r.from>M+'-31')continue;if(r.to&&r.to<f1)continue;
     const d=r.day||dayOf((r.note||'').match(/(\d+)\s*-?го/)?(r.note.match(/(\d+)\s*-?го/)[1]):null);
     const key=(r.name||'').split(' ')[0].toLowerCase();const paid=c.ops.filter(o=>o.type==='exp'&&o.cat===r.cat&&(o.note||'').toLowerCase().includes(key)).reduce((a,o)=>a+(+o.amount||0),0);
+    if(r.each&&Array.isArray(r.dates)){const ds=r.dates.filter(x=>x.startsWith(M)&&+x.slice(8)>=td);for(const x of ds)ev.push({d:+x.slice(8),name:r.name,amt:-r.each,est:r.est});continue}
     if(d){if(d<td||paid>=r.amount)continue;ev.push({d,name:r.name,amt:-(r.amount-paid),est:r.est})}
     else{const left=r.amount-paid;if(left>0)ev.push({d:null,name:r.name,amt:-left,est:r.est,note:'дата не указана'})}}
   for(const x of c.one){if(x.amount)ev.push({d:dayOf(x.day)||null,name:x.name,amt:-x.amount,est:x.est})}
