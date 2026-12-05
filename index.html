@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353767';
+window.KIRA_V='1796353768';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353767"></script>
+<script src="shim.js?v=1796353768"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -218,7 +218,7 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .lr .li2{width:34px;height:34px;border-radius:11px;background:var(--card2);display:grid;place-items:center;flex:none}.lr .li2 .ico{width:18px;height:18px}
 .lr .t{flex:1}.lr .t b{display:block;font-weight:500;font-size:15px}.lr .t .meta{margin-top:1px}
 .lr .num{font-weight:600}
-.hrow{display:flex;align-items:center;gap:10px;margin:8px 0 0}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}
+.hrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .stats button{background:var(--card);border-radius:14px;padding:9px 10px;text-align:left}
 .stats small{display:block;color:var(--mute);font-size:11px}.stats b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -332,6 +332,8 @@ const ICONS={
  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
  food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-3 4-3 7h3v11"/>',
  dumb:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>',
+ shower:'<path d="M5 11a7 7 0 0 1 14 0z"/><path d="M12 4V2.5"/><path d="M8 14.5v1.5M12 14.5v2.5M16 14.5v1.5M10 19v1.5M14 19v1.5"/>',
+ wc:'<path d="M6 4h5v7H6z"/><path d="M4 11h16a7 7 0 0 1-7 6h-2a7 7 0 0 1-7-6z"/><path d="M10 17l-1 4h6l-1-4"/>',
  med:'<circle cx="12" cy="6.5" r="2.2"/><path d="M12 10v4M7 13l5 1.5 5-1.5M5 19c2.5-1.8 4.8-2.6 7-2.6s4.5.8 7 2.6"/>',
  scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 9.5l1.5-1.5"/>',
  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -899,6 +901,25 @@ function openMed(ds){
     field('Минуты · секунды',h('div',{class:'cash'},h('input',{class:'amt',type:'number',inputMode:'numeric',value:m,placeholder:'мин',on:{input:x=>m=x.target.value}}),h('input',{class:'amt',type:'number',inputMode:'numeric',value:sec,placeholder:'сек',on:{input:x=>sec=x.target.value}}))),
     actions(!!cur,async()=>{const n={...d};delete n.med;return put(pc('days'),ds,n)},async()=>{const t=(+m||0)*60+(+sec||0);if(!(t>0&&t<6*3600)){toast('Проверь время');return}if(await put(pc('days'),ds,{...d,med:t})){close();toast('Записано')}},close));
 }
+const LOGK={shower:{name:'Душ',chips:['холодный','контрастный','горячий','ванна']},wc:{name:'Туалет',chips:['норма','жидкий','твёрдый','тёмный','красный']}};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(Math.floor(d.getMinutes()/5)*5)};
+function openLog(k,ds){
+  const K=LOGK[k];let t=ds===TODAY?nowHM():'',note='';
+  const {box,close}=sheet();
+  const draw=()=>{const d=H.days[ds]||{};const arr=d[k]||[];
+    const inp=h('input',{type:'text',value:note,placeholder:'комментарий, если нужно',on:{input:x=>note=x.target.value}});
+    rc(box,h('h3',null,K.name+' · '+(ds===TODAY?'сегодня':dShort(ds))),
+      arr.length?list(arr.map((e,i)=>h('div',{class:'li'},h('div',{class:'t'},h('div',null,e.t||'—'),e.note?h('small',null,e.note):null),h('button',{class:'muted',on:{click:async ev=>{const b=ev.currentTarget;if(b.dataset.a!=='1'){b.dataset.a='1';b.textContent='точно?';return}const n=[...arr];n.splice(i,1);await put(pc('days'),ds,{...d,[k]:n});draw()}}},'удалить')))):h('p',{class:'empty'},'Пока не было'),
+      field('Время',h('input',{type:'time',value:t,on:{input:x=>t=x.target.value}})),
+      field('Комментарий',inp),
+      h('div',{class:'chips',style:'margin:-4px 0 12px'},K.chips.map(c=>h('button',{type:'button',class:'chip'+(note===c?' on':''),on:{click:()=>{note=note===c?'':c;draw()}}},c))),
+      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:async()=>{const e={t:t||'',note:note.trim()};const n=[...arr,e].sort((a,b)=>(a.t||'').localeCompare(b.t||''));if(await put(pc('days'),ds,{...d,[k]:n})){close();toast('Записано')}}}},'Записать')))};
+  draw();
+}
+const lastLog=(k,ds)=>{for(let i=0;i<60;i++){const d=addD(ds,-i);if(((H.days[d]||{})[k]||[]).length)return i}return null};
+const logPill=(k,ds)=>{const n=((H.days[ds]||{})[k]||[]).length;let lbl;
+  if(k==='shower'){const l=lastLog(k,ds);lbl=l===0?'сегодня':l===1?'вчера':l!=null?l+' дн. назад':'+'}else lbl=n?(n+' раз'):'+';
+  return h('button',{class:'hpill'+(n?' on':''),'aria-label':LOGK[k].name,on:{click:()=>H.ready&&openLog(k,ds)}},ic(k),h('b',null,lbl))};
 const medPill=ds=>{const v=(H.days[ds]||{}).med;return h('button',{class:'hpill'+(v?' on':''),on:{click:()=>H.ready&&openMed(ds)}},ic('med'),h('span',null,'Медитация'),h('b',null,v?fmtMed(v):'+'))};
 function openWeight(ds){
   const d=H.days[ds]||{};const lw=lastWeight(ds);let v=d.weight??'';
@@ -1064,7 +1085,7 @@ function dayView(){
       h('button',{on:{click:()=>H.ready&&openWeight(SD)}},h('small',null,'Вес'),h('b',null,wt?wt+' кг':'—')),
       h('button',{on:{click:()=>openDaySpend(SD)}},h('small',null,'Потрачено'),h('b',null,money(spent))),
       h('button',{on:{click:()=>{const e=document.getElementById('dtasks');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`))),
-    h('div',{class:'hrow'},medPill(SD))];
+    h('div',{class:'hrow'},medPill(SD),logPill('shower',SD),logPill('wc',SD))];
   const left=[],right=[];
   left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>openDayTL(SD)}},'по часам'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
   left.push(Object.assign(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),{id:'dtasks'}),
