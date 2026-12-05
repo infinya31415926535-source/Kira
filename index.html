@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353772';
+window.KIRA_V='1796353773';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353772"></script>
+<script src="shim.js?v=1796353773"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1236,13 +1236,9 @@ function moneyView(){
 }
 function mOverview(c){
   const out=[h('div',{class:'hero'},h('div',{class:'lbl'},M===CUR?'Должно быть на руках':'Остаток за месяц'),h('div',{class:'big'},money(c.rest)),
-    h('div',{class:'pills'},h('span',{class:c.zap<0?'neg':''},(c.zap<0?'не хватит на план ':'после плана останется ')+money(Math.abs(c.zap))),c.left?h('span',null,'на день '+money(c.perDay)):null,c.left?h('span',null,`ещё ${c.left} дн.`):null),
-    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('button',{class:'pillb',on:{click:()=>openExpect(c)}},'ожидается доходов '+est(c.expect,c.expectEst)+' ›'),h('span',{class:c.zap2<0?'neg':''},'с ними '+(c.zap2<0?'не хватит ':'останется ')+est(Math.abs(c.zap2),c.expectEst))):null),
+    h('div',{class:'pills'},h('span',null,(c.zap<0?'на план не хватает ':'после плана останется ')+money(Math.abs(c.zap))),c.left?h('span',null,'на день '+money(c.perDay)):null,c.left?h('span',null,`ещё ${c.left} дн.`):null),
+    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('button',{class:'pillb',on:{click:()=>openExpect(c)}},'ожидается доходов '+est(c.expect,c.expectEst)+' ›'),h('span',null,'с ними '+(c.zap2<0?'не хватит ':'останется ')+est(Math.abs(c.zap2),c.expectEst))):null),
     h('div',{class:'grid'},tile('Доходы',c.inc),tile('Потрачено',c.exp),tile('Дали в долг',c.debt),tile('Отложено',c.save))];
-  const accs=vis('accounts');
-  if(M===CUR&&accs.length){const fact=accs.reduce((a,x)=>a+(+x.balance||0),0);const diff=fact-c.rest;
-    out.push(sl('Сверка с реальными деньгами'),h('div',{class:'card'},h('div',{class:'cash',style:'margin:0'},accs.map(x=>h('div',null,h('label',{htmlFor:'a_'+x.id},x.name),h('input',{id:'a_'+x.id,type:'number',inputMode:'numeric',value:x.balance??'',on:{change:e=>{x.balance=+e.target.value||0;saveSet()}}})))),
-      h('p',{style:'margin:10px 0 0'},'По факту ',h('b',null,money(fact)),' · ',Math.abs(diff)<1?h('span',{class:'pos'},'сходится'):h('span',{class:'neg'},`расхождение ${diff>0?'+':'−'}${money(Math.abs(diff))}`))))}
   const pc=c.cats.filter(k=>c.plan[k]).sort((a,b)=>(c.fact[b]||0)/c.plan[b]-(c.fact[a]||0)/c.plan[a]);
   out.push(sl('План и факт',h('button',{on:{click:()=>{R.mt='plan';setHash();render()}}},'весь план')),pc.length?h('div',{class:'card',style:'padding:6px 16px'},pc.slice(0,6).map(k=>prow(nm('exp',k),c.fact[k]||0,c.plan[k],c.parts[k]&&c.parts[k].est))):h('p',{class:'empty'},'Лимиты не заданы — это во вкладке «План».'),
     c.outside?h('p',{class:'note'},`Вне плана потрачено ${money(c.outside)}: ${c.outsideCats.map(k=>nm('exp',k)).join(', ')}`):null);
@@ -1271,7 +1267,7 @@ function mPlan(c){
   const withP=vis('exp').filter(x=>c.plan[x.id]),noP=vis('exp').filter(x=>!c.plan[x.id]);
   const recs=[...S.rec].sort((a,b)=>nm('exp',a.cat).localeCompare(nm('exp',b.cat))).map(r=>h('button',{class:'li',on:{click:()=>openRec(r)}},h('div',{class:'t'},h('div',null,r.name),h('small',null,[r.cat?nm('exp',r.cat):'не в плане',r.who?nm('people',r.who):null,r.to?'до '+dShort(r.to):null,r.note].filter(Boolean).join(' · '))),h('div',{class:'num'+(r.est?' approx':'')},r.amount?est(r.amount,r.est):'—')));
   return [h('div',{class:'hero',style:'text-align:left'},h('div',{class:'lbl'},'Ещё потратить по плану'),h('div',{class:'big',style:'margin-bottom:8px'},money(c.remain)),
-      h('div',{class:'lines'},h('div',{class:'ln'},h('span',null,'На руках'),h('b',null,money(c.rest))),h('div',{class:'ln'},h('span',null,c.zap<0?'Не хватит на план':'После плана останется'),h('b',{class:c.zap<0?'neg':'pos'},money(Math.abs(c.zap)))),h('div',{class:'ln'},h('span',{class:'muted'},`Весь план ${money(c.total)}, уже потрачено`),h('b',{class:'muted'},money(c.spentPlan))))),
+      h('div',{class:'lines'},h('div',{class:'ln'},h('span',null,'На руках'),h('b',null,money(c.rest))),h('div',{class:'ln'},h('span',null,c.zap<0?'На план не хватает':'После плана останется'),h('b',{class:c.zap<0?'':'pos'},money(Math.abs(c.zap)))),h('div',{class:'ln'},h('span',{class:'muted'},`Весь план ${money(c.total)}, уже потрачено`),h('b',{class:'muted'},money(c.spentPlan))))),
     c.outside?h('p',{class:'note'},`${money(c.outside)} потрачено на статьи без лимита (${c.outsideCats.map(k=>nm('exp',k)).join(', ')}).`):null,
     sl('По статьям',h('span',null,'нажми, чтобы поменять')),withP.length?h('div',{class:'card',style:'padding:4px 16px'},withP.map(x=>{const p=c.parts[x.id];return prow(x.name,c.fact[x.id]||0,c.plan[x.id],p.est,()=>openLimit(x))})):h('p',{class:'empty'},'Лимитов пока нет'),
     noP.length?[h('div',{class:'day'},'Без лимита'),h('div',{class:'card',style:'padding:0 16px'},noP.map(x=>h('button',{class:'li',on:{click:()=>openLimit(x)}},h('div',{class:'t'},h('div',null,x.name),h('small',null,c.fact[x.id]?`потрачено ${money(c.fact[x.id])}`:'лимит не задан')),h('span',{class:'muted'},'задать'))))]:null,
