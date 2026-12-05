@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796353771';
+window.KIRA_V='1796353772';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796353771"></script>
+<script src="shim.js?v=1796353772"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -103,7 +103,7 @@ main{position:relative;max-width:700px;margin:0 auto;padding:0 14px}
 .hero .lbl{font-size:14px;color:var(--mute)}
 .big{font-size:clamp(38px,11vw,52px);font-weight:600;line-height:1.05;letter-spacing:-.02em;white-space:nowrap;margin:6px 0 14px}
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.pills span{background:var(--card2);border-radius:14px;padding:6px 11px;font-size:13px}
+.pills span,.pills .pillb{background:var(--card2);border-radius:14px;padding:6px 11px;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{background:var(--card);border-radius:20px;padding:13px 15px}
@@ -219,6 +219,7 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .lr .t{flex:1}.lr .t b{display:block;font-weight:500;font-size:15px}.lr .t .meta{margin-top:1px}
 .lr .num{font-weight:600}
 .notebody{width:100%;min-height:45dvh;resize:vertical;font:inherit;font-size:15px;line-height:1.45;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px 14px;box-sizing:border-box}
+.pillb{font:inherit;color:inherit;border:0;cursor:pointer}
 .hrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .stats button{background:var(--card);border-radius:14px;padding:9px 10px;text-align:left}
@@ -1236,7 +1237,7 @@ function moneyView(){
 function mOverview(c){
   const out=[h('div',{class:'hero'},h('div',{class:'lbl'},M===CUR?'Должно быть на руках':'Остаток за месяц'),h('div',{class:'big'},money(c.rest)),
     h('div',{class:'pills'},h('span',{class:c.zap<0?'neg':''},(c.zap<0?'не хватит на план ':'после плана останется ')+money(Math.abs(c.zap))),c.left?h('span',null,'на день '+money(c.perDay)):null,c.left?h('span',null,`ещё ${c.left} дн.`):null),
-    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('span',null,'ожидается доходов '+est(c.expect,c.expectEst)),h('span',{class:c.zap2<0?'neg':''},'с ними '+(c.zap2<0?'не хватит ':'останется ')+est(Math.abs(c.zap2),c.expectEst))):null),
+    c.expect?h('div',{class:'pills',style:'margin-top:6px'},h('button',{class:'pillb',on:{click:()=>openExpect(c)}},'ожидается доходов '+est(c.expect,c.expectEst)+' ›'),h('span',{class:c.zap2<0?'neg':''},'с ними '+(c.zap2<0?'не хватит ':'останется ')+est(Math.abs(c.zap2),c.expectEst))):null),
     h('div',{class:'grid'},tile('Доходы',c.inc),tile('Потрачено',c.exp),tile('Дали в долг',c.debt),tile('Отложено',c.save))];
   const accs=vis('accounts');
   if(M===CUR&&accs.length){const fact=accs.reduce((a,x)=>a+(+x.balance||0),0);const diff=fact-c.rest;
@@ -1321,6 +1322,15 @@ function openRec(r){
     field('Заметка',h('input',{type:'text',value:v.note,on:{input:x=>v.note=x.target.value}})),err,
     actions(!!r.id,()=>remove('rec',r.id),save,close));
   draw();
+}
+function openExpect(c){
+  const {box,close}=sheet();
+  const wait=c.pinc.filter(x=>!x.got),got=c.pinc.filter(x=>x.got);
+  rc(box,h('h3',null,'Ожидаемые доходы · '+mName(M)),
+    h('div',{class:'fsum'},h('b',null,est(c.expect,c.expectEst)),h('span',{class:'muted'},'ещё не пришло'+(c.expectEst?' · ~ — примерная сумма':''))),
+    wait.length?h('div',{class:'card',style:'padding:4px 14px'},wait.map(x=>{const r=pincRow(x);r.addEventListener('click',()=>close(),true);return r})):h('p',{class:'empty'},'Всё пришло'),
+    got.length?[sl('Уже пришло'),h('div',{class:'card',style:'padding:4px 14px'},got.map(x=>{const r=pincRow(x);r.addEventListener('click',()=>close(),true);return r}))]:null,
+    h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{close();openPinc({})}}},'+ доход')));
 }
 function pincRow(x){
   const when=x.kind==='monthly'?(x.when?x.when+' числа каждый месяц':'каждый месяц'):(x.when?x.when+' '+mName(x.month).split(' ')[0].toLowerCase():mName(x.month));
