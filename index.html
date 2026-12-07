@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796646130';
+window.KIRA_V='1796646355';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796646130"></script>
+<script src="shim.js?v=1796646355"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -218,6 +218,10 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .lr .li2{width:34px;height:34px;border-radius:11px;background:var(--card2);display:grid;place-items:center;flex:none}.lr .li2 .ico{width:18px;height:18px}
 .lr .t{flex:1}.lr .t b{display:block;font-weight:500;font-size:15px}.lr .t .meta{margin-top:1px}
 .lr .num{font-weight:600}
+.troot{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;background:linear-gradient(140deg,#8b6cf0,#2a2140);margin-bottom:14px}.troot small{color:#ffffffb0;font-size:12px}.troot b{font-size:19px;line-height:1.25}.troot span{color:#ffffffcc;font-size:13px}
+.ttree{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}.tbr{background:var(--card);border-radius:18px;padding:12px 12px 6px}.tbh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--ink);flex-wrap:wrap}.tbi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--tc)}.tbi svg{width:20px;height:20px}.tbn{flex:1;display:flex;flex-direction:column}.tbn b{font-size:16px}.tbn small{color:var(--mute);font-size:12px}.tpb{flex-basis:100%;height:3px;border-radius:2px;background:#ffffff14;overflow:hidden;margin-top:4px}.tpb i{display:block;height:100%;background:var(--tc)}
+.tch{position:relative;margin:8px 0 0 16px;padding-left:0}.tch::before{content:'';position:absolute;left:0;top:14px;bottom:22px;width:2px;background:#ffffff14}.tnd{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:7px 0 7px 0;color:var(--ink);font-size:15px;line-height:1.3}.tdot{flex:none;width:22px;height:22px;margin-left:-10px;border-radius:50%;display:grid;place-items:center;background:#262626;border:2px solid #3a3a3a;font-size:12px;color:var(--mute);position:relative;z-index:1}.tdot svg{width:12px;height:12px}.ttx{display:flex;flex-direction:column;gap:2px;padding-top:1px}.ttx small{font-size:12px;color:var(--mute)}
+.tnd.ok .tdot{background:var(--tc);border-color:var(--tc);color:#111}.tnd.ok .ttx{color:var(--mute);text-decoration:line-through;text-decoration-color:#ffffff40}.tnd.nx .tdot{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 25%,#1a1a1a);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 18%,transparent)}.tnd.nx .ttx small{color:var(--tc)}.tnd.lk .ttx{color:#bdbdbd}.tnd.ai .tdot{border-style:dashed}.tnd.ai .ttx{color:#9a9a9a;font-style:italic}.tnd.add .ttx{color:var(--mute);font-size:14px}.tnd.add .tdot{border-style:dashed}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 14px}.mc{aspect-ratio:1;border-radius:16px;background:var(--card);padding:9px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:12.5px;line-height:1.22;color:var(--ink);overflow:hidden;position:relative;transition:transform .15s}.mc:active{transform:scale(.97)}.mc .em{font-size:21px;line-height:1}.yic{width:26px;height:26px;color:var(--tc,#fff)}.yic svg{width:26px;height:26px}.mc.ctr .yic{color:#fff;margin:0 auto 4px}.yic.big,.yic.big svg{width:32px;height:32px}.mc b{font-weight:600;font-size:13px}.mc small{color:var(--mute);font-size:11px}.mc .pb{height:3px;border-radius:2px;background:#ffffff1a;overflow:hidden}.mc .pb i{display:block;height:100%;background:var(--tc,#8b6cf0)}.mc.ctr{background:linear-gradient(140deg,var(--tc,#8b6cf0),#2a2140);justify-content:center;text-align:center;font-weight:600;font-size:13.5px}.mc.it{justify-content:flex-start;gap:6px;border:1px solid transparent}.mc.it.ok{background:color-mix(in srgb,var(--tc) 22%,var(--card));border-color:color-mix(in srgb,var(--tc) 55%,transparent)}.mc.it.ok::after{content:'✓';position:absolute;right:9px;bottom:7px;font-size:15px;color:var(--tc)}.mc .nn{color:var(--mute);font-size:11px}
 .m9{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.m9b{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border-radius:8px;background:#ffffff08;text-align:left}.m9c{aspect-ratio:1;border-radius:4px;background:var(--card);font-size:6.6px;line-height:1.15;padding:2px;overflow:hidden;color:#cfcfcf;word-break:break-word}.m9c.h{background:color-mix(in srgb,var(--tc) 60%,#1a1a1a);color:#fff;font-weight:700;font-size:7px;display:flex;align-items:center;justify-content:center;text-align:center}.m9c.ok{background:color-mix(in srgb,var(--tc) 28%,var(--card))}
 .notebody{width:100%;min-height:45dvh;resize:vertical;font:inherit;font-size:15px;line-height:1.45;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px 14px;box-sizing:border-box}
@@ -1530,46 +1534,53 @@ function openOne(x){
 }
 
 // ---------- покупки ----------
-const YR={open:null};const YCOL=['#e8a65a','#8b6cf0','#5aa9e6','#ef6a5f','#6fcf97','#f28fb3','#f2c94c','#56ccf2'];
+const YR={open:null};const YCOL=['#e8a65a','#8b6cf0','#5aa9e6','#bb6bd9','#f2c94c','#6fcf97','#ef6a5f','#f28fb3','#56ccf2','#a0d468'];
 const YPOS=[0,1,2,3,5,6,7,8];const YICONS=['pruler','pmoon','pgame','pgrad','dumb','heart','pheart','car','pnote','pmega','money','star','book','plant','run','phouse'];
 function yearDoc(){return (S.year||[]).find(x=>x.id==='2027')}
 async function saveYear(d){const {id,...r}=d;return put(pc('year'),'2027',r)}
 function yearView(){
   const Y=yearDoc();
-  if(!Y){backTop('План на год');rc(app,h('p',{class:'empty'},S.got.has('year')?'Плана пока нет.':'Загружаю…'));return}
-  const th=Y.themes||[];const o=YR.open;
-  const pct=t=>{const it=t.items||[];return it.length?it.filter(x=>x.done).length/it.length:0};
-  const all=th.flatMap(t=>t.items||[]);const done=all.filter(x=>x.done).length;
-  if(o==null){
-    backTop('План на год',icBtn('edit','Изменить главную цель',()=>editCenter(Y),true));
-    const cells=[...Array(9)].map((_,i)=>{if(i===4)return h('div',{class:'mc ctr'},Y.center||'Главная цель');const k=YPOS.indexOf(i);const t=th[k];if(!t)return h('div',{class:'mc'});
-      return h('button',{class:'mc',style:`--tc:${YCOL[k]}`,on:{click:()=>{YR.open=k;render();scrollTo(0,0)}}},h('span',{class:'yic'},ic(t.icon||'star')),h('span',null,h('b',null,t.name),h('br'),h('small',null,`${(t.items||[]).filter(x=>x.done).length} из ${(t.items||[]).length}`)),h('span',{class:'pb'},h('i',{style:`width:${pct(t)*100}%`})))});
-    const big=h('div',{class:'m9'},[...Array(9)].map((_,i)=>{if(i===4)return h('div',{class:'m9b'},[...Array(9)].map((_,j)=>{if(j===4)return h('div',{class:'m9c h',style:'--tc:#8b6cf0'},'Я в 25');const k=YPOS.indexOf(j);const t=th[k];return h('div',{class:'m9c h',style:`--tc:${YCOL[k]}`},t?t.name:'')}));
-      const k=YPOS.indexOf(i);const t=th[k];if(!t)return h('div',{class:'m9b'});
-      return h('button',{class:'m9b',on:{click:()=>{YR.open=k;render();scrollTo(0,0)}}},[...Array(9)].map((_,j)=>{if(j===4)return h('div',{class:'m9c h',style:`--tc:${YCOL[k]}`},t.name);const it=(t.items||[])[YPOS.indexOf(j)];return h('div',{class:'m9c'+(it&&it.done?' ok':''),style:`--tc:${YCOL[k]}`},it?it.t:'')}))}));
-    rc(app,h('p',{class:'muted',style:'margin:0 0 10px'},`${Y.period||'до лета 2027'} · выполнено ${done} из ${all.length}`),h('div',{class:'mgrid'},cells),
-      sl('Весь план'),big,h('p',{class:'muted',style:'font-size:12px;margin:10px 0 0'},'Нажми на сферу, чтобы открыть её шаги и отмечать выполненные.'));
-    return}
-  const t=th[o];const col=YCOL[o];
-  rc(topEl,icBtn('back','Назад',()=>{YR.open=null;render();scrollTo(0,0)},true),h('div',{class:'ttl'},t.name),h('div',{class:'hr'},icBtn('edit','Изменить',()=>editTheme(Y,o),true)));
-  const tog=async j=>{const n=JSON.parse(JSON.stringify(Y));const it=n.themes[o].items[j];it.done=!it.done;await saveYear(n)};
-  const cells=[...Array(9)].map((_,i)=>{if(i===4)return h('button',{class:'mc ctr',style:`--tc:${col}`,on:{click:()=>{YR.open=null;render()}}},h('span',{class:'yic big'},ic(t.icon||'star')),h('span',null,t.name),h('small',{style:'color:#ffffffb0;font-weight:400'},`${(t.items||[]).filter(x=>x.done).length} из ${(t.items||[]).length}`));
-    const j=YPOS.indexOf(i);const it=(t.items||[])[j];if(!it)return h('div',{class:'mc'});
-    return h('button',{class:'mc it'+(it.done?' ok':''),style:`--tc:${col}`,on:{click:()=>tog(j)}},h('span',{class:'nn'},String(j+1)),h('span',null,it.t))});
-  rc(app,h('div',{class:'mgrid'},cells),
-    h('div',{class:'chips',style:'justify-content:space-between;margin-top:4px'},h('button',{class:'chip',on:{click:()=>{YR.open=(o+7)%8;render()}}},'← '+th[(o+7)%8].name),h('button',{class:'chip',on:{click:()=>{YR.open=(o+1)%8;render()}}},th[(o+1)%8].name+' →')),
-    h('p',{class:'muted',style:'font-size:12px;margin:12px 0 0'},'Нажми на шаг — отметить сделанным. Центр — назад ко всему плану.'));
+  backTop('План на год',icBtn('edit','Главная цель',()=>editCenter(Y),true));
+  if(!Y){rc(app,h('p',{class:'empty'},S.got.has('year')?'Плана пока нет.':'Загружаю…'),S.got.has('year')?h('button',{class:'btn ghost add',on:{click:()=>saveYear({id:'2027',center:'',period:'',themes:[]})}},'+ Создать план'):null);return}
+  const th=Y.themes||[];
+  const all=th.flatMap(t=>t.items||[]).filter(x=>!x.ai);const done=all.filter(x=>x.done).length;
+  const upd=fn=>{const n=JSON.parse(JSON.stringify(Y));fn(n);return saveYear(n)};
+  const branch=(t,k)=>{const col=YCOL[k%YCOL.length];const it=t.items||[];const real=it.filter(x=>!x.ai);const dn=real.filter(x=>x.done).length;
+    const nextI=it.findIndex(x=>!x.done&&!x.ai);
+    return h('div',{class:'tbr',style:`--tc:${col}`},
+      h('button',{class:'tbh',on:{click:()=>editTheme(Y,k)}},h('span',{class:'tbi'},ic(t.icon||'star')),h('span',{class:'tbn'},h('b',null,t.name),h('small',null,`${dn} из ${real.length}`)),h('span',{class:'tpb'},h('i',{style:`width:${real.length?dn/real.length*100:0}%`}))),
+      h('div',{class:'tch'},it.map((x,j)=>{const st=x.done?'ok':x.ai?'ai':j===nextI?'nx':'lk';
+        return h('button',{class:'tnd '+st,on:{click:()=>openStep(Y,k,j)}},h('span',{class:'tdot'},x.done?ic('check'):x.ai?'?':j===nextI?'':ic('lock')),h('span',{class:'ttx'},x.t,x.ai?h('small',null,'предложение — оставить или убрать'):j===nextI?h('small',null,'следующий шаг'):null))}),
+        h('button',{class:'tnd add',on:{click:()=>openStep(Y,k,-1)}},h('span',{class:'tdot'},'+'),h('span',{class:'ttx'},'Добавить шаг'))))};
+  rc(app,
+    h('div',{class:'troot'},h('small',null,Y.period||'план на год'),h('b',null,Y.center||'Главная цель — нажми на карандаш сверху'),h('span',null,`выполнено ${done} из ${all.length}`)),
+    h('div',{class:'ttree'},th.map(branch)),
+    h('button',{class:'btn ghost add',on:{click:()=>editTheme(Y,-1)}},'+ Новая ветка'),
+    h('p',{class:'muted',style:'font-size:12px;margin:10px 0 0'},'Шаги идут по порядку: сделал один — открывается следующий. Нажми на шаг, чтобы отметить, изменить, переставить или удалить. Нажми на название ветки, чтобы её изменить.'));
 }
-function editTheme(Y,o){
-  const n=JSON.parse(JSON.stringify(Y));const t=n.themes[o];while((t.items||(t.items=[])).length<8)t.items.push({t:'',done:false});
+function openStep(Y,k,j){
+  const n=JSON.parse(JSON.stringify(Y));const t=n.themes[k];t.items=t.items||[];const isNew=j<0;const x=isNew?{t:'',done:false}:t.items[j];
+  const {box,close}=sheet();const save=async()=>{if(!x.t.trim()){toast('Напиши шаг');return}x.t=x.t.trim();if(isNew)t.items.push(x);if(await saveYear(n)){close()}};
+  const mv=async d=>{const i2=j+d;if(i2<0||i2>=t.items.length)return;[t.items[j],t.items[i2]]=[t.items[i2],t.items[j]];if(await saveYear(n))close()};
+  rc(box,h('h3',null,isNew?'Новый шаг':t.name),
+    field('Шаг',h('input',{type:'text',value:x.t,placeholder:'например, сдать на права',on:{input:e=>x.t=e.target.value}})),
+    field('Заметка',h('input',{type:'text',value:x.note||'',placeholder:'необязательно',on:{input:e=>x.note=e.target.value}})),
+    !isNew?h('div',{class:'chips',style:'margin:4px 0 12px'},
+      x.ai?h('button',{class:'chip on',on:{click:async()=>{delete x.ai;if(await saveYear(n))close()}}},'Оставить в плане'):h('button',{class:'chip'+(x.done?' on':''),on:{click:async()=>{x.done=!x.done;if(await saveYear(n))close()}}},x.done?'✓ Сделано':'Отметить сделанным'),
+      h('button',{class:'chip',on:{click:()=>mv(-1)}},'↑ Выше'),h('button',{class:'chip',on:{click:()=>mv(1)}},'↓ Ниже')):null,
+    actions(!isNew,async()=>{t.items.splice(j,1);return saveYear(n)},save,close));
+}
+function editTheme(Y,k){
+  const n=JSON.parse(JSON.stringify(Y));n.themes=n.themes||[];const isNew=k<0;const t=isNew?{name:'',icon:'star',items:[]}:n.themes[k];
   const {box,close}=sheet();
-  rc(box,h('h3',null,'Сфера'),h('div',{class:'cash'},field('Название',h('input',{type:'text',value:t.name||'',on:{input:x=>t.name=x.target.value}}))),field('Иконка',h('div',{class:'chips'},YICONS.map(i=>h('button',{type:'button',class:'chip'+(t.icon===i?' on':''),style:'padding:8px','aria-label':i,on:{click:e=>{t.icon=i;e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.currentTarget.classList.add('on')}}},ic(i))))),
-    sl('8 шагов'),t.items.map((it,j)=>field(String(j+1),h('input',{type:'text',value:it.t,on:{input:x=>it.t=x.target.value}}))),
-    actions(false,null,async()=>{if(await saveYear(n)){close();toast('Сохранено')}},close));
+  rc(box,h('h3',null,isNew?'Новая ветка':'Ветка'),field('Название',h('input',{type:'text',value:t.name||'',placeholder:'например, Здоровье',on:{input:x=>t.name=x.target.value}})),
+    field('Иконка',h('div',{class:'chips'},YICONS.map(i=>h('button',{type:'button',class:'chip'+(t.icon===i?' on':''),style:'padding:8px','aria-label':i,on:{click:e=>{t.icon=i;e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.currentTarget.classList.add('on')}}},ic(i))))),
+    !isNew?h('div',{class:'chips',style:'margin:4px 0 12px'},h('button',{class:'chip',on:{click:async()=>{if(k>0){[n.themes[k-1],n.themes[k]]=[n.themes[k],n.themes[k-1]];if(await saveYear(n))close()}}}},'↑ Выше'),h('button',{class:'chip',on:{click:async()=>{if(k<n.themes.length-1){[n.themes[k+1],n.themes[k]]=[n.themes[k],n.themes[k+1]];if(await saveYear(n))close()}}}},'↓ Ниже')):null,
+    actions(!isNew,async()=>{n.themes.splice(k,1);return saveYear(n)},async()=>{if(!t.name.trim()){toast('Назови ветку');return}t.name=t.name.trim();if(isNew)n.themes.push(t);if(await saveYear(n))close()},close));
 }
 function editCenter(Y){
-  const n=JSON.parse(JSON.stringify(Y));const {box,close}=sheet();
-  rc(box,h('h3',null,'Главная цель'),field('Цель',h('input',{type:'text',value:n.center||'',on:{input:x=>n.center=x.target.value}})),field('Период',h('input',{type:'text',value:n.period||'',on:{input:x=>n.period=x.target.value}})),
+  const n=JSON.parse(JSON.stringify(Y||{id:'2027',themes:[]}));const {box,close}=sheet();
+  rc(box,h('h3',null,'Главная цель'),field('Цель',h('input',{type:'text',value:n.center||'',on:{input:x=>n.center=x.target.value}})),field('Период',h('input',{type:'text',value:n.period||'',placeholder:'например, декабрь 2026 – лето 2027',on:{input:x=>n.period=x.target.value}})),
     actions(false,null,async()=>{if(await saveYear(n)){close();toast('Сохранено')}},close));
 }
 function notesView(){
