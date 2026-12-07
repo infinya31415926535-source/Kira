@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796516726';
+window.KIRA_V='1796611552';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796516726"></script>
+<script src="shim.js?v=1796611552"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1044,6 +1044,19 @@ function openWater(ds){
   draw();
 }
 const waterPill=ds=>{const w=+((H.days[ds]||{}).water)||0;return h('button',{class:'hpill'+(w?' on':''),'aria-label':'Вода',on:{click:()=>H.ready&&openWater(ds)}},ic('water'),h('b',null,w?fmtL(w):'+'))};
+function sleepParts(ds){return (S.time||[]).filter(x=>isSleep(x)&&x.start&&x.end&&(x.end<=x.start?addD(x.date,1):x.date)===ds).sort((a,b)=>(a.end<=a.start?-1:0)-(b.end<=b.start?-1:0)||a.start.localeCompare(b.start))}
+function openSleep(ds){
+  const {box,close}=sheet();let lay='23:00',wake='07:00';
+  const draw=()=>{const ps=sleepParts(ds);const tot=ps.reduce((a,x)=>a+durOf(x),0);
+    rc(box,h('h3',null,'Сон · '+(ds===TODAY?'этой ночью':'в ночь на '+dShort(ds))),
+      h('div',{class:'fsum'},h('b',null,tot?fmtMin(tot):'—'),h('span',{class:'muted'},'цель — около 8 часов')),
+      ps.length?h('div',{class:'card',style:'padding:4px 12px;margin-bottom:12px'},ps.map(x=>h('button',{class:'qrow',style:'display:flex;justify-content:space-between;width:100%;padding:10px 2px;text-align:left',on:{click:()=>{close();openTime(x)}}},h('span',null,`${x.start}–${x.end}`,x.note?h('small',{class:'muted'},' · '+x.note):null),h('b',null,fmtMin(durOf(x)))))):null,
+      sl(ps.length?'Добавить ещё часть':'Записать сон'),
+      h('div',{class:'cash'},field('Лёг',h('input',{type:'time',value:lay,on:{input:e=>lay=e.target.value}})),field('Встал',h('input',{type:'time',value:wake,on:{input:e=>wake=e.target.value}}))),
+      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Готово'),h('button',{class:'btn pri',on:{click:async()=>{if(!lay||!wake){toast('Укажи время');return}const date=lay>=wake?addD(ds,-1):ds;if(await put(pc('time'),uid(),{title:'Сон',cat:'rest',start:lay,end:wake,mins:null,date,note:''})){toast('Записано');setTimeout(draw,80)}}}},'Записать')))};
+  draw();
+}
+const sleepPill=ds=>{const m=sleepParts(ds).reduce((a,x)=>a+durOf(x),0);return h('button',{class:'hpill'+(m?' on':''),'aria-label':'Сон',on:{click:()=>openSleep(ds)}},ic('moon'),h('b',null,m?(Math.floor(m/60)+':'+String(m%60).padStart(2,'0')):'+'))};
 const medPill=ds=>{const v=(H.days[ds]||{}).med;return h('button',{class:'hpill'+(v?' on':''),'aria-label':'Медитация',on:{click:()=>H.ready&&openMed(ds)}},ic('med'),h('b',null,v?fmtMed(v):'+'))};
 function openWeight(ds){
   const d=H.days[ds]||{};const lw=lastWeight(ds);let v=d.weight??'';
@@ -1223,7 +1236,7 @@ function dayView(){
       h('button',{on:{click:()=>H.ready&&openWeight(SD)}},h('small',null,'Вес'),h('b',null,wt?wt+' кг':'—')),
       h('button',{on:{click:()=>openDaySpend(SD)}},h('small',null,'Потрачено'),h('b',null,money(spent))),
       h('button',{on:{click:()=>{const e=document.getElementById('dtasks');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}}},h('small',null,'Сделано'),h('b',null,`${doneT.length} из ${doneT.length+dueT.length}`))),
-    h('div',{class:'hrow'},medPill(SD),waterPill(SD),...quickRow(SD))];
+    h('div',{class:'hrow'},sleepPill(SD),medPill(SD),waterPill(SD),...quickRow(SD))];
   const left=[],right=[];
   left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>openDayTL(SD)}},'по часам'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
   left.push(Object.assign(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),{id:'dtasks'}),
