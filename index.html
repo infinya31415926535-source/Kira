@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1796646355';
+window.KIRA_V='1796984216';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1796646355"></script>
+<script src="shim.js?v=1796984216"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,syste
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(100% 45% at 50% -5%,#ffffff10,transparent 70%)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffffff80;outline-offset:2px}
-.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.ci{width:1.15em!important;height:1.15em!important;display:inline-block!important;vertical-align:-.2em;margin-right:.45em}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,#12121200);padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px;max-width:700px;margin:0 auto}
 .ava{width:42px;height:42px;border-radius:21px;background:var(--vio);color:#fff;font-weight:700;font-size:18px;display:grid;place-items:center;flex:none}
 .ttl{flex:1;font-size:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -325,67 +326,116 @@ const KIND=[['study','Учёба'],['work','Работа'],['other','Друго�
 const REP=[['week','Каждую неделю'],['cycle','Каждые N дней'],['once','Один раз']];const RPL=Object.fromEntries(REP);
 const CURS=['₸','₽','$','€','сом','сум'];
 const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-const ICONS={car:'<path d="M5 16.5V12l1.8-4.6A1.5 1.5 0 0 1 8.2 6.5h7.6a1.5 1.5 0 0 1 1.4.9L19 12v4.5"/><path d="M4 16.5h16M5 12h14"/><circle cx="8" cy="16.5" r="1.6"/><circle cx="16" cy="16.5" r="1.6"/>',
- day:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
- proj:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
- money:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',
- edit:'<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M18.4 2.6a2 2 0 0 1 3 3L12 15l-4 1 1-4z"/>',
- dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"/>',
- spark:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" fill="currentColor" stroke="none"/>',
- inbox:'<path d="M4 13l2.2-7h11.6l2.2 7v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
- cart:'<path d="M3 5h2.5l2 11h10l2-8H6.4"/><circle cx="9.5" cy="20" r="1"/><circle cx="16.5" cy="20" r="1"/>',
- repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
- back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',
- more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
- lock:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
- note:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
- clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
- coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9.5h4.5a2 2 0 0 1 0 4H9M9 7v10"/>',
- check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
- heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
- food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1.5-3 4-3 7h3v11"/>',
- dumb:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>',
- shower:'<path d="M5 11a7 7 0 0 1 14 0z"/><path d="M12 4V2.5"/><path d="M8 14.5v1.5M12 14.5v2.5M16 14.5v1.5M10 19v1.5M14 19v1.5"/>',
- wc:'<path d="M6 4h5v7H6z"/><path d="M4 11h16a7 7 0 0 1-7 6h-2a7 7 0 0 1-7-6z"/><path d="M10 17l-1 4h6l-1-4"/>',
- water:'<path d="M7 3h10l-1.5 17a1.5 1.5 0 0 1-1.5 1.4h-4.0a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M7.6 9h8.8"/>',
- teeth:'<path d="M7 4c-2 0-3 1.6-3 3.6 0 2.4 1.2 4 1.8 6.4.5 2 .8 6 2.2 6s1.6-4 2.2-5.6c.3-.8 1.3-.8 1.6 0 .6 1.6.8 5.6 2.2 5.6s1.7-4 2.2-6c.6-2.4 1.8-4 1.8-6.4C20 5.6 19 4 17 4c-2.2 0-3 1.2-5 1.2S9.2 4 7 4z"/>',
- bath:'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"/>',
- pill:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>',
- walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l2-4 3 1 2 3M12 15l-1-4"/>',
- run:'<circle cx="15" cy="4.5" r="1.8"/><path d="M5 20l4-2 2-4 3 2 1 4M9 10l3-2 3 1 2 3h3M12 8l-1 6"/>',
- broom:'<path d="M14 3l-4 9M7 12h7l3 9H4z"/><path d="M8 16l-1 5M11 16v5M14 16l1 5"/>',
- laundry:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M7 6.5h2"/>',
- dish:'<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3"/><path d="M4 4v5M20 4v5"/>',
- coffee:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
- smoke:'<rect x="3" y="13" width="15" height="4" rx="1"/><path d="M15 13v4M20 13v4M19 9c0-2 2-2 2-4M16 9c0-2 2-2 2-4"/>',
- book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13"/>',
- phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
- plant:'<path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M8 21h8"/>',
- moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
- razor:'<path d="M5 19l6-6M9 9l6-6 6 6-6 6z"/><path d="M12 12l3 3"/>',
- paw:'<circle cx="7" cy="10" r="1.8"/><circle cx="17" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2.5-4 2.5S8 19 8 17z"/>',
- stretch:'<circle cx="12" cy="4.5" r="1.8"/><path d="M4 8l8 2 8-2M12 10v5l-3 6M12 15l3 6"/>',
- heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
- star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
- face:'<circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>',
- drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
- pgrad:'<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.3 3 2 5 2s3.5-.7 5-2V11"/><path d="M21 9v5"/>',
- pgame:'<rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4"/><circle cx="15.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="17.5" cy="14.2" r=".9" fill="currentColor" stroke="none"/>',
- pruler:'<path d="M4 20L20 4l-3-1-14 14z" transform="translate(0 1)"/><path d="M8 13l2 2M11 10l2 2M14 7l2 2"/>',
- phouse:'<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
- pmega:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/>',
- pdoc:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
- pmoon:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',
- pheart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
- pnote:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
- pbag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
- pfolder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
- pstar:'<path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.2L12 15.8 7.3 18.4l1.1-5.2L4.5 9.6 9.7 9z"/>',
- med:'<circle cx="12" cy="6.5" r="2.2"/><path d="M12 10v4M7 13l5 1.5 5-1.5M5 19c2.5-1.8 4.8-2.6 7-2.6s4.5.8 7 2.6"/>',
- scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 9.5l1.5-1.5"/>',
- cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
- x:'<path d="M6 6l12 12M18 6 6 18"/>'
+const IDOT=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.1}" fill="currentColor" stroke="none"/>`;
+const ICONS={
+// навигация и интерфейс
+day:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+proj:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+money:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M15.5 14.5h2"/>',
+edit:'<path d="M4.5 19.5l1-4.5L15.8 4.7a2.1 2.1 0 0 1 3 3L8.5 18z"/>',
+dice:'<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/>'+IDOT(9,9)+IDOT(12,12)+IDOT(15,15),
+spark:'<path d="M12 3.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6L3.5 12l6.6-1.9z"/>',
+inbox:'<path d="M4 13.5l2-8h12l2 8V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
+cart:'<path d="M3.5 4.5h2l2.2 10.5h10l2-7.5H6.4"/>'+IDOT(9,19.2,1.3)+IDOT(16.5,19.2,1.3),
+repeat:'<path d="M16.5 4l3 3-3 3"/><path d="M19.5 7H8a3.5 3.5 0 0 0-3.5 3.5v.5"/><path d="M7.5 20l-3-3 3-3"/><path d="M4.5 17H16a3.5 3.5 0 0 0 3.5-3.5V13"/>',
+back:'<path d="M14.5 6l-6 6 6 6"/>',
+chev:'<path d="M9.5 6l6 6-6 6"/>',
+more:IDOT(6,12,1.4)+IDOT(12,12,1.4)+IDOT(18,12,1.4),
+lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+gear:'<path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/>',
+note:'<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M9.5 12.5h5M9.5 16h3"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+coin:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5h7M8.5 11h7M12 11v5.5"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+cam:'<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.2l1.5-2.5h6.6L16.8 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/>',
+heart:'<path d="M12 19.5S4 15 4 9.3A4 4 0 0 1 12 7.5a4 4 0 0 1 8 1.8C20 15 12 19.5 12 19.5z"/>',
+food:'<path d="M7 3.5v17M4.5 3.5V8a2.5 2.5 0 0 0 5 0V3.5"/><path d="M17.5 20.5v-17c-2 1-3.5 3.5-3.5 7.5h3.5"/>',
+dumb:'<path d="M7 12h10M7 7.5v9M17 7.5v9M4 10v4M20 10v4"/>',
+scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0M12 10.5l1.2-1.7"/>',
+med:'<circle cx="12" cy="5.5" r="1.6"/><path d="M12 9v4M5.5 12l6.5-2.5 6.5 2.5M5 18.5c2-2 4.5-2.8 7-2.8s5 .8 7 2.8"/>',
+// быт и привычки
+shower:'<path d="M5 20.5V8a4 4 0 0 1 8 0"/><path d="M9.5 8h7"/><path d="M11 11.5v1.5M14 11.5v1.5M12.5 15v1.5M15.5 15v1.5"/>',
+wc:'<path d="M7 4h4v7"/><path d="M4.5 11h15c0 3.6-2.6 6.2-6 6.6l.5 2.9H10l.5-2.9C7.1 17.2 4.5 14.6 4.5 11z"/>',
+water:'<path d="M6 4h12l-1.4 15.1a1.5 1.5 0 0 1-1.5 1.4H8.9a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M6.6 10h10.8"/>',
+teeth:'<path d="M8.5 4C6 4 5 6 5 8c0 3 1.5 4 2 7l.8 4.5c.2 1 1.5 1 1.7 0l1-4.5c.3-1.2 2.7-1.2 3 0l1 4.5c.2 1 1.5 1 1.7 0L17 15c.5-3 2-4 2-7 0-2-1-4-3.5-4-1.5 0-2.3.8-3.5.8S10 4 8.5 4z"/>',
+bath:'<path d="M3.5 12h17v2a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5z"/><path d="M6 12V6.5a2 2 0 0 1 3.8-.9M7 19l-1 1.5M17 19l1 1.5"/>',
+pill:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>',
+walk:'<circle cx="13" cy="4.8" r="1.6"/><path d="M12.5 8l-1.5 6.5M11 14.5l-2.5 6M11 14.5l3 2.5v3.5M8 12.5l1.5-4 3 -.5 2 3 2.5 1"/>',
+run:'<circle cx="15" cy="4.8" r="1.6"/><path d="M13 8.5l-2.5 6.5M10.5 15l-4.5 1M10.5 15l4 1.5 1 4M7.5 10.5l3.5-2.5 2 .5 2 3 3 .5"/>',
+stretch:'<circle cx="12" cy="4.8" r="1.6"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5M12 15l-3 5.5M12 15l3 5.5"/>',
+broom:'<path d="M12 3.5v8M7.5 11.5h9l1 9h-11zM10.5 15.5v5M13.5 15.5v5"/>',
+laundry:'<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><circle cx="12" cy="13.5" r="4"/><path d="M7.5 7h2"/>',
+dish:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+coffee:'<path d="M4.5 9h11v5.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 10.5H17a2.5 2.5 0 0 1 0 5h-1.5M8.5 3.5V6M11.5 3.5V6"/>',
+smoke:'<rect x="3.5" y="13" width="17" height="4" rx="1"/><path d="M15 13v4M14.5 4c0 2 1.5 2 1.5 4.5M17.5 4c0 2 1.5 2 1.5 4.5"/>',
+book:'<path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2zM12 6.5v14"/>',
+phone:'<path d="M8.5 4H6.2A1.7 1.7 0 0 0 4.5 5.8C5 13.5 10.5 19 18.2 19.5a1.7 1.7 0 0 0 1.8-1.7v-2.3l-3.8-1.5-2 2c-2.4-1-4.2-2.8-5.2-5.2l2-2z"/>',
+plant:'<path d="M12 20.5v-9M12 13c0-4 2.5-6 6.5-6 0 4-2.5 6-6.5 6zM12 11.5c0-3-2-5-6-5 0 3.5 2 5 6 5zM8 20.5h8"/>',
+moon:'<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/>',
+razor:'<rect x="4.5" y="4.5" width="15" height="5" rx="1.5"/><path d="M12 9.5v11"/>',
+paw:'<path d="M12 12c-3 0-5.5 3-5.5 5.2 0 1.6 1.3 2.3 2.8 2.3 1 0 1.8-.5 2.7-.5s1.7.5 2.7.5c1.5 0 2.8-.7 2.8-2.3C17.5 15 15 12 12 12z"/><circle cx="5.5" cy="10" r="1.6"/><circle cx="9.3" cy="6" r="1.6"/><circle cx="14.7" cy="6" r="1.6"/><circle cx="18.5" cy="10" r="1.6"/>',
+star:'<path d="M12 4l2.4 5.1 5.6.7-4.1 3.8 1 5.5L12 16.4l-4.9 2.7 1-5.5L4 9.8l5.6-.7z"/>',
+face:'<circle cx="12" cy="12" r="8.5"/><path d="M9 14.5a4 4 0 0 0 6 0"/>'+IDOT(9.3,10,1)+IDOT(14.7,10,1),
+drop:'<path d="M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+// проекты и план на год
+pgrad:'<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.4 3.5 2 5.5 2s4-.6 5.5-2v-4M21.5 9.5v4.5"/>',
+pgame:'<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 11v3M6.5 12.5h3"/>'+IDOT(15.5,11.5,1)+IDOT(17.5,13.5,1),
+pruler:'<path d="M4 15.5L15.5 4 20 8.5 8.5 20z"/><path d="M8 11.5l2 2M11 8.5l2 2M14 5.5l2 2"/>',
+phouse:'<path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-5h4v5"/>',
+pmega:'<path d="M4 10v4h3l8.5 4.5v-13L7 10z"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+pdoc:'<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5v4h4"/>',
+pmoon:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+pheart:'<path d="M12 19.5S4 15 4 9.3A4 4 0 0 1 12 7.5a4 4 0 0 1 8 1.8C20 15 12 19.5 12 19.5z"/><path d="M7 12.5h2.5l1.5-2 2 4 1.5-2H17"/>',
+pnote:'<path d="M9 18V5.5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+pbag:'<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
+pfolder:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+pstar:'<path d="M11 7l1.4 4.6L17 13l-4.6 1.4L11 19l-1.4-4.6L5 13l4.6-1.4zM18 3.5v4M16 5.5h4"/>',
+// категории денег
+burger:'<path d="M4.5 11.5c0-4 3.5-6.5 7.5-6.5s7.5 2.5 7.5 6.5zM4 15h16M5 18.5h14"/>',
+scooter:'<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h6.5l2.5-9.5H20M4 11.5h6l2 5.5"/>',
+wine:'<path d="M8 3.5h8v4a4 4 0 0 1-8 0zM12 11.5v9M8.5 20.5h7"/>',
+candy:'<circle cx="12" cy="12" r="3.5"/><path d="M8.6 11.2L4.5 8.5v7l4.1-2.7M15.4 11.2l4.1-2.7v7l-4.1-2.7"/>',
+bank:'<path d="M3.5 9L12 4l8.5 5zM5 20h14M6.5 11.5V17M10 11.5V17M14 11.5V17M17.5 11.5V17"/>',
+key:'<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4M16.5 7l2.5 2.5"/>',
+bulb:'<path d="M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2-3.5-3.5-3.5-7.5a6 6 0 0 1 12 0c0 4-3.5 5.5-3.5 7.5"/>',
+wifi:'<path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 13a7.5 7.5 0 0 1 11 0M9.5 16.5a3 3 0 0 1 5 0"/>'+IDOT(12,19.5,1.2),
+bus:'<rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M7.5 17.5v2.5M16.5 17.5v2.5"/>'+IDOT(8.5,14.3,1)+IDOT(15.5,14.3,1),
+car:'<path d="M4.5 17v-4l2-5.2A1.2 1.2 0 0 1 7.6 7h8.8a1.2 1.2 0 0 1 1.1.8l2 5.2v4zM4.5 13h15M7.5 17v2M16.5 17v2"/>',
+taxi:'<path d="M4.5 17v-4l2-5.2A1.2 1.2 0 0 1 7.6 7h8.8a1.2 1.2 0 0 1 1.1.8l2 5.2v4zM4.5 13h15M7.5 17v2M16.5 17v2M10 7V4.5h4V7"/>',
+road:'<path d="M8.5 3.5L5 20.5M15.5 3.5L19 20.5M12 4v2.5M12 10v3M12 16.5v4"/>',
+fuel:'<path d="M5 20.5v-15A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5v15M3.5 20.5h12M5 10h9M14 9h1.5A1.5 1.5 0 0 1 17 10.5v5a1.5 1.5 0 0 0 3 0V8l-2.5-2.5"/>',
+parking:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16.5v-9h2.5a2.5 2.5 0 0 1 0 5H10"/>',
+bolt:'<path d="M13.5 3.5L5.5 13.5h6l-1 7 8-10h-6z"/>',
+bottle:'<rect x="7" y="8" width="10" height="12.5" rx="2"/><path d="M10 8V4.5h3.5M13.5 4.5H16M12 4.5V8"/>',
+lipstick:'<path d="M8.5 20.5V12h7v8.5zM10 12V7l4-3v8"/>',
+scissors:'<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.4L19.5 18M8.6 15.6L19.5 6"/>',
+stetho:'<path d="M6 3.5v5a4.5 4.5 0 0 0 9 0v-5M10.5 13v2a4.5 4.5 0 0 0 9 0v-2"/><circle cx="19.5" cy="11" r="2"/>',
+chat:'<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H11l-4.5 3.5V17a2 2 0 0 1-2-2z"/>',
+bucket:'<path d="M5 9h14l-1.6 10.2a1.5 1.5 0 0 1-1.5 1.3H8.1a1.5 1.5 0 0 1-1.5-1.3zM7 9a5 5 0 0 1 10 0"/>',
+sofa:'<path d="M5.5 11V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v3M3.5 12.5a1.5 1.5 0 0 1 3 0V14h11v-1.5a1.5 1.5 0 0 1 3 0V18h-17zM5.5 18v2M18.5 18v2"/>',
+hammer:'<path d="M13 9.5L4.5 18a1.8 1.8 0 0 0 2.5 2.5l8.5-8.5"/><path d="M10.5 7l4-3.5 6 6-3.5 4z"/>',
+wrench:'<path d="M15 3.8a4.5 4.5 0 0 0-5 6L4.5 15.3a2 2 0 0 0 2.9 2.9l5.5-5.5a4.5 4.5 0 0 0 6-5l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 18.5h18"/>',
+shirt:'<path d="M9 4L4 6.5l1.5 4L8 9.5V20h8V9.5l2.5 1 1.5-4L15 4c0 1.7-1.3 3-3 3S9 5.7 9 4z"/>',
+bear:'<circle cx="12" cy="13" r="6.5"/><path d="M7.2 8.6a2.2 2.2 0 1 1 2.6-2.3M16.8 8.6a2.2 2.2 0 1 0-2.6-2.3"/>'+IDOT(10,12.5,1)+IDOT(14,12.5,1),
+people:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.2"/><path d="M16 14.2a4.5 4.5 0 0 1 4.5 5.3"/>',
+gift:'<rect x="4" y="9" width="16" height="4" rx="1"/><path d="M5.5 13v7h13v-7M12 9v11M12 9C11 6 7 5 7 7.5S10 9 12 9zM12 9c1-3 5-4 5-1.5S14 9 12 9z"/>',
+tree:'<path d="M12 3.5l5 6.5h-3l4 5.5H6l4-5.5H7zM12 15.5v5"/>',
+film:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9.5h16M8.5 5l1.5 4.5M13.5 5l1.5 4.5"/>',
+palette:'<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.8 0-1.4-1.3-1.7-1.3-3s1-2.2 2.2-2.2h1.8a3.5 3.5 0 0 0 3.5-3.5c0-3.8-3.8-6.5-8-6.5z"/>'+IDOT(8,11.5,1)+IDOT(10,7.8,1)+IDOT(14.5,7.8,1),
+plane:'<path d="M20.5 12c0-.8-.7-1.5-1.5-1.5h-4.5L10 3.5H8l2.5 7H6L4.5 8.5H3l1 3.5-1 3.5h1.5L6 13.5h4.5L8 20.5h2l4.5-7H19c.8 0 1.5-.7 1.5-1.5z"/>',
+bed:'<path d="M3.5 6v14M3.5 16.5h17M20.5 20v-6.5A2.5 2.5 0 0 0 18 11h-7.5v5.5"/><circle cx="7" cy="12.8" r="1.8"/>',
+receipt:'<path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8h6M9 11.5h6M9 15h3"/>',
+alert:'<path d="M10.7 4.8a1.5 1.5 0 0 1 2.6 0l7 12.2a1.5 1.5 0 0 1-1.3 2.3H5a1.5 1.5 0 0 1-1.3-2.3zM12 10v3.5"/>'+IDOT(12,16.3,1),
+hand:'<path d="M3.5 14H7l3 1.5h4a1.5 1.5 0 0 1 0 3h-4M7 20.5h7.5l5.2-4a1.5 1.5 0 0 0-1.9-2.3L14.4 16.5"/><path d="M13 10.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/>',
+box:'<path d="M4 7.5L12 3.5l8 4v9l-8 4-8-4zM4 7.5l8 4 8-4M12 11.5v9"/>',
+coins:'<ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/>',
+mobile:'<rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M11 17.5h2"/>',
+tag:'<path d="M3.5 12.3V4.8a1.3 1.3 0 0 1 1.3-1.3h7.5l8.2 8.2a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.5"/>',
+undo:'<path d="M9 14.5L4.5 10 9 5.5M4.5 10h10a5 5 0 0 1 0 10H12"/>',
+trend:'<path d="M3.5 17.5l6-6 4 4 7-7.5M15 8h5.5v5.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
 };
 // ---------- утилиты ----------
 const app=document.getElementById('app'),topEl=document.getElementById('top'),navEl=document.getElementById('nav');
@@ -479,32 +529,36 @@ const sheet=()=>{const box=h('div',{class:'sheet'});const ov=h('div',{class:'ov'
 const field=(l,el)=>h('div',{class:'f'},h('label',null,l),el);
 const chips=(opts,cur,set)=>h('div',{class:'chips'},opts.map(o=>h('button',{type:'button',class:'chip'+(cur===o?' on':''),on:{click:()=>set(o)}},o)));
 const CATLIB={exp:[
- ['prod','Продукты','🛒'],['eda','Еда вне дома','🍔'],['cafe','Кафе и рестораны','🍽️'],['dostavka','Доставка еды','🛵'],['kofe','Кофе','☕'],['alko','Алкоголь','🍷'],['sladkoe','Сладкое и снеки','🍫'],
- ['kred','Кредит','🏦'],['ipoteka','Ипотека','🏠'],['arenda','Аренда жилья','🔑'],['kommun','Коммунальные','💡'],['svyaz','Связь и интернет','📶'],['podp','Подписки','🔁'],
- ['proezd','Проезд','🚌'],['taxi','Такси','🚕'],['doroga','Дорога','🛣️'],['benzin','Бензин','⛽'],['avto','Машина','🚗'],['parking','Парковка','🅿️'],
- ['stiki','Стики','🚬'],['energ','Энергетики','⚡'],['uhod','Уход и гигиена','🧴'],['krasota','Красота','💅'],['parikmaher','Парикмахер','💈'],
- ['lek','Лекарства','💊'],['vrach','Врачи и анализы','🩺'],['zuby','Стоматолог','🦷'],['psih','Психотерапия','🧠'],['sport','Спорт и зал','🏋️'],
- ['byt','Бытовое','🧽'],['dom','Для дома','🛋️'],['remont','Ремонт','🛠️'],['tech','Техника','💻'],['odezhda','Одежда и обувь','👕'],
- ['pet','Питомец','🐾'],['deti','Дети','🧸'],['sem','Семья','👨‍👩‍👧'],['podarki','Подарки','🎁'],['ny','Праздники','🎄'],
- ['kino','Кино и развлечения','🎬'],['igry','Игры','🎮'],['hobbi','Хобби','🎨'],['muzyka','Музыка','🎸'],['knigi','Книги','📚'],['ucheba','Учёба и курсы','🎓'],
- ['puteshestvia','Путешествия','✈️'],['otel','Жильё в поездке','🏨'],['rabota','Работа и софт','🧰'],['nalogi','Налоги и сборы','🧾'],['shtrafy','Штрафы','🚨'],['blagotv','Благотворительность','🤲'],['other','Другое','📦']],
- inc:[['zp','Зарплата','💼'],['podrab','Подработка','🧩'],['zakaz','Оплата заказа','🏗️'],['stip','Стипендия','🎓'],['phones','Продажа телефонов','📱'],['prodazha','Продажа вещей','🏷️'],['vozvrat','Возврат долга','↩️'],['podarok_in','Подарок','🎁'],['keshbek','Кэшбэк','💳'],['procenty','Проценты','📈'],['inc_other','Другое','➕']]};
-const catIco=(k,id)=>{const x=L(k).find(y=>y.id===id);if(x&&x.icon)return x.icon;const l=(CATLIB[k]||[]).find(y=>y[0]===id);return l?l[2]:(k==='exp'?'📦':k==='inc'?'➕':'')};
+ ['prod','Продукты','cart'],['eda','Еда вне дома','burger'],['cafe','Кафе и рестораны','food'],['dostavka','Доставка еды','scooter'],['kofe','Кофе','coffee'],['alko','Алкоголь','wine'],['sladkoe','Сладкое и снеки','candy'],
+ ['kred','Кредит','bank'],['ipoteka','Ипотека','phouse'],['arenda','Аренда жилья','key'],['kommun','Коммунальные','bulb'],['svyaz','Связь и интернет','wifi'],['podp','Подписки','repeat'],
+ ['proezd','Проезд','bus'],['taxi','Такси','taxi'],['doroga','Дорога','road'],['benzin','Бензин','fuel'],['avto','Машина','car'],['parking','Парковка','parking'],
+ ['stiki','Стики','smoke'],['energ','Энергетики','bolt'],['uhod','Уход и гигиена','bottle'],['krasota','Красота','lipstick'],['parikmaher','Парикмахер','scissors'],
+ ['lek','Лекарства','pill'],['vrach','Врачи и анализы','stetho'],['zuby','Стоматолог','teeth'],['psih','Психотерапия','chat'],['sport','Спорт и зал','dumb'],
+ ['byt','Бытовое','bucket'],['dom','Для дома','sofa'],['remont','Ремонт','hammer'],['tech','Техника','laptop'],['odezhda','Одежда и обувь','shirt'],
+ ['pet','Питомец','paw'],['deti','Дети','bear'],['sem','Семья','people'],['podarki','Подарки','gift'],['ny','Праздники','tree'],
+ ['kino','Кино и развлечения','film'],['igry','Игры','pgame'],['hobbi','Хобби','palette'],['muzyka','Музыка','pnote'],['knigi','Книги','book'],['ucheba','Учёба и курсы','pgrad'],
+ ['puteshestvia','Путешествия','plane'],['otel','Жильё в поездке','bed'],['rabota','Работа и софт','wrench'],['nalogi','Налоги и сборы','receipt'],['shtrafy','Штрафы','alert'],['blagotv','Благотворительность','hand'],['other','Другое','box']],
+ inc:[['zp','Зарплата','pbag'],['podrab','Подработка','coins'],['zakaz','Оплата заказа','pruler'],['stip','Стипендия','pgrad'],['phones','Продажа телефонов','mobile'],['prodazha','Продажа вещей','tag'],['vozvrat','Возврат долга','undo'],['podarok_in','Подарок','gift'],['keshbek','Кэшбэк','money'],['procenty','Проценты','trend'],['inc_other','Другое','plus']]};
+const CATEMO={'🛒':'cart','🍔':'burger','🍽️':'food','🛵':'scooter','☕':'coffee','🍷':'wine','🍫':'candy','🏦':'bank','🏠':'phouse','🔑':'key','💡':'bulb','📶':'wifi','🔁':'repeat','🚌':'bus','🚕':'taxi','🛣️':'road','⛽':'fuel','🚗':'car','🅿️':'parking','🚬':'smoke','⚡':'bolt','🧴':'bottle','💅':'lipstick','💈':'scissors','💊':'pill','🩺':'stetho','🦷':'teeth','🧠':'chat','🏋️':'dumb','🧽':'bucket','🛋️':'sofa','🛠️':'hammer','💻':'laptop','👕':'shirt','🐾':'paw','🧸':'bear','👨‍👩‍👧':'people','🎁':'gift','🎄':'tree','🎬':'film','🎮':'pgame','🎨':'palette','🎸':'pnote','📚':'book','🎓':'pgrad','✈️':'plane','🏨':'bed','🧰':'wrench','🧾':'receipt','🚨':'alert','🤲':'hand','📦':'box','💼':'pbag','🧩':'coins','🏗️':'pruler','📱':'mobile','🏷️':'tag','↩️':'undo','💳':'money','📈':'trend','➕':'plus'};
+const catIco=(k,id)=>{const x=L(k).find(y=>y.id===id),l=(CATLIB[k]||[]).find(y=>y[0]===id);if(x&&x.icon&&ICONS[x.icon])return x.icon;if(l)return l[2];if(x&&x.icon&&CATEMO[x.icon])return CATEMO[x.icon];return k==='inc'?'plus':'box'};
+const ici=n=>{const s=ic(n);s.classList.add('ci');return s};
+const cI=(k,id)=>ici(catIco(k,id));
+const CICONS=[...new Set(Object.values(CATLIB).flat().map(x=>x[2]))];
 function openCatLib(k,onPick){
-  const {box,close}=sheet();const have=new Set(L(k).filter(x=>!x.hidden).map(x=>x.id));let q='',custom='',ico='📦';
+  const {box,close}=sheet();const have=new Set(L(k).filter(x=>!x.hidden).map(x=>x.id));let q='',custom='',ico='box';
   const draw=()=>{const items=(CATLIB[k]||[]).filter(x=>!have.has(x[0])&&(!q||x[1].toLowerCase().includes(q.toLowerCase())));
     rc(box,h('h3',null,'Добавить статью'),
       h('input',{type:'text',placeholder:'поиск',value:q,on:{input:e=>{q=e.target.value;draw();box.querySelector('input').focus()}}}),
-      h('div',{class:'chips',style:'margin:12px 0'},items.map(x=>h('button',{type:'button',class:'chip',on:{click:()=>add(x[0],x[1],x[2])}},x[2]+' '+x[1]))),
+      h('div',{class:'chips',style:'margin:12px 0'},items.map(x=>h('button',{type:'button',class:'chip',on:{click:()=>add(x[0],x[1],x[2])}},ici(x[2]),x[1]))),
       sl('Своя статья'),
-      h('div',{class:'cash'},h('input',{type:'text',placeholder:'название',value:custom,on:{input:e=>custom=e.target.value}}),h('input',{type:'text',placeholder:'эмодзи',value:ico,style:'max-width:90px;text-align:center',on:{input:e=>ico=e.target.value}})),
-      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{const n=custom.trim();if(!n){toast('Впиши название');return}add('c'+Date.now().toString(36),n,ico.trim()||'📦')}}},'Добавить своё')))};
+      h('input',{type:'text',placeholder:'название',value:custom,on:{input:e=>custom=e.target.value}}),h('div',{class:'chips',style:'margin-top:10px'},CICONS.map(i=>h('button',{type:'button',class:'chip'+(ico===i?' on':''),style:'padding:8px','aria-label':i,on:{click:e=>{ico=i;e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.currentTarget.classList.add('on')}}},ic(i)))),
+      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{const n=custom.trim();if(!n){toast('Впиши название');return}add('c'+Date.now().toString(36),n,ico)}}},'Добавить своё')))};
   const add=(id,name,icon)=>{const arr=S.set.cats[k]||(S.set.cats[k]=[]);const ex=arr.find(x=>x.id===id);if(ex){ex.hidden=false;ex.icon=ex.icon||icon}else arr.push({id,name,icon,...(k==='exp'?{limit:0}:{})});saveSet();close();onPick&&onPick(id)};
   draw();
 }
 const pick=(k,cur,set,extra)=>{const items=[...(extra||[]),...vis(k)];const cx=L(k).find(x=>x.id===cur);if(cx&&cx.hidden)items.push(cx);
-  const ico=CATLIB[k]?x=>{const i=catIco(k,x.id);return x.id&&i?i+' ':''}:()=>'';
-  return h('div',{class:'chips'},items.map(x=>h('button',{type:'button',class:'chip'+(cur===x.id?' on':''),on:{click:()=>set(x.id)}},ico(x)+x.name)),CATLIB[k]?h('button',{type:'button',class:'chip',style:'border-style:dashed',on:{click:()=>openCatLib(k,set)}},'+ статья'):null)};
+  const ico=CATLIB[k]?x=>x.id?cI(k,x.id):null:()=>null;
+  return h('div',{class:'chips'},items.map(x=>h('button',{type:'button',class:'chip'+(cur===x.id?' on':''),on:{click:()=>set(x.id)}},ico(x),x.name)),CATLIB[k]?h('button',{type:'button',class:'chip',style:'border-style:dashed',on:{click:()=>openCatLib(k,set)}},'+ статья'):null)};
 function actions(canDel,onDel,onSave,close,saveLabel){
   let armed=false;
   const del=canDel?h('button',{class:'btn del',on:{click:async e=>{if(!armed){armed=true;e.currentTarget.textContent='Точно удалить?';return}if(await onDel())close()}}},'Удалить'):null;
@@ -935,7 +989,7 @@ function openFood(f){
     catch(e){btn.textContent='Оценить калории';btn.disabled=false;toast('Не получилось оценить')}};
   let prev=null;
   const draw=()=>{const ph=v.file?(prev=prev||URL.createObjectURL(v.file)):v.photo?'/_blob/'+v.photo:null;
-    const eb=h('button',{class:'btn',on:{click:e=>estimate(e.currentTarget)}},'✦ Оценить калории'+(v.file?' по фото':''));
+    const eb=h('button',{class:'btn',on:{click:e=>estimate(e.currentTarget)}},ici('spark'),'Оценить калории'+(v.file?' по фото':''));
     rc(box,h('h3',null,f.id?'Еда':'Что съел'),
       field('Приём',chips(HM.map(m=>m[1]),HML[v.meal],l=>{v.meal=HM.find(m=>m[1]===l)[0];draw()})),
       field('Что',h('input',{type:'text',value:v.name,placeholder:'например, плов, 1 тарелка',on:{input:x=>v.name=x.target.value}})),
@@ -1249,7 +1303,7 @@ function dayView(){
     dueT.length||doneT.length?list(dueT.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===SD})),doneT.map(t=>taskCard(t,{proj:true,parent:true,noDue:true}))):h('p',{class:'empty'},'На этот день задач нет'));
   if(sugg.length){if(!sugg.some(t=>t.id===PICK))PICK=sugg[0].id;const pk=sugg.find(t=>t.id===PICK);
     const roll=e=>{const o=sugg.filter(t=>t.id!==PICK);if(!o.length)return;PICK=o[Math.floor(Math.random()*o.length)].id;const b=e.currentTarget;b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');setTimeout(render,160)};
-    left.push(sl('✦ Можно сделать',h('span',{style:'display:flex;gap:14px;align-items:center'},sugg.length>1?h('button',{class:'dice','aria-label':'Другая задача',on:{click:roll}},ic('dice')):null,h('button',{on:{click:()=>tab('proj')}},'все дела'))),list(taskCard(pk,{proj:true,parent:true})));}
+    left.push(sl([ici('spark'),'Можно сделать'],h('span',{style:'display:flex;gap:14px;align-items:center'},sugg.length>1?h('button',{class:'dice','aria-label':'Другая задача',on:{click:roll}},ic('dice')):null,h('button',{on:{click:()=>tab('proj')}},'все дела'))),list(taskCard(pk,{proj:true,parent:true})));}
   if(ME.PB)left.push(timeFor(SD));
   right.push(healthForDay(SD),diaryFor(SD));
   out.push(h('div',{class:'cols'},h('div',null,left),h('div',null,right)));
@@ -1289,7 +1343,7 @@ function prow(name,f,pl,e,fn){const over=pl&&f>pl;
   pl?[h('div',{class:'bar'},h('i',{style:`width:${Math.min(100,f/pl*100)}%`})),h('div',{class:'muted'},`план ${est(pl,e)} · `+(over?`больше плана на ${money(f-pl)}`:`осталось ${est(pl-f,e)}`))]:null)}
 function openCatOps(c,k){
   const {box,close}=sheet();const ops=c.ops.filter(o=>o.type==='exp'&&o.cat===k).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
-  rc(box,h('h3',null,catIco('exp',k)+' '+nm('exp',k)+' · '+mName(M)),h('div',{class:'fsum'},h('b',null,money(c.fact[k]||0)),h('span',{class:'muted'},ops.length+' '+(ops.length===1?'трата':ops.length<5?'траты':'трат'))),
+  rc(box,h('h3',null,cI('exp',k),nm('exp',k)+' · '+mName(M)),h('div',{class:'fsum'},h('b',null,money(c.fact[k]||0)),h('span',{class:'muted'},ops.length+' '+(ops.length===1?'трата':ops.length<5?'траты':'трат'))),
     h('div',{class:'card',style:'padding:0 16px'},ops.map(o=>h('button',{class:'li',on:{click:()=>{close();openOp(o)}}},h('div',{class:'t'},h('div',null,o.note||nm('exp',o.cat)),h('small',null,[dShort(o.date),o.who?nm('people',o.who):null].filter(Boolean).join(' · '))),h('div',{class:'num'},'−'+money(o.amount))))),
     h('button',{class:'btn',style:'width:100%;margin-top:12px',on:{click:close}},'Закрыть'));
 }
@@ -1332,10 +1386,10 @@ function analytics(c){
   const fold=(title,val,...body)=>h('details',{class:'card fold'},h('summary',null,h('span',null,title),h('b',null,val)),...body);
   return [sl('Аналитика'),
     fold('В среднем в день',money(Math.round(sumA(small)/Math.max(1,td))),h('p',{class:'muted',style:'margin:8px 0 0'},`Без крупных трат (от 10 тыс.) и обязательных платежей: за ${td} дн. ушло ${money(sumA(small))}. Крупные отдельно — ${money(sumA(big))} (${big.length} шт.).`)),
-    fold('Самые крупные траты',money(top[0].amount),h('div',{style:'margin-top:6px'},top.map(o=>h('div',{class:'ln',style:'display:flex;justify-content:space-between;padding:6px 0'},h('span',null,catIco('exp',o.cat)+' '+(o.note||nm('exp',o.cat)),h('small',{class:'muted'},' · '+dShort(o.date))),h('b',null,money(o.amount)))))),
+    fold('Самые крупные траты',money(top[0].amount),h('div',{style:'margin-top:6px'},top.map(o=>h('div',{class:'ln',style:'display:flex;justify-content:space-between;padding:6px 0'},h('span',null,cI('exp',o.cat),(o.note||nm('exp',o.cat)),h('small',{class:'muted'},' · '+dShort(o.date))),h('b',null,money(o.amount)))))),
     fold('По дням недели',['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][wd.indexOf(Math.max(...wd))]+' — больше всего',h('div',{style:'margin-top:8px'},wd.map((v,i)=>h('div',{class:'row'},h('div',null,['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]),h('div',{class:'bar'},h('i',{style:`width:${v/wmx*100}%`})),h('div',{class:'num'},money(v))))),h('p',{class:'muted',style:'font-size:12px;margin:6px 0 0'},'Без крупных трат и обязательных платежей.')),
     fold('Обязательные и повседневные',Math.round(sumA(ex.filter(isRecOp))/Math.max(1,c.exp)*100)+'% обязательные',h('p',{class:'muted',style:'margin:8px 0 0'},`Обязательные (кредит, подписки, связь, терапия): ${money(sumA(ex.filter(isRecOp)))}. Всё остальное: ${money(sumA(ex.filter(o=>!isRecOp(o))))}.`)),
-    pc_.exp?fold('Сравнение с прошлым месяцем',(c.exp>=pc_.exp?'+':'−')+money(Math.abs(c.exp-pc_.exp)),h('div',{style:'margin-top:6px'},dCat.map(([k,d])=>h('div',{class:'ln',style:'display:flex;justify-content:space-between;padding:6px 0'},h('span',null,catIco('exp',k)+' '+nm('exp',k)),h('b',null,(d>=0?'+':'−')+money(Math.abs(d))))))):fold('Сравнение с прошлым месяцем','нет данных',h('p',{class:'muted',style:'margin:8px 0 0'},'За прошлый месяц записей нет — сравнение появится в январе.'))];
+    pc_.exp?fold('Сравнение с прошлым месяцем',(c.exp>=pc_.exp?'+':'−')+money(Math.abs(c.exp-pc_.exp)),h('div',{style:'margin-top:6px'},dCat.map(([k,d])=>h('div',{class:'ln',style:'display:flex;justify-content:space-between;padding:6px 0'},h('span',null,cI('exp',k),nm('exp',k)),h('b',null,(d>=0?'+':'−')+money(Math.abs(d))))))):fold('Сравнение с прошлым месяцем','нет данных',h('p',{class:'muted',style:'margin:8px 0 0'},'За прошлый месяц записей нет — сравнение появится в январе.'))];
 }
 function timelineEvents(c){
   return timeline(c,true)}
@@ -1405,7 +1459,7 @@ function mOverview(c){
   const tl=timeline(c);if(tl)out.push(...tl);
   out.push(...scenarios(c),...analytics(c));
   const cats=Object.keys(c.fact).filter(k=>c.fact[k]>0).sort((a,b)=>c.fact[b]-c.fact[a]);const mx=cats.length?c.fact[cats[0]]:0;
-  out.push(sl('Траты по категориям'),cats.length?h('div',{class:'card',style:'padding:6px 16px'},cats.map(k=>crow(catIco('exp',k)+' '+nm('exp',k),c.fact[k],mx,c.plan[k],c.parts[k]&&c.parts[k].est,()=>openCatOps(c,k)))):h('p',{class:'empty'},'Трат пока нет'));
+  out.push(sl('Траты по категориям'),cats.length?h('div',{class:'card',style:'padding:6px 16px'},cats.map(k=>crow([cI('exp',k),nm('exp',k)],c.fact[k],mx,c.plan[k],c.parts[k]&&c.parts[k].est,()=>openCatOps(c,k)))):h('p',{class:'empty'},'Трат пока нет'));
   out.push(sl('Траты по дням'),h('div',{class:'card'},h('div',{class:'fig'}),h('div',{class:'legend'},h('span',null,h('i',{style:'background:#5a5a5a'}),'за день'),h('span',null,h('i',{style:'background:#f3f3f3'}),'всего с начала месяца'))));
   const ppl=L('people');const who={};for(const o of c.ops)if(o.type==='exp')who[o.who||'']=(who[o.who||'']||0)+(+o.amount||0);
   const wk=[...ppl.filter(p=>!p.hidden||who[p.id]).map(p=>p.id),...Object.keys(who).filter(k=>!ppl.some(p=>p.id===k))].filter(k=>who[k]);
@@ -1420,7 +1474,7 @@ function mOps(c){
   for(const o of list){
     if(o.date!==last){last=o.date;const dsum=list.filter(x=>x.date===o.date&&x.type==='exp').reduce((a,x)=>a+(+x.amount||0),0);out.push(h('div',{class:'day',style:'display:flex;justify-content:space-between'},h('span',null,o.date?dName(o.date):'без даты'),dsum?h('span',null,'−'+money(dsum)):null));grp=h('div',{class:'card',style:'padding:0 16px'});out.push(grp)}
     const plus=o.type==='inc'||o.type==='carry';
-    grp.append(h('button',{class:'li',on:{click:()=>openOp(o)}},h('div',{class:'t'},h('div',null,o.type==='carry'?'Остаток с прошлого месяца':((CATLIB[o.type]?catIco(o.type,o.cat)+' ':'')+nm(o.type,o.cat))),h('small',null,[o.type!=='exp'&&o.type!=='carry'?TL[o.type]:null,o.who?nm('people',o.who):null,o.note].filter(Boolean).join(' · '))),h('div',{class:'num'+(plus?' pos':'')},(plus?'+':'−')+money(o.amount))));
+    grp.append(h('button',{class:'li',on:{click:()=>openOp(o)}},h('div',{class:'t'},h('div',null,o.type==='carry'?'Остаток с прошлого месяца':[CATLIB[o.type]?cI(o.type,o.cat):null,nm(o.type,o.cat)]),h('small',null,[o.type!=='exp'&&o.type!=='carry'?TL[o.type]:null,o.who?nm('people',o.who):null,o.note].filter(Boolean).join(' · '))),h('div',{class:'num'+(plus?' pos':'')},(plus?'+':'−')+money(o.amount))));
   }
   return out;
 }

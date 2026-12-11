@@ -129,6 +129,12 @@ function ring(v, max, color, big, small, S = 64) {
   return dc.getImage();
 }
 
+// иконка SF Symbols + текст в одну строку (если символа нет на этой iOS — только текст)
+function itxt(st, syms, s, size, color = C.text, font) {
+  const r = st.addStack(); r.centerAlignContent(); r.spacing = 4;
+  for (const n of syms) { const sf = SFSymbol.named(n); if (sf) { sf.applyFont(Font.systemFont(size)); const i = r.addImage(sf.image); i.imageSize = new Size(size, size); i.tintColor = color; break; } }
+  return txt(r, s, size, color, font);
+}
 function txt(st, s, size, color = C.text, font) {
   const t = st.addText(s);
   t.font = font || Font.systemFont(size);
@@ -194,7 +200,7 @@ function build(D, fam) {
     r.addSpacer();
     w.addSpacer();
     const b = w.addStack(); b.centerAlignContent();
-    txt(b, '💧 ' + liters(D.water), 12, C.water, MF(12)); b.addSpacer();
+    itxt(b, ['drop'], liters(D.water), 12, C.water, MF(12)); b.addSpacer();
     txt(b, money(D.spent), 12, C.mute, MF(12));
     return w;
   }
@@ -209,7 +215,7 @@ function build(D, fam) {
   ringBox(rings, ring(D.water, WATER_GOAL, C.water, (D.water / 1000).toFixed(1).replace('.', ','), 'литра', 62), 'из 2,5 л', 62);
   L.addSpacer(8);
   const st = L.addStack(); st.spacing = 10;
-  txt(st, '🧘 ' + med, 12, C.text, MF(12));
+  itxt(st, ['figure.mind.and.body', 'leaf'], med, 12, C.text, MF(12));
   txt(st, '₸ ' + money(D.spent).replace(' ₸', ''), 12, C.text, MF(12));
 
   top.addSpacer(16);
