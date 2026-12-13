@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797179539';
+window.KIRA_V='1797179641';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797179539"></script>
+<script src="shim.js?v=1797179641"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -345,6 +345,7 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .tle{position:absolute;right:0;background:#2b2b2b;border-radius:12px;padding:7px 12px 7px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden;box-shadow:0 0 0 1px #1a1a1a;color:var(--ink)}
 .tle::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--c)}
 .tle.nar.one small{display:none}
+.sl .warn{color:var(--warn)}
 .tllg{display:flex;justify-content:space-between;margin:4px 0 2px 64px;font-size:12px;color:var(--mute)}.tllg span:last-child{width:31%}
 .tlf{position:absolute;right:0;width:31%;box-sizing:border-box;border-radius:10px;padding:5px 8px 5px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#1f1f1f);border-left:3px solid var(--c);color:var(--ink);z-index:6}.tlf b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlf small{font-size:11px;color:var(--mute)}
 .tle b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:12px;color:var(--mute)}
@@ -900,7 +901,8 @@ function projectsView(){
     list(lrow('inbox','Входящие',[h('span',null,'задачи без проекта')],cnt(S.tasks.filter(t=>!t.proj&&t.status!=='done').length),()=>push({v:'project',id:''})),
       lrow('repeat','Расписание',(()=>{const nm_=new Date();const now=pad(nm_.getHours())+':'+pad(nm_.getMinutes());const srt=a=>[...a].filter(x=>!x.tail).sort((a,b)=>(a.from||'').localeCompare(b.from||''));const t=srt(dayItems(TODAY)).filter(x=>(x.e||x).start&&((x.e||x).end||(x.e||x).start)>=now)[0];const tm=srt(dayItems(addD(TODAY,1)))[0];const e=t?(t.e||t):tm?(tm.e||tm):null;return e?[h('span',null,(t?'сегодня ':'завтра ')+(e.start||'')+' · '+e.title)]:[h('span',null,'на сегодня и завтра пусто')]})(),null,()=>push({v:'sched'})),
       lrow('note','Заметки',[h('span',null,'идеи, черновики, наработки')],cnt(S.notes.length),()=>push({v:'notes'})),lrow('pstar','План на год',[h('span',null,'цели до лета 2027')],null,()=>{YR.open=null;push({v:'year'})})),
-    soon.length?[sl('Ближайшее',h('span',null,'со сроком на 7 дней')),list(soon.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
+    soon.length?(()=>{const g=[['Просрочено',t=>t.due<TODAY,'warn'],['Сегодня',t=>t.due===TODAY],['Завтра',t=>t.due===addD(TODAY,1)],['На неделе',t=>t.due>addD(TODAY,1)]];
+      return g.map(([n,f,c])=>{const ts=soon.filter(f);return ts.length?[sl(h('span',{class:c||''},n+' · '+ts.length)),list(ts.map(t=>taskCard(t,{proj:true,parent:true,noDue:n==='Сегодня'||n==='Завтра'})))]:null})})():null,
     wait.length?[sl('Жду ответа'),list(wait.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
     sl('Проекты',h('button',{on:{click:()=>openProj({})}},'+ проект')),
     h('div',{class:'list'},projs.map(p=>{const all=S.tasks.filter(t=>t.proj===p.id);const d=all.filter(t=>t.status==='done').length;const open=all.filter(t=>t.status!=='done');const nx=open.filter(t=>!S.tasks.some(k=>k.parent===t.id&&k.status!=='done')).sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1)[0];
