@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797179641';
+window.KIRA_V='1797179747';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797179641"></script>
+<script src="shim.js?v=1797179747"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1241,7 +1241,7 @@ function bars(box,data,goal,unit,onPick,lowBad){
   const fmt=v=>(unit==='ч'?v+' ч':String(v));
   for(let t=0;t<=most+1e-9;t+=st){s.append(sv('line',{x1:Lp,x2:W-4,y1:y(t),y2:y(t),stroke:'#ffffff',opacity:.06}));s.append(sv('text',{x:Lp-8,y:y(t)+4,'text-anchor':'end','font-size':11,fill:'#8c8c8c'},fmt(Math.round(t*10)/10)))}
   data.forEach((d,i)=>{const cx=Lp+(i+.5)*band;const sel=d.d===SD,td=d.d===TODAY;
-    if(d.v)s.append(sv('rect',{x:Lp+i*band+band*.18,y:y(d.v),width:band*.64,height:Math.max(1,y(0)-y(d.v)),rx:3,fill:goal&&(lowBad?d.v<goal:d.v>goal)?'#ef6a5f':'#e8e8e8',opacity:sel||td?1:.7}));
+    if(d.v)s.append(sv('rect',{x:Lp+i*band+band*.18,y:y(d.v),width:band*.64,height:Math.max(1,y(0)-y(d.v)),rx:3,fill:goal&&(lowBad?d.v<goal-1:d.v>goal)?'#ef6a5f':'#e8e8e8',opacity:sel||td?1:.7}));
     const wd=wdi(d.d);s.append(sv('text',{x:cx,y:Ht-19,'text-anchor':'middle','font-size':10,fill:sel?'#f3f3f3':'#8c8c8c','font-weight':sel?700:400},WD1[wd]));
     s.append(sv('text',{x:cx,y:Ht-5,'text-anchor':'middle','font-size':10,fill:sel?'#f3f3f3':td?'#c8c8c8':'#6a6a6a','font-weight':sel?700:400},String(toD(d.d).getDate())))});
   if(goal){s.append(sv('line',{x1:Lp,x2:W-4,y1:y(goal),y2:y(goal),stroke:'#8b6cf0','stroke-width':1.5,'stroke-dasharray':'4 3'}));s.append(sv('text',{x:Lp+4,y:y(goal)-5,'text-anchor':'start','font-size':10,fill:'#a891f5'},'цель '+fmt(goal)))}
@@ -1262,9 +1262,21 @@ function wline(box,pts){
 const isSleep=x=>x.cat==='sleep'||/^сон(?![а-яё])/i.test((x.title||'').trim());
 function sleepOf(ds){let m=0,from='',to='';for(const x of S.time||[]){if(!isSleep(x)||!x.start||!x.end)continue;const wake=x.end<=x.start?addD(x.date,1):x.date;if(wake!==ds)continue;const d=durOf(x);if(d>=180&&(!from||d>=m-0)){from=x.start;to=x.end}m+=d}return{m,from,to}}
 const SLEEP_GOAL=8;
+function healthAdd(){
+  const {box,close}=sheet();const ds=SD;
+  const it=(i,t,sub,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},sub)));
+  rc(box,h('h3',null,'Добавить · '+(ds===TODAY?'сегодня':dShort(ds))),h('div',{class:'list'},
+    it('food','Еда','калории и БЖУ, можно по фото',()=>openFood({date:ds})),
+    it('scale','Вес','утренний вес',()=>openWeight(ds)),
+    it('moon','Сон','когда лёг и встал',()=>openSleep(ds)),
+    it('dumb','Тренировка','упражнения, подходы, повторы',()=>openWo({date:ds})),
+    it('water','Вода','стаканы и бутылки',()=>openWater(ds)),
+    it('med','Медитация','сколько минут',()=>openMed(ds)),
+    it('cam','Фото','в день, до/после тренировки',()=>addDayPhoto(ds))));
+}
 function healthView(){
   if(SD!==LSD){WK=monOf(SD);LSD=SD}
-  rc(topEl,avatar(),weekScroller(),icBtn('plus','Добавить',()=>quickAdd('health')));
+  rc(topEl,avatar(),weekScroller(),icBtn('plus','Добавить',healthAdd));
   hInit();
   if(!H.ready){rc(app,h('p',{class:'muted',style:'margin:20px 6px'},'Загружаю…'));return}
   const t=sumF(foodOf(SD)),g=H.goal;const lw=lastWeight(SD);const isT=SD===TODAY;
@@ -1280,19 +1292,26 @@ function healthView(){
   const pct=(a,b)=>Math.min(100,b?a/b*100:0);
   rc(app,
     h('div',{class:'wkm',id:'wkm'},wkLabel()),h('div',{class:'dh'},h('h2',null,dLong(SD)),isT?h('span',{class:'muted'},'сегодня'):h('button',{class:'chip sm',on:{click:()=>{SD=TODAY;render()}}},'Сегодня')),
+    h('div',{class:'qgrid',style:'margin-bottom:10px'},
+      qtile('scale','Вес',lw?lw.w+' кг':'',()=>openWeight(SD)),
+      qtile('moon','Сон, ср. 7 дн.',sAvg?fmtMin(sAvg*60).replace(' мин',' м'):'',()=>openSleep(SD)),
+      qtile('food','Ккал, ср.',avg?String(avg):'',()=>openDayFood(SD)),
+      qtile('water','Вода',(+((H.days[SD]||{}).water)||0)?fmtL(H.days[SD].water):'',()=>openWater(SD)),
+      qtile('dumb','Трен. за нед.',woW?String(woW):'',()=>openWo({date:SD})),
+      qtile('dumb','Трен. за мес.',woM?String(woM):'',()=>openWo({date:SD})),
+      (()=>{const ks=[...Array(7)].map((_,i)=>addD(SD,-i)).filter(k=>(H.days[k]||{}).med);const tot=ks.reduce((a,k)=>a+(+H.days[k].med||0),0);return qtile('med','Медит., 7 дн.',ks.length?Math.round(tot/60)+' мин':'',()=>openMed(SD))})(),
+      qtile('cam','Фото',photos.length?String(photos.length):'',()=>addDayPhoto(SD))),
     h('div',{class:'hero',style:'text-align:left;cursor:pointer',on:{click:e=>{if(e.target.closest('.lnk'))return;openDayFood(SD)}}},h('div',{class:'lbl'},isT?'Сегодня съедено':'Съедено за день'),h('div',{class:'big',style:'margin:4px 0 10px'},`${t.kcal} `,h('span',{style:'font-size:18px;color:var(--mute)'},`из ${g.kcal} ккал`)),
       h('div',{class:'bar',style:'height:8px'},h('i',{class:t.kcal>g.kcal?'over':'',style:`width:${pct(t.kcal,g.kcal)}%`})),
       h('div',{class:'mac',style:'margin-top:12px'},[['Белки','p'],['Жиры','f'],['Углеводы','c']].map(([l,k])=>h('div',null,h('div',{class:'muted'},l),h('b',null,`${t[k]} / ${g[k]} г`),h('div',{class:'bar',style:'margin-top:4px'},h('i',{style:`width:${pct(t[k],g[k])}%`}))))),
       h('button',{class:'lnk',on:{click:openGoal}},'Изменить цель')),
-    h('div',{class:'stats'},h('button',{on:{click:()=>openWeight(SD)}},h('small',null,'Вес'),h('b',null,lw?lw.w+' кг':'—')),h('button',{on:{click:()=>openWo({date:TODAY})}},h('small',null,'Трен. за неделю'),h('b',null,String(woW))),h('button',null,h('small',null,'Трен. за месяц'),h('b',null,String(woM))),h('button',null,h('small',null,'Ккал в день, ср.'),h('b',null,avg?String(avg):'—'))),
-    h('div',{class:'hrow'},medPill(SD),(()=>{const ks=[...Array(7)].map((_,i)=>addD(SD,-i)).filter(k=>(H.days[k]||{}).med);const tot=ks.reduce((a,k)=>a+(+H.days[k].med||0),0);return h('span',{class:'muted',style:'font-size:13px'},ks.length?`за 7 дней: ${ks.length} дн. · ${Math.round(tot/60)} мин`:'')})()),
-    sl('Калории за 2 недели',h('span',null,'нажми на день, чтобы открыть')),h('div',{class:'card'},kf),
+    sl('Калории за 2 недели',h('span',null,'нажмите на день')),h('div',{class:'card'},kf),
     sl('Сон',h('button',{on:{click:()=>openTime({title:'Сон',cat:'rest',date:addD(SD,-1),start:'23:00',end:'07:00'})}},'+ сон')),
     h('div',{class:'card'},h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px'},
       h('div',null,h('small',{class:'muted'},isT?'Этой ночью':'В ночь на этот день'),h('div',{style:'font-size:24px;font-weight:700'},sn.m?fmtMin(sn.m):'—'),sn.from?h('small',{class:'muted'},`${sn.from}–${sn.to}`):null),
       h('div',{style:'text-align:right'},h('small',{class:'muted'},'В среднем за 7 дней'),h('div',{style:'font-size:18px;font-weight:700'},sAvg?fmtMin(sAvg*60):'—'))),
       s14.some(x=>x.v)?sf:h('p',{class:'empty',style:'margin:6px 0 0'},'Пока нет записей сна')),
-    sl('Вес',h('button',{on:{click:()=>openWeight(TODAY)}},'+ вес')),wpts.length>1?h('div',{class:'card'},wf):h('p',{class:'empty'},wpts.length?`Пока одна запись: ${wpts[0].w} кг. После второй появится график.`:'Запиши вес хотя бы пару раз — появится график'),
+    sl('Вес',h('button',{on:{click:()=>openWeight(TODAY)}},'+ вес')),wpts.length>1?h('div',{class:'card'},wf):h('p',{class:'empty'},wpts.length?`Пока одна запись: ${wpts[0].w} кг. После второй появится график.`:'Запишите вес хотя бы дважды — появится график'),
     sl('Тренировки',h('button',{on:{click:()=>openWo({date:TODAY})}},'+ тренировка')),recent.length?list(recent.map(w=>lrow('dumb',w.title,[h('span',null,dShort(w.date)),h('span',null,woSum(w))],null,()=>openWo(w)))):h('p',{class:'empty'},'Пока нет'),
     sl('Фото',h('button',{on:{click:()=>addDayPhoto(TODAY)}},'+ фото')),photos.length?photoGrid(photos.slice(0,24)):h('p',{class:'empty'},'Пока нет'));
   if(DAYANIM){const dd=DAYANIM;DAYANIM=0;[...app.children].forEach(n=>n.classList.add(dd>0?'dIn':'dInL'))}
