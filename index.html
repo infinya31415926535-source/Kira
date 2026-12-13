@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797179826';
+window.KIRA_V='1797180019';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797179826"></script>
+<script src="shim.js?v=1797180019"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -234,6 +234,7 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .mtsub{color:var(--mute);font-size:13px;margin-top:2px}.mgr2 .mtsub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amtw{display:flex;gap:8px;align-items:stretch}.amtw .amt{flex:1;min-width:0}.amtp{font-size:22px;min-width:52px;justify-content:center}.amth{color:var(--mute);font-size:13px;margin-top:4px;min-height:1em}
 .chips.rec{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips.rec .chip{white-space:nowrap;flex-shrink:0}
+.aig{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;line-height:1.45;color:#cfcfcf;background:var(--card);border-radius:14px;padding:12px 14px;margin:0;max-height:none}
 .opq{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:0;border-radius:14px;padding:11px 14px;margin:0 0 10px}
 .cday{font-size:13px;color:var(--mute);margin:16px 6px 6px}.cday.today{color:var(--ink);font-weight:600}
 .cr{display:grid;grid-template-columns:1fr auto 84px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);width:100%;text-align:left;font-size:15px;color:var(--ink)}.cr:first-child{border-top:0}
@@ -511,6 +512,8 @@ function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);set
 // ---------- данные ----------
 const S={ops:[],rec:[],buy:[],one:[],sched:[],pinc:[],proj:[],tasks:[],time:[],notes:[],year:[],set:null,got:new Set()};
 const COLS=['ops','rec','buy','one','sched','pinc'];
+// ИИ-оценка калорий есть только внутри Claude; на сайте кнопку не показываем
+let AI_OK=false;(async()=>{try{const cl=window.claude;AI_OK=!!(cl&&cl.use&&await cl.use('sample'))}catch(e){}})();
 const ME={ready:false,owner:false,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
 async function meInit(){const cl=window.claude;const u=cl&&cl.use?await cl.use('user'):null;
   try{ME.owner=u?(await u.isOwner())===true:false;ME.uid=u&&u.id?await u.id():null}catch(e){}
@@ -614,12 +617,23 @@ function ring(d,n){const s=sv('svg',{viewBox:'0 0 32 32',width:30,height:30,'ari
   s.append(sv('circle',{cx:16,cy:16,r,fill:'none',stroke:'#333','stroke-width':3}),sv('circle',{cx:16,cy:16,r,fill:'none',stroke:'#f3f3f3','stroke-width':3,'stroke-dasharray':`${C2*p} ${C2}`,transform:'rotate(-90 16 16)','stroke-linecap':'round'}));return s}
 
 // ---------- меню и быстрое добавление ----------
+async function openAiGuide(){
+  const {box,close}=sheet();rc(box,h('h3',null,'Инструкция для ИИ'),h('p',{class:'muted'},'Загружаю…'));
+  let txt='';try{const d=await db.doc('app/ai_guide').get();txt=d.exists?(d.data().text||''):''}catch(e){}
+  if(!txt)txt='Инструкция пока не добавлена.';
+  const copy=async()=>{try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){const t=h('textarea',{value:txt});document.body.append(t);t.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не скопировалось')}t.remove()}};
+  rc(box,h('h3',null,'Инструкция для ИИ'),
+    h('p',{class:'muted',style:'margin:-4px 0 12px'},'Приложение работает без нейросетей. Если вы подключаете ИИ-помощника, который сам записывает траты, еду и дела, — скопируйте эту инструкцию и отдайте ему (например, вставьте в инструкции проекта или навыка). Тогда он будет записывать так же, как приложение.'),
+    h('pre',{class:'aig'},txt),
+    h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:copy}},'Скопировать')));
+}
 function openMenu(){
   const {box,close}=sheet();
   const row=(i,t,s,fn)=>h('button',{class:'qrow',on:{click:()=>{close();fn()}}},h('span',{class:'qi'},ic(i)),h('span',null,h('b',null,t),s?h('small',null,s):null));
   rc(box,h('h3',null,S.set.name),
     row('pheart','Близость и цикл','видите только вы двое',()=>{P.unlocked=false;push({v:'intim'})}),
     row('gear','Настройки','люди, счета, статьи, валюта',()=>push({v:'settings'})),
+    row('spark','Инструкция для ИИ-помощника','как нейросеть должна записывать данные',openAiGuide),
     row('note','Выгрузить данные','копия всех записей в файл',exportAll),
     row('undo','Загрузить из файла','перенести данные из выгрузки',importOld),
     row('lock','Выйти','из аккаунта на этом устройстве',async()=>{const u=await window.claude.use('user');u.signOut()}));
@@ -663,7 +677,7 @@ function quickAdd(ctx){
   rc(box,h('h3',null,'Добавить · '+dl),h('div',{class:'list'},
     it('check','Задача',ctx==='day'&&ds!==TODAY?'на '+dl:'в проект или во входящие',()=>openTask({due:ctx==='day'&&ds!==TODAY?ds:''})),
     it('clock','Чем занимался','время: работа, уборка, отдых',()=>openTime({date:ds})),
-    it('food','Еда','калории и БЖУ, можно по фото',()=>openFood({date:ds})),
+    it('food','Еда','калории и БЖУ',()=>openFood({date:ds})),
     it('dumb','Тренировка','упражнения, подходы, повторы',()=>openWo({date:ds})),
     it('scale','Вес','утренний вес',()=>openWeight(ds)),
     it('cam','Фото','в день, до/после тренировки',()=>addDayPhoto(ds)),
@@ -1050,7 +1064,7 @@ function openFood(f){
     catch(e){btn.textContent='Оценить калории';btn.disabled=false;toast('Не получилось оценить')}};
   let prev=null;
   const draw=()=>{const ph=v.file?(prev=prev||URL.createObjectURL(v.file)):v.photo?'/_blob/'+v.photo:null;
-    const eb=h('button',{class:'btn',on:{click:e=>estimate(e.currentTarget)}},ici('spark'),'Оценить калории'+(v.file?' по фото':''));
+    const eb=AI_OK?h('button',{class:'btn',on:{click:e=>estimate(e.currentTarget)}},ici('spark'),'Оценить калории'+(v.file?' по фото':'')):null;
     rc(box,h('h3',null,f.id?'Еда':'Что съел'),
       field('Приём',chips(HM.map(m=>m[1]),HML[v.meal],l=>{v.meal=HM.find(m=>m[1]===l)[0];draw()})),
       field('Что',h('input',{type:'text',value:v.name,placeholder:'например, плов, 1 тарелка',on:{input:x=>v.name=x.target.value}})),
@@ -1264,7 +1278,7 @@ function healthAdd(){
   const {box,close}=sheet();const ds=SD;
   const it=(i,t,sub,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},sub)));
   rc(box,h('h3',null,'Добавить · '+(ds===TODAY?'сегодня':dShort(ds))),h('div',{class:'list'},
-    it('food','Еда','калории и БЖУ, можно по фото',()=>openFood({date:ds})),
+    it('food','Еда','калории и БЖУ',()=>openFood({date:ds})),
     it('scale','Вес','утренний вес',()=>openWeight(ds)),
     it('moon','Сон','когда лёг и встал',()=>openSleep(ds)),
     it('dumb','Тренировка','упражнения, подходы, повторы',()=>openWo({date:ds})),
