@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797180300';
+window.KIRA_V='1797180685';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797180300"></script>
+<script src="shim.js?v=1797180685"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1454,7 +1454,7 @@ const dayOf=s=>{const m=String(s||'').match(/\d+/);return m?Math.min(31,+m[0]):n
 let SCN={off:new Set(),daily:true};
 // «не учитывать»: запланированные платежи и доходы, которые исключены из расчётов (хранится на этом устройстве)
 try{SCN.off=new Set(JSON.parse(localStorage.getItem('kira_off')||'[]'))}catch(e){}
-const evKey=e=>e.r?'r:'+e.r.id+':'+e.d:e.p?'p:'+e.p.id:e.one?'o:'+e.one.id:'';
+const evKey=e=>e.r?'r:'+e.r.id+':'+M+'-'+e.d:e.p?'p:'+e.p.id+':'+M:e.one?'o:'+e.one.id:'';
 const isOff=e=>SCN.off.has(evKey(e));
 function toggleOff(e){const k=evKey(e);if(!k)return;SCN.off.has(k)?SCN.off.delete(k):SCN.off.add(k);try{localStorage.setItem('kira_off',JSON.stringify([...SCN.off]))}catch(_){}render()}
 const isRecOp=o=>S.rec.some(r=>r.cat&&r.cat===o.cat&&(r.cat!=='other'||(o.note||'').toLowerCase().includes((r.name||'').split(' ')[0].toLowerCase())));
@@ -1465,9 +1465,9 @@ function timeline(c,raw){
   for(const r of S.rec){if(!r.amount||!r.cat)continue;const f1=M+'-01';if(r.from&&r.from>M+'-31')continue;if(r.to&&r.to<f1)continue;
     const d=r.day||dayOf((r.note||'').match(/(\d+)\s*-?го/)?(r.note.match(/(\d+)\s*-?го/)[1]):null);
     const key=(r.name||'').split(' ')[0].toLowerCase();const paid=c.ops.filter(o=>o.type==='exp'&&(o.rec===r.id||(!o.rec&&o.cat===r.cat&&key&&(o.note||'').toLowerCase().includes(key)))).reduce((a,o)=>a+(+o.amount||0),0);
-    if(Array.isArray(r.days)&&r.days.length>1){const each=+r.each||Math.round(r.amount/r.days.length);const np=c.ops.filter(o=>o.type==='exp'&&o.rec===r.id).length;for(const d of [...r.days].sort((a,b)=>a-b).slice(np))if(d>=td&&d<=n)ev.push({d,name:r.name,amt:-each,est:r.est,r,each});continue}
+    if(Array.isArray(r.days)&&r.days.length>1){const each=+r.each||Math.round(r.amount/r.days.length);const np=c.ops.filter(o=>o.type==='exp'&&o.rec===r.id).length;for(const d of [...r.days].sort((a,b)=>a-b).slice(np))if(d>=td&&d<=n&&!(r.skip||[]).includes(M+'-'+pad(d)))ev.push({d,name:r.name,amt:-each,est:r.est,r,each});continue}
     if(r.each&&Array.isArray(r.dates)){const ds=r.dates.filter(x=>x.startsWith(M)&&+x.slice(8)>=td);for(const x of ds)ev.push({d:+x.slice(8),name:r.name,amt:-r.each,est:r.est,r});continue}
-    if(d){if(d<td||paid>=r.amount)continue;ev.push({d,name:r.name,amt:-(r.amount-paid),est:r.est,r})}
+    if(d){if(d<td||paid>=r.amount||(r.skip||[]).includes(M+'-'+pad(d)))continue;ev.push({d,name:r.name,amt:-(r.amount-paid),est:r.est,r})}
     else{const left=r.amount-paid;if(left>0)ev.push({d:null,name:r.name,amt:-left,est:r.est,note:'дата не указана',r})}}
   for(const x of c.one){if(x.amount&&!c.ops.some(o=>o.one===x.id))ev.push({d:dayOf(x.day)||null,name:x.name,amt:-x.amount,est:x.est,one:x})}
   for(const x of c.pinc){if(x.got||!x.amount)continue;let d=x.kind==='monthly'?dayOf(x.when):dayOf(x.when);if(!d)d=n;if(d<td)d=td;ev.push({d,name:x.name,amt:+x.amount,est:x.est,inc:true,p:x})}
@@ -1660,6 +1660,7 @@ function dSave(c,p){
   const ops=S.ops.filter(o=>((o.type==='save'&&(o.cat||'')===(p.cat||''))||(o.type==='inc'&&o.cat==='izdep'&&(o.from||'dep')===(p.cat||'dep')))&&(o.who||'')===(p.who||''));
   const tot=ops.reduce((a,o)=>a+(o.type==='save'?1:-1)*(+o.amount||0),0);
   return [h('div',{class:'card mcard'},h('div',{class:'muted',style:'font-size:13px'},(p.cat?nm('save',p.cat):'Накопления')+(p.who&&p.who!=='common'?' · '+nm('people',p.who):'')),h('div',{class:'mbig'},money(tot)),h('div',{class:'muted',style:'font-size:13px'},'«−» — снятия. Нажмите на запись, чтобы изменить.')),
+    h('div',{class:'acts',style:'margin:0 0 4px'},h('button',{class:'btn',on:{click:()=>openOp({type:'inc',cat:'izdep',who:p.who||'',note:'Снятие с накоплений'},'Снять с накоплений')}},'Снять на счёт'),h('button',{class:'btn',on:{click:()=>openOp({type:'save',cat:p.cat||'dep',who:p.who||'',note:'Пополнение накоплений'},'Пополнить накопления')}},'Пополнить')),
     sl('Пополнения и снятия'),h('div',{class:'card',style:'padding:0 16px'},[...ops].sort(opSort).map(o=>h('button',{class:'li',on:{click:()=>openOp(o)}},h('div',{class:'t'},h('div',null,o.note||(o.type==='save'?'Пополнение':'Снятие')),h('small',null,dShort(o.date))),h('div',{class:'num'+(o.type==='save'?' pos':'')},(o.type==='save'?'+':'−')+money(o.amount)))))];
 }
 // нажатие на запланированное: отметить оплаченным/полученным или изменить
@@ -1670,6 +1671,8 @@ function planAct(e){
     h('button',{class:'btn pri',style:'width:100%',on:{click:pay}},e.inc?'Пришло — записать доход':'Оплачено — записать расход'),
     h('button',{class:'btn',style:'width:100%;margin-top:8px',on:{click:go(()=>e.r?openRec(e.r):e.p?openPinc(e.p):e.one?openOne(e.one):null)}},e.inc?'Изменить ожидаемый доход':'Изменить платёж'),
     h('button',{class:'btn',style:'width:100%;margin-top:8px',on:{click:go(()=>toggleOff(e))}},isOff(e)?'Снова учитывать в расчётах':'Не учитывать в расчётах'),
+    e.r&&e.d?h('button',{class:'btn',style:'width:100%;margin-top:8px',on:{click:go(async()=>{const r=e.r;const sk=[...new Set([...(r.skip||[]),M+'-'+pad(e.d)])];const {id,...rest}=r;if(await put('rec',r.id,{...rest,skip:sk}))toast('Убрано: '+e.d+'-го в этом месяце')})}},'Убрать только '+e.d+'-го в этом месяце'):null,
+    e.r||e.one?h('button',{class:'btn del',style:'width:100%;margin-top:8px',on:{click:go(()=>e.r?openRec(e.r):openOne(e.one))}},'Удалить совсем…'):null,
     h('button',{class:'btn ghost',style:'width:100%;margin-top:8px',on:{click:close}},'Закрыть'));
 }
 // календарь месяца: что пришло и ушло по дням и сколько осталось после каждого
