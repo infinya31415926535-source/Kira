@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797178444';
+window.KIRA_V='1797178563';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797178444"></script>
+<script src="shim.js?v=1797178563"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1412,7 +1412,7 @@ function timeline(c,raw){
     h('div',{class:'mtl'},h('div',{class:'mtr hd'},h('span',null,'день'),h('span',null,'что'),h('span',null,'сумма'),h('small',null,'останется')),rows))];
 }
 function moneyView(){
-  rc(topEl,avatar(),h('div',{class:'ttl'},'Финансы'),icBtn('edit',R.mt==='buy'?'Новая покупка':'Новая запись',()=>R.mt==='buy'?openBuy({prio:BF==='done'?'need':BF}):openOp({})));
+  rc(topEl,avatar(),h('div',{class:'ttl'},'Финансы'),icBtn('edit',R.mt==='buy'?'Новая покупка':'Добавить',()=>R.mt==='buy'?openBuy({prio:BF==='done'?'need':BF}):finAdd()));
   const c=calc(M);
   const segs=[['overview','Обзор'],['ops','Операции'],['plan','План'],['buy','Покупки']];
   const head=[h('div',{class:'seg'},segs.map(([k,l])=>h('button',{class:R.mt===k?'on':'',on:{click:()=>{R.mt=k;setHash();render()}}},l))),
@@ -1618,7 +1618,7 @@ function dCal(c,p,m){
   const und=plan.filter(e=>e.d==null);
   if(und.length)out.push(h('div',{class:'cday'},'Без даты'),h('div',{class:'card',style:'padding:2px 16px'},und.map(e=>rowEl({name:e.name,sub:'укажите день в платеже',amt:e.amt,plan:true,est:e.est,fn:e.r?()=>openRec(e.r):null},0))));
   out.push(h('div',{class:'cnow'},h('span',null,m===CUR?'Останется к концу месяца':'Осталось'),h('b',{class:bal<0?'neg':''},(bal<0?'−':'')+money(Math.abs(bal)))));
-  out.push(h('button',{class:'btn',style:'width:100%;margin-top:12px',on:{click:()=>openRec({})}},'+ регулярный платёж'));
+  out.push(h('button',{class:'btn',style:'width:100%;margin-top:12px',on:{click:()=>openPay({})}},'+ Платёж на будущее'));
   return out;
 }
 function dExp(c,p,m){
@@ -1686,7 +1686,7 @@ function mPlan(c){
       :h('div',{class:'card'},h('b',null,'Пока ничего не запланировано'),h('p',{class:'muted',style:'margin:6px 0 0'},'Здесь задаются регулярные платежи, разовые траты и лимиты. Приложение покажет, сколько останется после всех обязательных трат.')),
     sl('Регулярные платежи',h('button',{on:{click:()=>openRec({})}},'+ добавить')),recs.length?h('div',{class:'card',style:'padding:0 16px'},recs):h('p',{class:'empty'},'Кредит, подписки, связь — пока нет.'),
     sl('Ожидаемые доходы',h('button',{on:{click:()=>openPinc({})}},'+ добавить')),c.pinc.length?h('div',{class:'card',style:'padding:0 16px'},c.pinc.map(pincRow)):h('p',{class:'empty'},'Зарплата, стипендия, оплата заказов — что должно прийти.'),
-    sl('Разовые траты в этом месяце',h('button',{on:{click:()=>openOne({})}},'+ добавить')),one.length?h('div',{class:'card',style:'padding:0 16px'},one):h('p',{class:'empty'},'Только на этот месяц: техника, праздник. Пока нет.'),
+    sl('Разовые платежи в этом месяце',h('button',{on:{click:()=>openOne({})}},'+ добавить')),one.length?h('div',{class:'card',style:'padding:0 16px'},one):h('p',{class:'empty'},'Платежи один раз: оплата курса, техника, праздник. Пока нет.'),
     sl('Лимиты на категории',h('button',{on:{click:pickCat}},'+ лимит')),withL.length?h('div',{class:'card',style:'padding:4px 16px'},withL.map(x=>{const p=c.parts[x.id];return prow(x.name,c.fact[x.id]||0,c.plan[x.id],p&&p.est,()=>openLimit(x))})):h('p',{class:'empty'},'Лимитов нет. Задайте лимит, если не хотите тратить больше определённой суммы, например на такси.')];
 }
 function openLimit(x){
@@ -1719,7 +1719,8 @@ function openOp(o,title){
     if(first&&!o.id){first=false;setTimeout(()=>amt.focus(),60)}};
   draw();
 }
-function openRec(r){
+function openRec(r){return openPay({...r,_k:'rec'})}
+function openRecOld(r){
   const ds0=Array.isArray(r.days)&&r.days.length?r.days:(r.day?[r.day]:[]);
   const v={name:r.name||'',amount:(ds0.length>1?(r.each??''):(r.amount??'')),est:!!r.est,cat:r.cat||'',who:r.who||'',from:r.from||'',to:r.to||'',note:r.note||'',day:ds0.join(', ')};
   const {box,close}=sheet();const err=h('div',{class:'err'});
@@ -1774,7 +1775,45 @@ function openPinc(x){
     actions(!!x.id,()=>remove('pinc',x.id),save,close));
   draw();
 }
-function openOne(x){
+// ---------- «+» в финансах: что добавить ----------
+function finAdd(){
+  const {box,close}=sheet();
+  const it=(i,t,s,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},s)));
+  rc(box,h('h3',null,'Добавить'),h('div',{class:'list'},
+    it('money','Расход или доход','деньги уже потрачены или пришли',()=>openOp({})),
+    it('repeat','Платёж на будущее','один раз или каждый месяц: рассрочка, подписка, сеанс',()=>openPay({})),
+    it('pbag','Ожидаемый доход','зарплата, стипендия, оплата заказа',()=>openPinc({})),
+    it('cart','Покупка на потом','список того, что хочется купить',()=>openBuy({prio:'need'})),
+    it('bank','Счёт','карта, наличные, кошелёк',()=>openAcc({id:'a'+Date.now().toString(36),name:''}))));
+}
+// платёж на будущее: один раз (S.one) или каждый месяц (S.rec) — в одном окне
+function openPay(x){
+  const isRec=x._k?x._k==='rec':!!(x.id&&S.rec.some(r=>r.id===x.id));const ds0=Array.isArray(x.days)&&x.days.length?x.days:(x.day?[x.day]:[]);
+  const v={rep:x._k?x._k==='rec':(x.id?isRec:false),name:x.name||'',amount:(ds0.length>1?(x.each??''):(x.amount??'')),est:!!x.est,cat:x.cat||'',who:x.who||'',
+    date:x.month?(x.month+'-'+pad(dayOf(x.day)||1)):(M===CUR?TODAY:M+'-01'),day:ds0.join(', '),from:x.from||'',to:x.to||'',note:x.note||''};
+  const {box,close}=sheet();const err=h('div',{class:'err'});
+  const save=async()=>{if(!v.name.trim()){err.textContent='Укажите, за что платёж';return}const one=+String(v.amount).replace(',','.');if(!(one>0)){err.textContent='Укажите сумму';return}if(!v.cat){err.textContent='Выберите статью';return}
+    let ok;if(v.rep){const ds=[...new Set(String(v.day).split(/[^0-9]+/).filter(Boolean).map(z=>Math.min(31,Math.max(1,+z))))].sort((a,b)=>a-b);if(!ds.length){err.textContent='Укажите день месяца';return}
+      ok=await put('rec',isRec?x.id:null,{name:v.name.trim(),amount:one*ds.length,each:ds.length>1?one:null,days:ds.length>1?ds:null,day:ds[0],est:v.est,cat:v.cat,who:v.who,from:v.from,to:v.to,note:v.note.trim()})}
+    else{if(!v.date){err.textContent='Выберите дату';return}ok=await put('one',!isRec?x.id:null,{name:v.name.trim(),amount:one,est:v.est,cat:v.cat,who:v.who,month:v.date.slice(0,7),day:String(+v.date.slice(8)),note:v.note.trim()})}
+    if(ok&&x.id&&isRec!==v.rep)await remove(isRec?'rec':'one',x.id);
+    if(ok){close();toast('Сохранено')}};
+  const draw=()=>rc(box,h('h3',null,x.id?'Платёж':'Платёж на будущее'),
+    field('Как часто',chips(['Один раз','Каждый месяц'],v.rep?'Каждый месяц':'Один раз',y=>{v.rep=y==='Каждый месяц';if(v.rep&&!v.day)v.day=String(+v.date.slice(8)||1);draw()})),
+    field('За что',h('input',{type:'text',value:v.name,placeholder:v.rep?'например, рассрочка или подписка':'например, оплата курса',on:{input:e=>v.name=e.target.value}})),
+    field(v.rep?'Сумма одного платежа':'Сумма',h('input',{type:'number',inputMode:'decimal',value:v.amount,on:{input:e=>v.amount=e.target.value}})),
+    chips(['Точная','Примерная'],v.est?'Примерная':'Точная',y=>{v.est=y==='Примерная';draw()}),
+    v.rep?field('Дни месяца',h('input',{type:'text',inputMode:'numeric',value:v.day,placeholder:'например, 17 или 1, 10, 20',on:{input:e=>v.day=e.target.value}})):field('Дата',h('input',{type:'date',value:v.date,on:{input:e=>v.date=e.target.value}})),
+    v.rep?h('p',{class:'muted',style:'font-size:12px;margin:-6px 0 10px'},'Несколько платежей в месяц — укажите числа через запятую.'):null,
+    v.rep?h('div',{class:'cash'},field('С какого',h('input',{type:'date',value:v.from,on:{input:e=>v.from=e.target.value}})),field('По какое (необязательно)',h('input',{type:'date',value:v.to,on:{input:e=>v.to=e.target.value}}))):null,
+    field('Статья',pick('exp',v.cat,id=>{v.cat=id;draw()})),
+    vis('people').length?field('Кто платит',pick('people',v.who,id=>{v.who=v.who===id?'':id;draw()})):null,
+    field('Заметка',h('input',{type:'text',value:v.note,placeholder:'необязательно',on:{input:e=>v.note=e.target.value}})),err,
+    actions(!!x.id,()=>remove(isRec?'rec':'one',x.id),save,close));
+  draw();
+}
+function openOne(x){return openPay({...x,_k:'one'})}
+function openOneOld(x){
   const v={name:x.name||'',amount:x.amount??'',est:!!x.est,cat:x.cat||'',month:x.month||M};
   const {box,close}=sheet();const err=h('div',{class:'err'});
   const save=async()=>{if(!v.name.trim()){err.textContent='Впиши, на что';return}if(!(+v.amount>0)){err.textContent='Впиши сумму';return}if(!v.cat){err.textContent='Выбери статью';return}
