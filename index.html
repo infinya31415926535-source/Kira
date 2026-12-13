@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797175858';
+window.KIRA_V='1797176113';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797175858"></script>
+<script src="shim.js?v=1797176113"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -558,7 +558,7 @@ const CATLIB={exp:[
  ['pet','Питомец','paw'],['deti','Дети','bear'],['sem','Семья','people'],['podarki','Подарки','gift'],['ny','Праздники','tree'],
  ['kino','Кино и развлечения','film'],['igry','Игры','pgame'],['hobbi','Хобби','palette'],['muzyka','Музыка','pnote'],['knigi','Книги','book'],['ucheba','Учёба и курсы','pgrad'],
  ['puteshestvia','Путешествия','plane'],['otel','Жильё в поездке','bed'],['rabota','Работа и софт','wrench'],['nalogi','Налоги и сборы','receipt'],['shtrafy','Штрафы','alert'],['blagotv','Благотворительность','hand'],['other','Другое','box']],
- inc:[['zp','Зарплата','pbag'],['podrab','Подработка','coins'],['zakaz','Оплата заказа','pruler'],['stip','Стипендия','pgrad'],['phones','Продажа телефонов','mobile'],['prodazha','Продажа вещей','tag'],['vozvrat','Возврат долга','undo'],['podarok_in','Подарок','gift'],['keshbek','Кэшбэк','money'],['procenty','Проценты','trend'],['inc_other','Другое','plus']]};
+ inc:[['zp','Зарплата','pbag'],['podrab','Подработка','coins'],['zakaz','Оплата заказа','pruler'],['stip','Стипендия','pgrad'],['phones','Продажа телефонов','mobile'],['prodazha','Продажа вещей','tag'],['vozvrat','Возврат долга','undo'],['izdep','Снял с депозита','undo'],['podarok_in','Подарок','gift'],['keshbek','Кэшбэк','money'],['procenty','Проценты','trend'],['inc_other','Другое','plus']]};
 const CATEMO={'🛒':'cart','🍔':'burger','🍽️':'food','🛵':'scooter','☕':'coffee','🍷':'wine','🍫':'candy','🏦':'bank','🏠':'phouse','🔑':'key','💡':'bulb','📶':'wifi','🔁':'repeat','🚌':'bus','🚕':'taxi','🛣️':'road','⛽':'fuel','🚗':'car','🅿️':'parking','🚬':'smoke','⚡':'bolt','🧴':'bottle','💅':'lipstick','💈':'scissors','💊':'pill','🩺':'stetho','🦷':'teeth','🧠':'chat','🏋️':'dumb','🧽':'bucket','🛋️':'sofa','🛠️':'hammer','💻':'laptop','👕':'shirt','🐾':'paw','🧸':'bear','👨‍👩‍👧':'people','🎁':'gift','🎄':'tree','🎬':'film','🎮':'pgame','🎨':'palette','🎸':'pnote','📚':'book','🎓':'pgrad','✈️':'plane','🏨':'bed','🧰':'wrench','🧾':'receipt','🚨':'alert','🤲':'hand','📦':'box','💼':'pbag','🧩':'coins','🏗️':'pruler','📱':'mobile','🏷️':'tag','↩️':'undo','💳':'money','📈':'trend','➕':'plus'};
 const catIco=(k,id)=>{const x=L(k).find(y=>y.id===id),l=(CATLIB[k]||[]).find(y=>y[0]===id);if(x&&x.icon&&ICONS[x.icon])return x.icon;if(l)return l[2];if(x&&x.icon&&CATEMO[x.icon])return CATEMO[x.icon];return k==='inc'?'plus':'box'};
 const ici=n=>{const s=ic(n);s.classList.add('ci');return s};
@@ -1445,6 +1445,10 @@ function accBal(a){let b=+a.balance||0;if(!a.at)return {b,set:false};const def=d
     if((o.date||'')>a.date||(o.date===a.date&&(o.createdAt||0)>a.at))b+=s*(+o.amount||0)}
   return {b,set:true}}
 const cumBy=t=>{const r={};for(const o of S.ops)if(o.type===t)r[o.cat||'']=(r[o.cat||'']||0)+(+o.amount||0);return r};
+// снятия с депозита (доход «Снял с депозита») уменьшают отложенное
+const savedNow=()=>{const r={};const add=(k,v)=>r[k]=(r[k]||0)+v;
+  for(const o of S.ops){if(o.type==='save')add((o.cat||'')+'|'+(o.who||''),+o.amount||0);else if(o.type==='inc'&&o.cat==='izdep')add((o.from||'dep')+'|'+(o.who||''),-(+o.amount||0))}
+  for(const k in r)if(Math.abs(r[k])<1)delete r[k];return r};
 const sumV=o=>Object.values(o).reduce((a,v)=>a+v,0);
 function openAcc(a){
   const {box,close}=sheet();const cur=accBal(a);const v={bal:cur.set?String(Math.round(cur.b)):(a.balance?String(a.balance):''),def:defAcc()===a.id};
@@ -1463,12 +1467,12 @@ const mrow=(label,val,o={})=>h(o.fn?'button':'div',{class:'mr'+(o.cls?' '+o.cls:
 function nowCard(c){
   const bals=ACCS().map(a=>({a,...accBal(a)}));const anySet=bals.some(x=>x.set);
   const cash=anySet?bals.reduce((s,x)=>s+x.b,0):c.rest;
-  const sv=cumBy('save'),debts=openDebts();const back=S.ops.filter(o=>o.type==='inc'&&o.cat==='vozvrat'&&!o.debt).reduce((a,o)=>a+(+o.amount||0),0);
+  const sv=savedNow(),debts=openDebts();const back=S.ops.filter(o=>o.type==='inc'&&o.cat==='vozvrat'&&!o.debt).reduce((a,o)=>a+(+o.amount||0),0);
   const svT=sumV(sv),dtT=Math.max(0,debts.reduce((a,d)=>a+d.left,0)-back);
   const rows=[h('div',{class:'mh'},'На счетах')];
   for(const x of bals)rows.push(mrow(x.a.name,x.set||x.b?money(x.b):'указать',{fn:()=>openAcc(x.a),sub:x.set?(x.a.date===TODAY?'сверено сегодня':'сверено '+dShort(x.a.date)):(x.b?'старый остаток — нажми и впиши, сколько сейчас':'нажми и впиши, сколько там сейчас'),vcls:x.set?'':'mute'}));
   if(!anySet)rows.push(mrow('По записям за месяц',money(c.rest),{sub:'пока счета не указаны, считаю по записям'}));
-  if(svT){rows.push(h('div',{class:'mh'},'Отложено'));for(const k in sv)if(sv[k])rows.push(mrow(k?nm('save',k):'Без статьи',money(sv[k])))}
+  if(svT){rows.push(h('div',{class:'mh'},'Отложено'));for(const k in sv){const [ct,w]=k.split('|');rows.push(mrow((ct?nm('save',ct):'Без статьи')+(w&&w!=='common'?' · '+nm('people',w):''),money(sv[k])))}}
   rows.push(mrow('Всего моих денег',money(cash+svT),{cls:'tot'}));
   if(dtT||c.expect){rows.push(h('div',{class:'mh'},'Ещё вернётся'));
     if(dtT){for(const d of debts)rows.push(mrow(debtName(d.o),money(d.left),{fn:()=>openOp(d.o),sub:[d.o.who?nm('people',d.o.who):'',dShort(d.o.date),d.got?'вернули '+money(d.got):''].filter(Boolean).join(' · ')}));if(back)rows.push(mrow('Возвраты без указания долга','−'+money(back),{vcls:'mute',sub:'открой возврат и выбери, за какой он долг'}))}
