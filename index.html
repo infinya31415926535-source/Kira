@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797179391';
+window.KIRA_V='1797179539';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797179391"></script>
+<script src="shim.js?v=1797179539"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -830,7 +830,7 @@ function calView(){
     md==='month'?calMonth(at):calGrid(days)];
 }
 function schedListView(){
-  backTop('Расписание',icBtn('edit','Добавить событие',()=>openEv({date:CAL.at||TODAY}),true));
+  backTop('Расписание',icBtn('plus','Добавить событие',()=>openEv({date:CAL.at||TODAY}),true));
   const sw=h('div',{class:'seg',style:'margin-bottom:8px'},[[false,'Календарь'],[true,'Список']].map(([k,l])=>h('button',{class:CAL.list===k?'on':'',on:{click:()=>{CAL.list=k;render()}}},l)));
   if(!CAL.list){rc(app,sw,calView());return}
   const groups=[...vis('people').map(p=>[p.id,p.name]),['','Без человека']];
@@ -881,15 +881,24 @@ function taskCard(t,o={}){
 }
 const list=(...c)=>{const k=c.flat(3).filter(x=>x!=null&&x!==false);return k.length?h('div',{class:'list'},k):null};
 const lrow=(icon,title,metaKids,right,fn)=>h(fn?'button':'div',{class:'lr',on:fn?{click:fn}:null},icon?h('span',{class:'li2'},ic(icon)):null,h('span',{class:'t'},h('b',null,title),metaKids&&[].concat(metaKids).filter(Boolean).length?h('span',{class:'meta'},metaKids):null),right||null);
+function projAdd(){
+  const {box,close}=sheet();
+  const it=(i,t,sub,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},sub)));
+  rc(box,h('h3',null,'Добавить'),h('div',{class:'list'},
+    it('check','Задача','во входящие или в проект',()=>openTask({})),
+    it('pfolder','Проект','несколько задач с одной целью',()=>openProj({})),
+    it('repeat','Событие','в расписание',()=>openEv({date:TODAY})),
+    it('note','Заметка','идея, черновик, наработка',()=>openNote({}))));
+}
 function projectsView(){
-  rc(topEl,avatar(),h('div',{class:'ttl'},'Дела'),icBtn('edit','Добавить',()=>quickAdd('proj')));
+  rc(topEl,avatar(),h('div',{class:'ttl'},'Дела'),icBtn('plus','Добавить',projAdd));
   const cnt=n=>n?h('span',{class:'cnt'},String(n)):null;
   const projs=[...S.proj].sort((a,b)=>(a.order||0)-(b.order||0));
   const wait=S.tasks.filter(t=>t.status==='wait');
   const soon=S.tasks.filter(t=>t.status!=='done'&&t.status!=='wait'&&t.due&&t.due<=addD(TODAY,7)).sort((a,b)=>a.due.localeCompare(b.due));
   rc(app,
     list(lrow('inbox','Входящие',[h('span',null,'задачи без проекта')],cnt(S.tasks.filter(t=>!t.proj&&t.status!=='done').length),()=>push({v:'project',id:''})),
-      lrow('repeat','Расписание',null,cnt(S.sched.length),()=>push({v:'sched'})),
+      lrow('repeat','Расписание',(()=>{const nm_=new Date();const now=pad(nm_.getHours())+':'+pad(nm_.getMinutes());const srt=a=>[...a].filter(x=>!x.tail).sort((a,b)=>(a.from||'').localeCompare(b.from||''));const t=srt(dayItems(TODAY)).filter(x=>(x.e||x).start&&((x.e||x).end||(x.e||x).start)>=now)[0];const tm=srt(dayItems(addD(TODAY,1)))[0];const e=t?(t.e||t):tm?(tm.e||tm):null;return e?[h('span',null,(t?'сегодня ':'завтра ')+(e.start||'')+' · '+e.title)]:[h('span',null,'на сегодня и завтра пусто')]})(),null,()=>push({v:'sched'})),
       lrow('note','Заметки',[h('span',null,'идеи, черновики, наработки')],cnt(S.notes.length),()=>push({v:'notes'})),lrow('pstar','План на год',[h('span',null,'цели до лета 2027')],null,()=>{YR.open=null;push({v:'year'})})),
     soon.length?[sl('Ближайшее',h('span',null,'со сроком на 7 дней')),list(soon.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
     wait.length?[sl('Жду ответа'),list(wait.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
@@ -900,7 +909,7 @@ function projectsView(){
 const projIco=n=>{n=(n||'').toLowerCase();const m=[['уч','pgrad'],['клуб','pgame'],['заказ','pruler'],['серик','phouse'],['дом','phouse'],['здоров','pheart'],['продвиж','pmega'],['документ','pdoc'],['noir','pmoon'],['нуар','pmoon'],['музык','pnote'],['работ','pbag']];for(const [k,i] of m)if(n.includes(k))return i;return 'pfolder'};
 function projectView(cur){
   const id=cur.id||'';const p=S.proj.find(x=>x.id===id);
-  backTop(id?(p?p.name:'Проект'):'Входящие',id&&p?icBtn('more','Изменить проект',()=>openProj(p),true):null,icBtn('edit','Новая задача',()=>openTask({proj:id}),true));
+  backTop(id?(p?p.name:'Проект'):'Входящие',id&&p?icBtn('more','Изменить проект',()=>openProj(p),true):null,icBtn('plus','Новая задача',()=>openTask({proj:id}),true));
   const all=S.tasks.filter(t=>(t.proj||'')===id);
   const tops=all.filter(t=>!t.parent).sort((a,b)=>SO[a.status||'todo']-SO[b.status||'todo']||(a.created||0)-(b.created||0));
   const act=tops.filter(t=>t.status!=='done'),dn=tops.filter(t=>t.status==='done');
@@ -1253,7 +1262,7 @@ function sleepOf(ds){let m=0,from='',to='';for(const x of S.time||[]){if(!isSlee
 const SLEEP_GOAL=8;
 function healthView(){
   if(SD!==LSD){WK=monOf(SD);LSD=SD}
-  rc(topEl,avatar(),weekScroller(),icBtn('edit','Добавить',()=>quickAdd('health')));
+  rc(topEl,avatar(),weekScroller(),icBtn('plus','Добавить',()=>quickAdd('health')));
   hInit();
   if(!H.ready){rc(app,h('p',{class:'muted',style:'margin:20px 6px'},'Загружаю…'));return}
   const t=sumF(foodOf(SD)),g=H.goal;const lw=lastWeight(SD);const isT=SD===TODAY;
@@ -1337,7 +1346,7 @@ function dayView(){
   if(SD!==LSD){WK=monOf(SD);LSD=SD}
   hInit();
   rc(topEl,avatar(),weekScroller(),
-    icBtn('edit','Добавить',()=>quickAdd('day')));
+    icBtn('plus','Добавить',()=>quickAdd('day')));
   const ev=dayItems(SD);const isT=SD===TODAY;
   const dueT=S.tasks.filter(t=>t.status!=='done'&&t.due&&(t.due===SD||(isT&&t.due<TODAY))).sort((a,b)=>a.due.localeCompare(b.due)||byProj(a)-byProj(b));
   const doneT=S.tasks.filter(t=>t.status==='done'&&t.doneAt===SD);
@@ -1437,7 +1446,7 @@ function timeline(c,raw){
     h('div',{class:'mtl'},h('div',{class:'mtr hd'},h('span',null,'день'),h('span',null,'что'),h('span',null,'сумма'),h('small',null,'останется')),rows))];
 }
 function moneyView(){
-  rc(topEl,avatar(),h('div',{class:'ttl'},'Финансы'),icBtn('edit',R.mt==='buy'?'Новая покупка':'Добавить',()=>R.mt==='buy'?openBuy({prio:BF==='done'?'need':BF}):finAdd()));
+  rc(topEl,avatar(),h('div',{class:'ttl'},'Финансы'),icBtn('plus',R.mt==='buy'?'Новая покупка':'Добавить',()=>R.mt==='buy'?openBuy({prio:BF==='done'?'need':BF}):finAdd()));
   const c=calc(M);
   const segs=[['overview','Обзор'],['ops','Операции'],['plan','План'],['buy','Покупки']];
   const head=[h('div',{class:'seg'},segs.map(([k,l])=>h('button',{class:R.mt===k?'on':'',on:{click:()=>{R.mt=k;setHash();render()}}},l))),
@@ -1587,7 +1596,7 @@ function mDetView(p){
   const T={money:'Баланс',pay:'Платежи до конца месяца',cal:'Движение средств · '+mon,exp:'Траты · '+mon,inc:'Доходы · '+mon,need:'Ежемесячные расходы',ops:'Записи · '+mon,
     cat:nm('exp',p.cat)+' · '+mon,icat:nm('inc',p.cat)+' · '+mon,sub:(p.sub||'')+' · '+mon,save:'Накопления',who:(p.who?nm('people',p.who):'Не указано')+' · '+mon}[p.k]||'Деньги';
   const add=p.k==='cat'?()=>openOp({type:'exp',cat:p.cat,date:m===CUR?TODAY:m+'-01'}):p.k==='icat'?()=>openOp({type:'inc',cat:p.cat}):p.k==='money'?null:()=>openOp({});
-  backTop(T,...(add?[icBtn('edit','Новая запись',add)]:[]));
+  backTop(T,...(add?[icBtn('plus','Новая запись',add)]:[]));
   const body=({money:dMoney,pay:dCal,cal:dCal,exp:dExp,inc:dInc,need:dNeed,ops:dOps,cat:dCat,icat:dICat,sub:dSub,save:dSave,who:dWho})[p.k];
   rc(app,body?body(c,p,m):h('p',{class:'empty'},'Нет данных'));
 }
@@ -1932,7 +1941,7 @@ function editCenter(Y){
     actions(false,null,async()=>{if(await saveYear(n)){close();toast('Сохранено')}},close));
 }
 function notesView(){
-  backTop('Заметки',icBtn('edit','Новая заметка',()=>openNote({}),true));
+  backTop('Заметки',icBtn('plus','Новая заметка',()=>openNote({}),true));
   const ns=[...S.notes].sort((a,b)=>(b.updated||0)-(a.updated||0));
   rc(app,ns.length?list(ns.map(n=>lrow('note',n.title||'Без названия',[n.tags?h('span',null,n.tags):null,h('span',null,(n.body||'').split('\n').find(x=>x.trim())||'')].filter(Boolean),null,()=>openNote(n)))):h('p',{class:'empty'},'Пока пусто. Сюда — идеи для роликов, черновики, мысли.'),
     h('button',{class:'btn ghost add',on:{click:()=>openNote({})}},'+ Новая заметка'));
@@ -1948,7 +1957,7 @@ function openNote(n){
     actions(!!n.id,()=>remove(pc('notes'),n.id),async()=>{if(!v.title.trim()&&!v.body.trim()){toast('Пусто');return}if(await put(pc('notes'),n.id,{title:v.title.trim(),tags:v.tags.trim(),body:v.body,created:n.created||Date.now(),updated:Date.now()})){close();toast('Сохранено')}},close));
 }
 function buyView(){
-  backTop('Покупки',icBtn('edit','Новая покупка',()=>openBuy({prio:BF==='done'?'need':BF}),true));
+  backTop('Покупки',icBtn('plus','Новая покупка',()=>openBuy({prio:BF==='done'?'need':BF}),true));
   rc(app,...buyBody());
 }
 function buyBody(){
