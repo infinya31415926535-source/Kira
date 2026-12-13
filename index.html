@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797177937';
+window.KIRA_V='1797178444';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797177937"></script>
+<script src="shim.js?v=1797178444"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1598,7 +1598,7 @@ function dCal(c,p,m){
     else if(o.type==='debt')add(d,{name:debtName(o),sub:'выдан долг',amt:-a,muted:true,fn:()=>openOp(o)});
     else if(o.type==='exp'&&catGrp(o.cat)==='oblig')add(d,{name:o.note||nm('exp',o.cat),sub:nm('exp',o.cat),amt:-a,fn:()=>openOp(o)});
     else if(o.type==='exp'){days[d]=days[d]||[];let g=days[d].find(x=>x.misc);if(!g){g={misc:true,name:'Прочие траты',amt:0,ops:[]};days[d].push(g)}g.amt-=a;g.ops.push(o)}}
-  for(const e of plan){if(e.d==null||e.d<td)continue;add(e.d,{name:e.name,sub:e.inc?'ожидается':'по плану',amt:e.amt,inc:e.inc,plan:true,est:e.est,fn:e.r?()=>openRec(e.r):e.p?()=>openPinc(e.p):e.one?()=>openOne(e.one):null})}
+  for(const e of plan){if(e.d==null||e.d<td)continue;add(e.d,{name:e.name,sub:e.inc?'ожидается':e.r?'каждый месяц':'по плану',amt:e.amt,inc:e.inc,plan:true,est:e.est,fn:e.r?()=>openRec(e.r):e.p?()=>openPinc(e.p):e.one?()=>openOne(e.one):null})}
   const dayOps=(d,ops)=>{const {box,close}=sheet();rc(box,h('h3',null,'Траты · '+d+' '+mon),h('div',{class:'card',style:'padding:0 16px'},[...ops].sort(opSort).map(o=>h('button',{class:'li',on:{click:()=>{close();openOp(o)}}},h('div',{class:'t'},h('div',null,o.note||nm('exp',o.cat)),h('small',null,nm('exp',o.cat))),h('div',{class:'num'},'−'+money(o.amount))))),h('button',{class:'btn',style:'width:100%;margin-top:12px',on:{click:close}},'Закрыть'))};
   let bal=c.carry;const out=[h('div',{class:'card mcard'},h('div',{class:'muted',style:'font-size:13px'},'Было на 1-е'),h('div',{class:'mbig'},money(c.carry)),
     h('div',{class:'muted',style:'font-size:13px'},'По дням: что пришло, что ушло и сколько осталось после этого. Обязательные платежи и доходы — отдельными строками, мелкие траты за день — одной. Курсивом — то, что ещё впереди. Нажмите на строку, чтобы изменить.'))];
@@ -1726,7 +1726,7 @@ function openRec(r){
   const save=async()=>{if(!v.name.trim()){err.textContent='Укажите название';return}
     const ds=[...new Set(String(v.day).split(/[^0-9]+/).filter(Boolean).map(x=>Math.min(31,Math.max(1,+x))))].sort((a,b)=>a-b);const one=v.amount===''?null:+v.amount;
     if(await put('rec',r.id,{name:v.name.trim(),amount:one==null?null:one*Math.max(1,ds.length),each:ds.length>1?one:null,days:ds.length>1?ds:null,est:v.est,cat:v.cat,who:v.who,from:v.from,to:v.to,note:v.note.trim(),day:ds.length?ds[0]:null})){close();toast('Сохранено')}};
-  const draw=()=>rc(box,h('h3',null,r.id?'Регулярный платёж':'Новый платёж'),
+  const draw=()=>rc(box,h('h3',null,r.id?'Регулярный платёж':'Новый регулярный платёж'),h('p',{class:'muted',style:'margin:-4px 0 12px;font-size:13px'},'Повторяется каждый месяц в указанные дни. Срок «по какое» можно не заполнять — тогда без конца.'),
     field('Название',h('input',{type:'text',value:v.name,on:{input:x=>v.name=x.target.value}})),
     field('Сумма одного платежа',h('input',{type:'number',inputMode:'numeric',value:v.amount,on:{input:x=>v.amount=x.target.value}})),
     field('Дни списания',h('input',{type:'text',inputMode:'numeric',value:v.day,placeholder:'например, 10 или 1, 10, 20',on:{input:x=>v.day=x.target.value}})),
