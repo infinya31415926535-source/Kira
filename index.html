@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797238300';
+window.KIRA_V='1797245588';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797238300"></script>
+<script src="shim.js?v=1797245588"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -351,6 +351,7 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .tle::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--c)}
 .tle.nar.one small{display:none}
 .sl .warn{color:var(--warn)}
+.stbar{height:3px;border-radius:2px;background:#ffffff14;margin:-2px 16px 4px 52px;overflow:hidden}.stbar i{display:block;height:100%;background:var(--ink);opacity:.7}
 .tllg{display:flex;justify-content:space-between;margin:4px 0 2px 64px;font-size:12px;color:var(--mute)}.tllg span:last-child{width:31%}
 .tlf{position:absolute;right:0;width:31%;box-sizing:border-box;border-radius:10px;padding:5px 8px 5px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#1f1f1f);border-left:3px solid var(--c);color:var(--ink);z-index:6}.tlf b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlf small{font-size:11px;color:var(--mute)}
 .tle b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:12px;color:var(--mute)}
@@ -947,15 +948,19 @@ function projectView(cur){
   const id=cur.id||'';const p=S.proj.find(x=>x.id===id);
   backTop(id?(p?p.name:'Проект'):'Входящие',id&&p?icBtn('more','Изменить проект',()=>openProj(p),true):null,icBtn('plus','Новая задача',()=>openTask({proj:id}),true));
   const all=S.tasks.filter(t=>(t.proj||'')===id);
-  const tops=all.filter(t=>!t.parent).sort((a,b)=>SO[a.status||'todo']-SO[b.status||'todo']||(a.created||0)-(b.created||0));
-  const act=tops.filter(t=>t.status!=='done'),dn=tops.filter(t=>t.status==='done');
-  const blk=(t,sd)=>[taskCard(t),S.tasks.filter(k=>k.parent===t.id&&(sd||k.status!=='done')).sort((a,b)=>(a.created||0)-(b.created||0)).map(k=>taskCard(k,{sub:true}))];
+  // шаги по порядку (поле order, иначе по созданию); сделанные остаются на своём месте, зачёркнутыми
+  const ord=(a,b)=>((a.order??1e9)-(b.order??1e9))||((+a.created||0)-(+b.created||0));
+  const hide=!!cur.hideDone;const vis_=t=>!hide||t.status!=='done';
+  const tops=all.filter(t=>!t.parent).sort(ord);
+  const blk=t=>{const ks=S.tasks.filter(k=>k.parent===t.id).sort(ord);const kd=ks.filter(k=>k.status==='done').length;
+    return [taskCard(t),ks.length?h('div',{class:'stbar'},h('i',{style:`width:${kd/ks.length*100}%`})):null,ks.filter(vis_).map(k=>taskCard(k,{sub:true}))]};
   const d=all.filter(t=>t.status==='done').length;
+  const shown=tops.filter(t=>vis_(t)||S.tasks.some(k=>k.parent===t.id&&k.status!=='done'));
   rc(app,
     all.length?h('div',{class:'muted',style:'margin:0 6px 4px;display:flex;align-items:center;gap:10px'},h('div',{class:'bar',style:'flex:1'},h('i',{style:`width:${all.length?d/all.length*100:0}%`})),`${d} из ${all.length}`):null,
-    act.length?list(act.map(t=>blk(t,cur.showDone))):h('p',{class:'empty',style:'margin:14px 6px'},'Активных задач нет'),
-    h('button',{class:'btn ghost add',on:{click:()=>openTask({proj:id})}},'+ Задача'),
-    dn.length?[h('div',{class:'sl'},h('button',{on:{click:()=>{cur.showDone=!cur.showDone;render()}}},cur.showDone?'Скрыть сделанные':`Сделанные · ${dn.length}`)),cur.showDone?list(dn.map(t=>blk(t,true))):null]:null);
+    d?h('div',{class:'sl'},h('span',null,'Шаги'),h('button',{on:{click:()=>{cur.hideDone=!hide;render()}}},hide?`Показать сделанные · ${d}`:'Скрыть сделанные')):null,
+    shown.length?list(shown.map(blk)):h('p',{class:'empty',style:'margin:14px 6px'},'Активных задач нет'),
+    h('button',{class:'btn ghost add',on:{click:()=>openTask({proj:id})}},'+ Задача'));
 }
 function openProj(p){
   const v={name:p.name||'',icon:p.icon||''};const {box,close}=sheet();const err=h('div',{class:'err'});
@@ -975,7 +980,7 @@ function openTask(t){
   const kids=t.id?S.tasks.filter(x=>x.parent===t.id):[];
   let inp;
   const save=async()=>{if(!v.title.trim()){err.textContent='Впиши задачу';return}
-    const data={title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null};
+    const data={title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null,...(t.order!=null?{order:t.order}:{})};
     if(await put(pc('tasks'),t.id,data)){if(t.id&&v.proj!==(t.proj||''))for(const k of kids)await put(pc('tasks'),k.id,{...clean(k),proj:v.proj});close();toast('Сохранено')}};
   const draw=()=>{const parents=S.tasks.filter(x=>(x.proj||'')===v.proj&&!x.parent&&x.id!==t.id&&x.status!=='done');
     inp=h('input',{type:'text',value:v.title,placeholder:'Что сделать',on:{input:x=>v.title=x.target.value}});
