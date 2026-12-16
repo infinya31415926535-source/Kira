@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797245588';
+window.KIRA_V='1797416863';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797245588"></script>
+<script src="shim.js?v=1797416863"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -352,6 +352,10 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .tle.nar.one small{display:none}
 .sl .warn{color:var(--warn)}
 .stbar{height:3px;border-radius:2px;background:#ffffff14;margin:-2px 16px 4px 52px;overflow:hidden}.stbar i{display:block;height:100%;background:var(--ink);opacity:.7}
+.fig1{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:12px;background:#ffffff0d;color:var(--ink)}.fig1 svg{width:82%;height:82%}
+.exr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}.exr:first-of-type{border-top:0}.exr .t{flex:1;min-width:0;display:flex;flex-direction:column}.exr .t small{color:var(--mute);font-size:12px}.exr>.ico{width:16px;height:16px;opacity:.4}
+.exhd{display:flex;gap:14px;align-items:center}.exhow{margin:8px 0 0;padding-left:20px;line-height:1.5}.exhow li{margin-bottom:4px}
+.cycg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.cyc{background:var(--card);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:12px}.cyc small{color:var(--mute);font-size:10px}.cyc b{font-size:11px;font-weight:600}.cyc span{color:var(--mute)}.cyc.now{outline:1.5px solid var(--ink)}
 .tllg{display:flex;justify-content:space-between;margin:4px 0 2px 64px;font-size:12px;color:var(--mute)}.tllg span:last-child{width:31%}
 .tlf{position:absolute;right:0;width:31%;box-sizing:border-box;border-radius:10px;padding:5px 8px 5px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#1f1f1f);border-left:3px solid var(--c);color:var(--ink);z-index:6}.tlf b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlf small{font-size:11px;color:var(--mute)}
 .tle b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:12px;color:var(--mute)}
@@ -561,7 +565,7 @@ function render(){
   document.title=S.set.name;
   const cur=R.stack[R.stack.length-1];
   if(!cur||cur.v!=='intim')P.unlocked=false;
-  if(cur)({mdet:mDetView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
+  if(cur)({mdet:mDetView,plan:planView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
   else({day:dayView,proj:projectsView,health:healthView,money:moneyView})[R.tab]();
 }
 
@@ -1301,6 +1305,118 @@ function wline(box,pts){
 const isSleep=x=>x.cat==='sleep'||/^сон(?![а-яё])/i.test((x.title||'').trim());
 function sleepOf(ds){let m=0,from='',to='';for(const x of S.time||[]){if(!isSleep(x)||!x.start||!x.end)continue;const wake=x.end<=x.start?addD(x.date,1):x.date;if(wake!==ds)continue;const d=durOf(x);if(d>=180&&(!from||d>=m-0)){from=x.start;to=x.end}m+=d}return{m,from,to}}
 const SLEEP_GOAL=8;
+// ================= ПЛАН: тренировки и питание (вкладка «Здоровье») =================
+// Рисунки упражнений — простые схемы человечка
+const FIG=(()=>{const P='fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';const H=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.2" ${P}/>`;const L=p=>`<path d="${p}" ${P}/>`;const G=`stroke="currentColor" stroke-width="1.4" opacity=".35"`;
+ return {
+  bar:`<line x1="10" y1="8" x2="54" y2="8" ${G} stroke-width="3"/>`+L('M24 8v6M40 8v6M24 14l8 8 8-8M32 22v16M32 38l-5 14M32 38l5 14')+H(32,25),
+  dips:`<line x1="12" y1="34" x2="12" y2="58" ${G}/><line x1="52" y1="34" x2="52" y2="58" ${G}/>`+L('M14 34h8M50 34h-8M22 34l4-12M42 34l-4-12M26 22h12M32 22v14M32 36l-4 10 2 6M32 36l4 10-2 6')+H(32,15),
+  push:`<line x1="4" y1="54" x2="60" y2="54" ${G}/>`+L('M12 40l40 10M16 41v13M16 41l-4-3M52 50l2 4')+H(10,35),
+  squat:`<line x1="4" y1="58" x2="60" y2="58" ${G}/>`+L('M30 20v14M30 34l12 4M42 38l-6 20M30 34l-10 2M20 36l4 22M30 24l14 0')+H(30,13),
+  lunge:`<line x1="4" y1="58" x2="60" y2="58" ${G}/>`+L('M30 20v18M30 38l12 8v12M30 38l-12 10-8 10M30 26l-8 6M30 26l8 6')+H(30,13),
+  run:L('M32 20l-4 18M28 38l12 6-4 12M28 38l-10 8-8-2M31 25l10 6M31 25l-10 2')+H(34,13),
+  walk:L('M32 20v18M32 38l8 20M32 38l-6 20M32 26l7 9M32 26l-6 9')+H(32,13),
+  bridge:`<line x1="4" y1="54" x2="60" y2="54" ${G}/>`+L('M14 52l18-12 10 0M42 40l6 14M14 52h-4')+H(8,48),
+  plank:`<line x1="4" y1="54" x2="60" y2="54" ${G}/>`+L('M14 42l38 8M18 43l-2 11M16 54h-6')+H(10,38),
+  kplank:`<line x1="4" y1="54" x2="60" y2="54" ${G}/>`+L('M14 42l26 6 0 6M40 54h14M18 43l-2 11')+H(10,38),
+  row:`<line x1="4" y1="58" x2="60" y2="58" ${G}/>`+L('M18 22l20 6M38 28l-2 30M38 28l6 30M22 23l0 14M28 25l0 9M24 34h8')+H(13,20),
+  raise:L('M32 20v20M32 40l-6 18M32 40l6 18M32 25l-16-2M32 25l16-2')+`<rect x="10" y="20" width="5" height="6" rx="1" ${G}/><rect x="49" y="20" width="5" height="6" rx="1" ${G}/>`+H(32,13),
+  bird:`<line x1="4" y1="54" x2="60" y2="54" ${G}/>`+L('M18 36h20M18 36v18M38 36v18M18 36l-12-6M38 36l14 0')+H(14,30),
+  legs:`<line x1="10" y1="8" x2="54" y2="8" ${G} stroke-width="3"/>`+L('M26 8v6M38 8v6M26 14l6 6 6-6M32 20v14M32 34l14-4M32 34l14 0')+H(32,23)
+ }})();
+const fig=(k,s=64)=>{const e=h('span',{class:'fig1',style:`width:${s}px;height:${s}px`});e.innerHTML=`<svg viewBox="0 0 64 64" width="${s}" height="${s}">${FIG[k]||FIG.walk}</svg>`;return e};
+// Библиотека упражнений
+const EX={
+ pullup:{n:'Подтягивания',f:'bar',m:'спина, бицепс',how:['Хват сверху чуть шире плеч, вис на прямых руках.','Сведите лопатки и тянитесь, пока подбородок не окажется выше перекладины.','Без раскачки и рывков ногами.','Опускайтесь медленно до полностью прямых рук.'],tip:'Засчитывается только повтор с прямыми руками внизу и подбородком над перекладиной.'},
+ pullup_light:{n:'Подтягивания — техника',f:'bar',m:'спина, бицепс',how:['Те же подтягивания, но легко: 5 повторов с идеальной техникой.','Пауза 1 секунду наверху.','Не до усталости — это отработка движения.'],tip:'Цель — чтобы каждый повтор был «зачётным».'},
+ grease:{n:'«Смазка»: подтягивания в течение дня',f:'bar',m:'навык подтягиваний',how:['В дни без тренировки 3–4 раза за день подойти к турнику.','Сделать 4–5 строгих подтягиваний — далеко от отказа.','Между подходами несколько часов.'],tip:'Подтягивание — навык: частые лёгкие подходы растят его быстрее редких тяжёлых.'},
+ aus:{n:'Австралийские подтягивания',f:'row',m:'спина',how:['Низкая перекладина на уровне пояса, вы под ней, тело прямое, пятки на полу.','Тянитесь грудью к перекладине.','Медленно опускайтесь.'],tip:'Чем ниже перекладина и ровнее тело — тем тяжелее.'},
+ hang_leg:{n:'Подъёмы ног в висе',f:'legs',m:'пресс',how:['Вис на турнике.','Поднимите прямые или согнутые ноги до уровня пояса.','Опускайте медленно, без раскачки.'],tip:'Тяжело — начните с согнутых коленей.'},
+ dips:{n:'Отжимания на брусьях',f:'dips',m:'грудь, трицепс, плечи',how:['Упор на прямых руках, ноги скрещены.','Опускайтесь, пока локти не согнутся до 90°.','Выжмите себя вверх до прямых рук.'],tip:'Зачётный повтор — до 90° в локтях и полное выпрямление наверху.'},
+ pushup:{n:'Отжимания',f:'push',m:'грудь, трицепс',how:['Ладони чуть шире плеч, тело прямое от головы до пяток.','Опуститесь, пока грудь почти не коснётся пола.','Выжмитесь вверх, не прогибая поясницу.'],tip:'Локти под углом ~45° к телу, а не в стороны.'},
+ squat:{n:'Приседания',f:'squat',m:'ноги, ягодицы',how:['Стопы на ширине плеч, носки чуть врозь.','Таз назад и вниз, как будто садитесь на стул.','Бёдра до параллели с полом, пятки не отрываются.','Встаньте, выталкивая пол.'],tip:'Колени смотрят туда же, куда носки.'},
+ lunge:{n:'Выпады',f:'lunge',m:'ноги, ягодицы',how:['Широкий шаг вперёд.','Опуститесь, пока заднее колено почти не коснётся пола.','Оттолкнитесь передней ногой назад в стойку.'],tip:'Корпус прямо, переднее колено не уходит далеко за носок.'},
+ run:{n:'Бег',f:'run',m:'выносливость',how:['5 минут быстрой ходьбы для разминки.','Бег в темпе, при котором можно говорить.','Интервальный день: 6 раз по 1 минуте быстро + 1 минуте шагом.','В конце 5 минут шагом.'],tip:'Зимой: бафф на лицо, дышать носом, в мороз ниже −20 перенести.'},
+ plank:{n:'Планка',f:'plank',m:'пресс, корпус',how:['Упор на предплечьях, локти под плечами.','Тело — прямая линия, живот подтянут.','Держите заданное время, дышите ровно.'],tip:'Поясница не провисает, таз не задран.'},
+ chair_squat:{n:'Приседания на стул',f:'squat',m:'ноги, ягодицы',how:['Встаньте перед стулом, стопы на ширине плеч.','Медленно садитесь, касаясь стула, руки вперёд.','Сразу встаньте, не плюхаясь.'],tip:'Когда станет легко — приседайте без стула.'},
+ bridge:{n:'Ягодичный мост',f:'bridge',m:'ягодицы, спина',how:['Лёжа на спине, колени согнуты, стопы на полу.','Поднимите таз, сжимая ягодицы.','Пауза 1 секунда наверху, медленно вниз.'],tip:'Потом можно с гантелью на бёдрах или на одной ноге.'},
+ wall_pushup:{n:'Отжимания от стены',f:'push',m:'грудь, руки',how:['Ладони на стене на уровне плеч, шаг назад.','Тело прямое, сгибайте руки, приближая грудь к стене.','Оттолкнитесь обратно.'],tip:'Дальше: от стола, потом с колен.'},
+ db_row:{n:'Тяга гантели в наклоне',f:'row',m:'спина',how:['Одна рука и колено на стуле, спина прямая.','Тяните гантель к поясу, локоть вдоль тела.','Медленно опустите.'],tip:'Двигается рука, корпус неподвижен.'},
+ lat_raise:{n:'Махи гантелями в стороны',f:'raise',m:'плечи',how:['Стоя, гантели в опущенных руках.','Поднимите руки через стороны до уровня плеч.','Медленно опустите.'],tip:'Лёгкий вес, без рывков.'},
+ bird_dog:{n:'«Птица-собака»',f:'bird',m:'спина, корпус',how:['На четвереньках, спина прямая.','Вытяните вперёд руку и назад противоположную ногу.','Задержитесь на 2 секунды, вернитесь, смените сторону.'],tip:'Таз не перекашивается, движение медленное.'},
+ knee_plank:{n:'Планка с колен',f:'kplank',m:'пресс, корпус',how:['Упор на предплечьях и коленях.','Тело от головы до колен — прямая.','Держите время, дышите.'],tip:'Когда 40 секунд легко — переходите на планку с ног.'},
+ walk:{n:'Быстрая ходьба',f:'walk',m:'выносливость',how:['20–30 минут бодрым шагом, чуть быстрее обычного.','Можно вместе на улице.'],tip:'Через 1–2 месяца можно пробовать 1 мин лёгкого бега + 2 мин ходьбы.'}
+};
+const ytLink=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' техника выполнения');
+function openEx(id,it){const e=EX[id]||{n:id,how:[]};const {box,close}=sheet();
+  rc(box,h('div',{class:'exhd'},fig(e.f,88),h('div',null,h('h3',{style:'margin:0'},e.n),h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},e.m||''),it?h('div',{style:'margin-top:8px;font-weight:600'},exDose(it)):null)),
+    h('div',{class:'card',style:'padding:12px 16px;margin-top:12px'},h('b',null,'Как делать'),h('ol',{class:'exhow'},e.how.map(x=>h('li',null,x)))),
+    e.tip?h('p',{class:'note',style:'color:var(--ink)'},e.tip):null,
+    h('a',{class:'btn',style:'display:flex;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;color:var(--ink)',href:ytLink(e.n),target:'_blank',rel:'noopener'},'Посмотреть видео техники'),
+    h('button',{class:'btn ghost',style:'width:100%;margin-top:8px',on:{click:close}},'Закрыть'))}
+const exDose=it=>[it.sets?it.sets+' × '+(it.reps||'макс'):it.reps,it.note].filter(Boolean).join(' · ');
+// План по умолчанию (если в настройках нет своего)
+const PLAN0={anchor:'2026-12-03',len:8,
+ cycle:['Дневная смена','Дневная смена','Выходной','Ночная смена','Ночная смена','Отсыпной','Выходной','Выходной'],
+ users:{'8be69732-b729-4b48-803f-d53961205868':'rajan','2546590a-b24d-4e52-a765-b3e0d8023ae6':'ademi'},
+ people:{
+  rajan:{days:{2:'A',6:'B',7:'C'},off:'grease',goal:'Подтягивания и брусья с весом на 10 повторов, бег, приседания — спор до 15 июля',
+   w:{A:{t:'Тяга',items:[{ex:'pullup',sets:5,reps:'макс',note:'1 повтор в запасе, отдых 2–3 мин'},{ex:'aus',sets:3,reps:12},{ex:'hang_leg',sets:3,reps:10}]},
+      B:{t:'Ноги и бег',items:[{ex:'squat',sets:4,reps:'макс',note:'1 в запасе; 30+ легко — с рюкзаком'},{ex:'lunge',sets:3,reps:'10 на ногу'},{ex:'run',reps:'2–3 км',note:'раз в 2 цикла — интервалы'}]},
+      C:{t:'Жим',items:[{ex:'dips',sets:5,reps:'макс',note:'1 повтор в запасе'},{ex:'pushup',sets:3,reps:'макс'},{ex:'pullup_light',sets:3,reps:5},{ex:'plank',sets:3,reps:'45 сек'}]}},
+   rules:['Переход к весу: когда выходит 4 × 10 строгих — +2,5 кг на поясе.','Каждый раз, когда снова 4 × 10 — ещё +2,5 кг.','Зачётный вес проверять не чаще раза в 2–3 недели и только тот, с которым уже делал 10 на тренировке.','Зимой: разминка дома 5–10 мин, перчатки с резиной, отдых между подходами в движении.']},
+  ademi:{days:{2:'F',7:'F'},off:'walk',goal:'Тонус и сила, без похудения',
+   w:{F:{t:'Всё тело',items:[{ex:'chair_squat',sets:2,reps:8},{ex:'bridge',sets:2,reps:10},{ex:'wall_pushup',sets:2,reps:8},{ex:'db_row',sets:2,reps:'10 на руку',note:'гантель 1 кг'},{ex:'lat_raise',sets:2,reps:10},{ex:'bird_dog',sets:2,reps:'6 на сторону'},{ex:'knee_plank',sets:2,reps:'15 сек'},{ex:'walk',reps:'20–30 мин',note:'по желанию'}]}},
+   rules:['Все подходы легко — в следующий раз +2 повтора; 15 повторов легко — +1 подход.','Мышцы ноют на следующий день первые 1–2 недели — нормально; боль в суставах — упражнение заменить.','Худеть не нужно: есть достаточно, белок в каждом приёме пищи.']}},
+ food:{
+  rajan:{kcal:2200,p:150,f:70,c:220,note:'Сушка без потери силы: −0,3–0,5 кг в месяц. Быстрее — добавить еды.'},
+  ademi:{kcal:1950,p:90,f:65,c:230,note:'Питание на поддержание, без дефицита: вес стоит или чуть растёт, пока растёт сила.'},
+  meals:[['Завтрак','3 яйца + хлеб + овощи / овсянка + 2 яйца','2 яйца + хлеб + овощи / овсянка + 1 яйцо'],['Обед','основное блюдо: мясо 200 г + гарнир 200 г + овощи','основное блюдо: мясо 120–150 г + гарнир 150 г + овощи'],['Перекус','протеин на молоке + банан / курт / бутерброд с курицей','фрукты + орехи / бутерброд / яйца'],['Ужин','основное блюдо + салат','основное блюдо + салат']],
+  cook:[['Готовка 1 — на 4 рабочих дня Адеми','Курица с рисом и овощами; гречка с говядиной или кониной. Контейнеры на смены.'],['Готовка 2 — на выходные (чередовать)','Цикл А: плов + суп с курицей или чечевицей. Цикл Б: макароны с фаршем + рыба с картошкой.']],
+  limit:'Энергетики, пиво, чипсы, рамэн — не больше 2 раз в неделю.',
+  shop:['Курица 2–2,5 кг','Фарш 500 г','Рыба 600 г','Яйца 30 шт.','Курт','Рис','Гречка','Макароны','Картошка','Овсянка','Хлеб','Замороженные овощи','Огурцы и помидоры','Морковь и лук','Бананы','Яблоки или мандарины','Молоко','Сыр','Томатная паста','Орехи','Протеин (Раджан)','Креатин (Раджан)']}
+};
+const PLAN=()=>({...PLAN0,...(S.set&&S.set.plan||{})});
+const planWho=()=>{const p=PLAN();return (ME.uid&&p.users[ME.uid])||'rajan'};
+const cycOf=ds=>{const p=PLAN();const n=Math.round((new Date(ds+'T12:00')-new Date(p.anchor+'T12:00'))/864e5);return ((n%p.len)+p.len)%p.len};
+const woFor=(who,ds)=>{const p=PLAN();const pp=p.people[who];if(!pp)return null;const k=pp.days[cycOf(ds)];return k?{k,...pp.w[k]}:null};
+const nextWo=(who,ds)=>{for(let i=1;i<=8;i++){const d=addD(ds,i);const w=woFor(who,d);if(w)return {d,...w}}return null};
+const exRow=it=>{const e=EX[it.ex]||{n:it.ex,f:'walk'};return h('button',{class:'exr',on:{click:()=>openEx(it.ex,it)}},fig(e.f,40),h('span',{class:'t'},h('b',null,e.n),h('small',null,exDose(it))),ic('chev'))};
+const woToLog=(w,ds)=>openWo({title:w.t,date:ds,items:w.items.filter(it=>EX[it.ex]&&it.sets).map(it=>({name:EX[it.ex].n,sets:it.sets,reps:typeof it.reps==='number'?it.reps:'',w:''}))});
+function planCard(ds){const who=planWho(),p=PLAN();const w=woFor(who,ds),c=cycOf(ds);const pp=p.people[who];if(!pp)return null;
+  const done=H.wo.some(x=>x.date===ds);
+  if(w)return h('div',{class:'card',style:'padding:12px 16px'},
+    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'},h('b',null,(ds===TODAY?'Сегодня: ':'В этот день: ')+w.t),h('small',{class:'muted'},p.cycle[c])),
+    w.items.map(exRow),
+    h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>push({v:'plan',k:'train'})}},'Вся программа'),h('button',{class:'btn pri',on:{click:()=>woToLog(w,ds)}},done?'Записать ещё':'Записать тренировку')));
+  const nx=nextWo(who,ds);const off=pp.off?EX[pp.off]:null;
+  return h('div',{class:'card',style:'padding:12px 16px'},
+    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'},h('b',null,'Тренировки сегодня нет'),h('small',{class:'muted'},p.cycle[c])),
+    off?exRow({ex:pp.off,reps:pp.off==='grease'?'3–4 подхода × 4–5':'20–30 мин'}):null,
+    nx?h('p',{class:'muted',style:'margin:8px 0 0;font-size:13px'},`Следующая: ${nx.t} — ${dShort(nx.d)}`):null,
+    h('button',{class:'btn',style:'width:100%;margin-top:10px',on:{click:()=>push({v:'plan',k:'train'})}},'Вся программа'))}
+function foodPlanCard(ds){const who=planWho(),f=PLAN().food[who];if(!f)return null;const t=sumF(foodOf(ds));
+  return h('button',{class:'card',style:'display:block;width:100%;text-align:left;padding:12px 16px;color:var(--ink)',on:{click:()=>push({v:'plan',k:'food'})}},
+    h('div',{style:'display:flex;justify-content:space-between'},h('b',null,'План питания'),ic('chev')),
+    h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},`Норма: ${f.kcal} ккал · белок ${f.p} г. Сегодня белка: ${t.p} г${t.p>=f.p?' ✓':' — ещё '+(f.p-t.p)+' г'}`))}
+function planView(cur){const p=PLAN();const me=planWho();const who=cur.who||me;const nm2=x=>x==='rajan'?'Раджан':x==='ademi'?'Адеми':x;
+  backTop(cur.k==='food'?'План питания':'Программа тренировок');
+  const sw=h('div',{class:'seg',style:'margin-bottom:10px'},Object.keys(p.people).map(x=>h('button',{class:x===who?'on':'',on:{click:()=>{cur.who=x;render()}}},nm2(x)+(x===me?' (я)':''))));
+  if(cur.k==='food'){const f=p.food,mine=f[who]||{};const col=who==='ademi'?2:1;
+    rc(app,sw,h('div',{class:'card mcard'},h('div',{class:'mbig'},mine.kcal+' ккал'),h('div',{class:'muted',style:'font-size:13px'},`белок ${mine.p} г · жиры ${mine.f} г · углеводы ${mine.c} г`),h('p',{class:'muted',style:'font-size:13px;margin:6px 0 0'},mine.note)),
+      who===me&&H.goal&&H.goal.kcal!==mine.kcal?h('button',{class:'btn',style:'width:100%;margin-bottom:10px',on:{click:async()=>{await put(ME.PB.split('/').slice(0,-1).join('/'),'me',{...(H.me||{}),goal:{kcal:mine.kcal,p:mine.p,f:mine.f,c:mine.c}});toast('Норма обновлена')}}},'Сделать это моей нормой в «Здоровье»'):null,
+      sl('Приёмы пищи'),h('div',{class:'card',style:'padding:2px 16px'},f.meals.map(m=>h('div',{class:'li'},h('div',{class:'t'},h('div',null,m[0]),h('small',null,m[col]))))),
+      sl('Что готовить'),h('div',{class:'card',style:'padding:2px 16px'},f.cook.map(m=>h('div',{class:'li'},h('div',{class:'t'},h('div',null,m[0]),h('small',null,m[1]))))),
+      h('p',{class:'note'},f.limit),
+      sl('Покупки на цикл (8 дней)',h('button',{on:{click:async()=>{let n=0;const have=new Set(S.buy.map(b=>(b.name||'').toLowerCase()));for(const x of f.shop)if(!have.has(x.toLowerCase())){await put('buy',null,{name:x,cat:'bc_dom',prio:'need',price:null,est:true,status:'todo',note:'из плана питания'});n++}toast(n?'Добавлено в покупки: '+n:'Всё уже в покупках')}}},'в покупки')),
+      h('div',{class:'card',style:'padding:10px 16px'},h('div',{class:'chips'},f.shop.map(x=>h('span',{class:'chip sm'},x)))));return}
+  const pp=p.people[who];const cyc=p.cycle.map((c,i)=>{const k=pp.days[i];return h('div',{class:'cyc'+(i===cycOf(TODAY)?' now':'')},h('small',null,'день '+(i+1)),h('b',null,c),h('span',null,k?pp.w[k].t:(pp.off==='grease'?'смазка':pp.off==='walk'?'ходьба':'—')))});
+  rc(app,sw,h('p',{class:'muted',style:'margin:0 6px 10px;font-size:13px'},'Цель: '+pp.goal),
+    sl('Цикл смен Адеми'),h('div',{class:'cycg'},cyc),
+    ...Object.keys(pp.w).map(k=>[sl(pp.w[k].t),h('div',{class:'card',style:'padding:4px 16px'},pp.w[k].items.map(exRow))]),
+    sl('Правила'),h('div',{class:'card',style:'padding:10px 16px'},h('ul',{class:'exhow'},pp.rules.map(r=>h('li',null,r)))),
+    h('p',{class:'muted',style:'font-size:12px;margin:8px 6px'},'Нажмите на упражнение — покажу, как его делать, и дам ссылку на видео.'));
+}
 function healthAdd(){
   const {box,close}=sheet();const ds=SD;
   const it=(i,t,sub,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},sub)));
@@ -1340,10 +1456,12 @@ function healthView(){
       qtile('dumb','Трен. за мес.',woM?String(woM):'',()=>openWo({date:SD})),
       (()=>{const ks=[...Array(7)].map((_,i)=>addD(SD,-i)).filter(k=>(H.days[k]||{}).med);const tot=ks.reduce((a,k)=>a+(+H.days[k].med||0),0);return qtile('med','Медит., 7 дн.',ks.length?Math.round(tot/60)+' мин':'',()=>openMed(SD))})(),
       qtile('cam','Фото',photos.length?String(photos.length):'',()=>addDayPhoto(SD))),
+    sl('Тренировка по плану'),planCard(SD),
     h('div',{class:'hero',style:'text-align:left;cursor:pointer',on:{click:e=>{if(e.target.closest('.lnk'))return;openDayFood(SD)}}},h('div',{class:'lbl'},isT?'Сегодня съедено':'Съедено за день'),h('div',{class:'big',style:'margin:4px 0 10px'},`${t.kcal} `,h('span',{style:'font-size:18px;color:var(--mute)'},`из ${g.kcal} ккал`)),
       h('div',{class:'bar',style:'height:8px'},h('i',{class:t.kcal>g.kcal?'over':'',style:`width:${pct(t.kcal,g.kcal)}%`})),
       h('div',{class:'mac',style:'margin-top:12px'},[['Белки','p'],['Жиры','f'],['Углеводы','c']].map(([l,k])=>h('div',null,h('div',{class:'muted'},l),h('b',null,`${t[k]} / ${g[k]} г`),h('div',{class:'bar',style:'margin-top:4px'},h('i',{style:`width:${pct(t[k],g[k])}%`}))))),
       h('button',{class:'lnk',on:{click:openGoal}},'Изменить цель')),
+    foodPlanCard(SD),
     sl('Калории за 2 недели',h('span',null,'нажмите на день')),h('div',{class:'card'},kf),
     sl('Сон',h('button',{on:{click:()=>openTime({title:'Сон',cat:'rest',date:addD(SD,-1),start:'23:00',end:'07:00'})}},'+ сон')),
     h('div',{class:'card'},h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px'},
