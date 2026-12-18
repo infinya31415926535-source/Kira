@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797416864';
+window.KIRA_V='1797416865';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797416864"></script>
+<script src="shim.js?v=1797416865"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    PICTURE: полоска недели сверху, под ней карточки-дела с плиткой-звёздочкой слева и кружком справа
    COLOUR and TYPE: графитовый #121212, карточки #1f1f1f, белый акцент, фиолетовая аватарка; Manrope
    LAYOUT: три вкладки снизу, создание через иконку карандаша справа сверху, меню через аватарку */
-:root{color-scheme:dark;--bg:#121212;--card:#1f1f1f;--card2:#292929;--tile:#262626;--ink:#f3f3f3;--mute:#8c8c8c;--dim:#5a5a5a;--line:#2c2c2c;--acc:#f5f5f5;--accInk:#111;--neg:#ef6a5f;--pos:#9fd8a8;--warn:#e6c27a;--vio:#8b6cf0}
+:root{color-scheme:dark;--bg:#121212;--card:#1f1f1f;--card2:#292929;--tile:#262626;--ink:#f3f3f3;--mute:#8c8c8c;--dim:#7a7a7a;--line:#2c2c2c;--acc:#f5f5f5;--accInk:#111;--neg:#ef6a5f;--pos:#9fd8a8;--warn:#e6c27a;--vio:#8b6cf0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .icb.bg{background:var(--card)}
 .hr{display:flex;gap:8px}
 .wstrip{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
-.wstrip small{display:block;font-size:11px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.wstrip small{display:block;font-size:12px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
 .wstrip b{display:grid;place-items:center;width:36px;height:36px;margin:2px auto 0;border-radius:18px;font-size:17px;font-weight:600}
 .wstrip .on b{background:var(--acc);color:var(--accInk)}
 .wstrip .td small{color:var(--ink);font-weight:700}
@@ -175,10 +175,11 @@ nav button.on{color:var(--ink);font-weight:600}
 .qrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:var(--card);margin:8px 0;text-align:left}
 .qrow .qi{width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;flex:none}
 .qrow b{display:block;font-weight:600}.qrow small{color:var(--mute);font-size:13px}
+.toast.tbtn{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px}.toast.tbtn button{background:var(--accInk);color:var(--acc);border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:600;min-height:36px}
 .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--acc);color:var(--accInk);padding:10px 16px;border-radius:16px;z-index:20;font-size:14px;font-weight:600;white-space:nowrap}
 /* личное */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.cal .hd{font-size:11px;color:var(--mute);padding:4px 0}
+.cal .hd{font-size:12px;color:var(--mute);padding:4px 0}
 .cal .c{border-radius:12px;padding:7px 0 5px;font-size:14px;min-height:42px;border:1px solid transparent;text-align:center}
 .cal .c.td{border-color:#ffffff55}.cal .c.per{background:#ef6a5f40}.cal .c.pred{background:#ef6a5f18;border:1px dashed #ef6a5f66}
 .cal .c .dts{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}.cal .c .dts i{width:6px;height:6px;border-radius:3px;background:var(--acc)}
@@ -194,7 +195,7 @@ body{font-size:15px}
 .ava{width:36px;height:36px;font-size:15px;border-radius:18px}
 .icb{width:38px;height:38px}.icb .ico{width:20px;height:20px}
 .ttl{font-size:19px}
-.wstrip small{font-size:10px}.wstrip b{width:32px;height:32px;font-size:15px}
+.wstrip small{font-size:11px}.wstrip b{width:32px;height:32px;font-size:15px}
 .dh h2{font-size:19px}
 .sl{font-size:13px;margin:20px 4px 6px;width:calc(100% - 8px)}.sl button{font-size:13px}
 .evr{padding:10px 14px;grid-template-columns:52px 3px minmax(0,1fr)}.evr .tm{font-size:14px}.evr b{font-size:15px}
@@ -207,7 +208,7 @@ body{font-size:15px}
 nav{background:#161616;border-top:1px solid #262626;padding:8px 8px calc(26px + env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr)}
 body{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(130px + env(safe-area-inset-bottom))}
-nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px}
+nav button{font-size:12px;min-height:48px}nav button .ico{width:24px;height:24px}
 .list{background:var(--card);border-radius:18px;overflow:hidden}
 .tr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:11px 14px;border-top:1px solid var(--line)}
 .tr:first-child{border-top:0}.tr.sub{padding-left:44px}
@@ -225,7 +226,7 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .ttree{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}.tbr{background:var(--card);border-radius:18px;padding:12px 12px 6px}.tbh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--ink);flex-wrap:wrap}.tbi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--tc)}.tbi svg{width:20px;height:20px}.tbn{flex:1;display:flex;flex-direction:column}.tbn b{font-size:16px}.tbn small{color:var(--mute);font-size:12px}.tpb{flex-basis:100%;height:3px;border-radius:2px;background:#ffffff14;overflow:hidden;margin-top:4px}.tpb i{display:block;height:100%;background:var(--tc)}
 .tch{position:relative;margin:8px 0 0 16px;padding-left:0}.tch::before{content:'';position:absolute;left:0;top:14px;bottom:22px;width:2px;background:#ffffff14}.tnd{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:7px 0 7px 0;color:var(--ink);font-size:15px;line-height:1.3}.tdot{flex:none;width:22px;height:22px;margin-left:-10px;border-radius:50%;display:grid;place-items:center;background:#262626;border:2px solid #3a3a3a;font-size:12px;color:var(--mute);position:relative;z-index:1}.tdot svg{width:12px;height:12px}.ttx{display:flex;flex-direction:column;gap:2px;padding-top:1px}.ttx small{font-size:12px;color:var(--mute)}
 .tnd.ok .tdot{background:var(--tc);border-color:var(--tc);color:#111}.tnd.ok .ttx{color:var(--mute);text-decoration:line-through;text-decoration-color:#ffffff40}.tnd.nx .tdot{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 25%,#1a1a1a);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 18%,transparent)}.tnd.nx .ttx small{color:var(--tc)}.tnd.lk .ttx{color:#bdbdbd}.tnd.ai .tdot{border-style:dashed}.tnd.ai .ttx{color:#9a9a9a;font-style:italic}.tnd.add .ttx{color:var(--mute);font-size:14px}.tnd.add .tdot{border-style:dashed}
-.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 14px}.mc{aspect-ratio:1;border-radius:16px;background:var(--card);padding:9px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:12.5px;line-height:1.22;color:var(--ink);overflow:hidden;position:relative;transition:transform .15s}.mc:active{transform:scale(.97)}.mc .em{font-size:21px;line-height:1}.yic{width:26px;height:26px;color:var(--tc,#fff)}.yic svg{width:26px;height:26px}.mc.ctr .yic{color:#fff;margin:0 auto 4px}.yic.big,.yic.big svg{width:32px;height:32px}.mc b{font-weight:600;font-size:13px}.mc small{color:var(--mute);font-size:11px}.mc .pb{height:3px;border-radius:2px;background:#ffffff1a;overflow:hidden}.mc .pb i{display:block;height:100%;background:var(--tc,#8b6cf0)}.mc.ctr{background:linear-gradient(140deg,var(--tc,#8b6cf0),#2a2140);justify-content:center;text-align:center;font-weight:600;font-size:13.5px}.mc.it{justify-content:flex-start;gap:6px;border:1px solid transparent}.mc.it.ok{background:color-mix(in srgb,var(--tc) 22%,var(--card));border-color:color-mix(in srgb,var(--tc) 55%,transparent)}.mc.it.ok::after{content:'✓';position:absolute;right:9px;bottom:7px;font-size:15px;color:var(--tc)}.mc .nn{color:var(--mute);font-size:11px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 14px}.mc{aspect-ratio:1;border-radius:16px;background:var(--card);padding:9px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:12.5px;line-height:1.22;color:var(--ink);overflow:hidden;position:relative;transition:transform .15s}.mc:active{transform:scale(.97)}.mc .em{font-size:21px;line-height:1}.yic{width:26px;height:26px;color:var(--tc,#fff)}.yic svg{width:26px;height:26px}.mc.ctr .yic{color:#fff;margin:0 auto 4px}.yic.big,.yic.big svg{width:32px;height:32px}.mc b{font-weight:600;font-size:13px}.mc small{color:var(--mute);font-size:12px}.mc .pb{height:3px;border-radius:2px;background:#ffffff1a;overflow:hidden}.mc .pb i{display:block;height:100%;background:var(--tc,#8b6cf0)}.mc.ctr{background:linear-gradient(140deg,var(--tc,#8b6cf0),#2a2140);justify-content:center;text-align:center;font-weight:600;font-size:13.5px}.mc.it{justify-content:flex-start;gap:6px;border:1px solid transparent}.mc.it.ok{background:color-mix(in srgb,var(--tc) 22%,var(--card));border-color:color-mix(in srgb,var(--tc) 55%,transparent)}.mc.it.ok::after{content:'✓';position:absolute;right:9px;bottom:7px;font-size:15px;color:var(--tc)}.mc .nn{color:var(--mute);font-size:12px}
 .m9{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.m9b{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border-radius:8px;background:#ffffff08;text-align:left}.m9c{aspect-ratio:1;border-radius:4px;background:var(--card);font-size:6.6px;line-height:1.15;padding:2px;overflow:hidden;color:#cfcfcf;word-break:break-word}.m9c.h{background:color-mix(in srgb,var(--tc) 60%,#1a1a1a);color:#fff;font-weight:700;font-size:7px;display:flex;align-items:center;justify-content:center;text-align:center}.m9c.ok{background:color-mix(in srgb,var(--tc) 28%,var(--card))}
 .notebody{width:100%;min-height:45dvh;resize:vertical;font:inherit;font-size:15px;line-height:1.45;background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px 14px;box-sizing:border-box}
 .pillb{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -274,20 +275,20 @@ nav button{font-size:11px;min-height:48px}nav button .ico{width:24px;height:24px
 .hrow .qt{min-width:100px}
 .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 0}
 .qt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;align-items:center;min-width:0;background:var(--card);border-radius:14px;padding:9px 10px;color:var(--mute);text-align:left}
-.qt .ico{width:15px;height:15px}.qt small{grid-column:1/-1;font-size:11px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt b{min-width:0}.qt b{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.qt .ico{width:15px;height:15px}.qt small{grid-column:1/-1;font-size:12px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt b{min-width:0}.qt b{font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .qt.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--card))}.qt.on b{color:var(--ink)}
 .qt.qset{background:transparent;border:1px dashed #ffffff26;display:flex;align-items:center;justify-content:center}
 @media(min-width:700px){.qgrid{grid-template-columns:repeat(8,1fr)}}
 .hrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap}.hpill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--mute)}.hpill .ico{width:18px;height:18px}.hpill b{color:var(--ink);font-weight:600}.hpill.on{color:var(--ink)}.hpill:not(.on) b{color:var(--mute);font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .stats button{background:var(--card);border-radius:14px;padding:9px 10px;text-align:left}
-.stats small{display:block;color:var(--mute);font-size:11px}.stats b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats small{display:block;color:var(--mute);font-size:12px}.stats b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .ph button{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph small{position:absolute;left:5px;bottom:5px;font-size:11px;background:#000b;border-radius:6px;padding:1px 6px}
+.ph small{position:absolute;left:5px;bottom:5px;font-size:12px;background:#000b;border-radius:6px;padding:1px 6px}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) 50px 50px 56px 28px;gap:5px;align-items:center;margin:6px 0}
-.ex input{padding:8px;min-height:40px}.ex .hd{font-size:11px;color:var(--mute)}
+.ex input{padding:8px;min-height:40px}.ex .hd{font-size:12px;color:var(--mute)}
 .mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}.viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
 .viewer .vb{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
@@ -313,33 +314,33 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .cgh,.cga,.cgb{display:grid}
 .cgh{border-bottom:1px solid var(--line)}
 .cgd{padding:6px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
-.cgd small{font-size:11px;color:var(--mute)}.cgd b{font-size:15px;font-weight:600;width:28px;height:28px;line-height:28px;border-radius:50%}
+.cgd small{font-size:12px;color:var(--mute)}.cgd b{font-size:15px;font-weight:600;width:28px;height:28px;line-height:28px;border-radius:50%}
 .cgd.now b{background:var(--ink);color:#111}
-.cga{border-bottom:1px solid var(--line);padding:4px 0}.cga>small{font-size:10px;color:var(--mute);text-align:center;align-self:center}
+.cga{border-bottom:1px solid var(--line);padding:4px 0}.cga>small{font-size:11px;color:var(--mute);text-align:center;align-self:center}
 .cga>div{display:flex;flex-direction:column;gap:2px;padding:0 1px;min-width:0}
 .cgs{max-height:62vh;max-height:62dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cgb{position:relative}
-.cgt{position:relative}.cgt span{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--mute)}
+.cgt{position:relative}.cgt span{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:var(--mute)}
 .cgc{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 44px);min-width:0}
 .cgc.now{background-color:#ffffff06}
 .cgev{position:absolute;border-radius:7px;background:#2b2b2b;box-shadow:0 0 0 1px #1a1a1a;border-left:3px solid var(--c);padding:2px 4px;text-align:left;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
-.cgev b{font-size:11px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:none}
-.cgev small{font-size:10px;color:var(--mute)}
-.cgev.ad{position:static;font-size:11px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;display:block}
+.cgev b{font-size:12px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:none}
+.cgev small{font-size:11px;color:var(--mute)}
+.cgev.ad{position:static;font-size:12px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;display:block}
 .cgn{position:absolute;left:0;right:0;height:2px;background:#ff5a5a;pointer-events:none}.cgn::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
 .cgtt{flex:1;font-weight:600;font-size:16px;text-align:center;text-transform:capitalize}
 .cm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.cmw{font-size:11px;color:var(--mute);text-align:center;padding:2px 0}
+.cmw{font-size:12px;color:var(--mute);text-align:center;padding:2px 0}
 .cmc{background:var(--card);border-radius:10px;min-height:74px;padding:4px 3px;display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
 .cmc b{font-size:13px;font-weight:600;padding-left:2px}.cmc.out{opacity:.35}.cmc.now b{background:var(--ink);color:#111;border-radius:8px;padding:0 5px;align-self:flex-start}
-.cmc span{font-size:10px;line-height:1.25;border-left:2px solid var(--c);padding-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmc em{font-size:10px;color:var(--mute);font-style:normal}
+.cmc span{font-size:11px;line-height:1.25;border-left:2px solid var(--c);padding-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmc em{font-size:11px;color:var(--mute);font-style:normal}
 .chip[style*="--c"].on{background:color-mix(in srgb,var(--c) 35%,#1a1a1a);border-color:var(--c)}
 .pir{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.pir:last-child{border-bottom:0}
 .pit{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}.pit b{font-weight:600}.pit small{color:var(--mute);font-size:13px}
 .pia{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}.pia b{font-weight:600}.pia small{font-size:12px}
 .pib{font-size:12px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--card2);color:var(--ink)}
-.cg.w7 .cgev{padding:2px 3px}.cg.w7 .cgev b{font-size:10px;font-weight:600;-webkit-line-clamp:5}
+.cg.w7 .cgev{padding:2px 3px}.cg.w7 .cgev b{font-size:11px;font-weight:600;-webkit-line-clamp:5}
 .tlsheet{height:92vh;height:92dvh}
 .tlhd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tlhd b{flex:1;text-align:center;font-weight:600;font-size:16px}
 .tlad{display:flex;flex-direction:column;gap:6px;margin:0 0 10px 64px}
@@ -355,9 +356,9 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .fig1{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:12px;background:#ffffff0d;color:var(--ink)}.fig1 svg{width:82%;height:82%}
 .exr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}.exr:first-of-type{border-top:0}.exr .t{flex:1;min-width:0;display:flex;flex-direction:column}.exr .t small{color:var(--mute);font-size:12px}.exr>.ico{width:16px;height:16px;opacity:.4}
 .exhd{display:flex;gap:14px;align-items:center}.exhow{margin:8px 0 0;padding-left:20px;line-height:1.5}.exhow li{margin-bottom:4px}
-.cycg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.cyc{background:var(--card);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:12px}.cyc small{color:var(--mute);font-size:10px}.cyc b{font-size:11px;font-weight:600}.cyc span{color:var(--mute)}.cyc.now{outline:1.5px solid var(--ink)}
+.cycg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.cyc{background:var(--card);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:12px}.cyc small{color:var(--mute);font-size:11px}.cyc b{font-size:12px;font-weight:600}.cyc span{color:var(--mute)}.cyc.now{outline:1.5px solid var(--ink)}
 .tllg{display:flex;justify-content:space-between;margin:4px 0 2px 64px;font-size:12px;color:var(--mute)}.tllg span:last-child{width:31%}
-.tlf{position:absolute;right:0;width:31%;box-sizing:border-box;border-radius:10px;padding:5px 8px 5px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#1f1f1f);border-left:3px solid var(--c);color:var(--ink);z-index:6}.tlf b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlf small{font-size:11px;color:var(--mute)}
+.tlf{position:absolute;right:0;width:31%;box-sizing:border-box;border-radius:10px;padding:5px 8px 5px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#1f1f1f);border-left:3px solid var(--c);color:var(--ink);z-index:6}.tlf b{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlf small{font-size:12px;color:var(--mute)}
 .tle b{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle small{font-size:12px;color:var(--mute)}
 .tle.one{flex-direction:row;align-items:center;justify-content:space-between;padding-top:0;padding-bottom:0}
 .tle.ad{position:relative;right:auto}
@@ -516,6 +517,7 @@ const dShort=d=>toD(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})
 const fmtDue=d=>{const n=diffD(d,TODAY);return n===0?'сегодня':n===1?'завтра':n===-1?'вчера':dShort(d)};
 const clean=o=>{const c={...o};delete c.id;return c};
 const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+let lErr=0;function loadErr(){if(lErr++)return;const b=h('div',{class:'toast tbtn'},'Часть данных не загрузилась',h('button',{on:{click:()=>location.reload()}},'Обновить'));document.body.append(b);setTimeout(()=>b.remove(),8000)}
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
 // ---------- данные ----------
@@ -527,7 +529,7 @@ const ME={ready:false,owner:false,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
 async function meInit(){const cl=window.claude;const u=cl&&cl.use?await cl.use('user'):null;
   try{ME.owner=u?(await u.isOwner())===true:false;ME.uid=u&&u.id?await u.id():null}catch(e){}
   ME.PB=ME.uid?'u/'+ME.uid+'/me':null;ME.ready=true;
-  if(ME.PB){for(const k of ['tasks','proj','time','notes','year'])db.collection(pc(k)).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);rerender()},()=>{})}
+  if(ME.PB){for(const k of ['tasks','proj','time','notes','year'])db.collection(pc(k)).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);rerender()},loadErr)}
   rerender()}
 let db=null;
 const C=()=>S.set;
@@ -542,7 +544,11 @@ async function put(col,id,data){
   try{if(id)await db.doc(col+'/'+id).set(data);else await db.collection(col).add(data);return true}
   catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав на запись':'Не сохранилось, попробуй ещё раз');return false}
 }
-async function remove(col,id){try{await db.doc(col+'/'+id).delete();return true}catch(e){toast('Не удалилось');return false}}
+async function remove(col,id,quiet,more=[]){let old=null;try{const g=await db.doc(col+'/'+id).get();if(g.exists)old=JSON.parse(JSON.stringify(g.data()))}catch(e){}
+  try{await db.doc(col+'/'+id).delete()}catch(e){toast('Не удалилось');return false}
+  if(quiet)return true;
+  if(old){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},'Удалено',h('button',{on:{click:async()=>{b.remove();if(await put(col,id,old)){for(const [c,i,d] of more)await put(c,i,d);toast('Вернул')}}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
+  return true}
 let saving=Promise.resolve();let rt=0;const rerender=()=>{clearTimeout(rt);rt=setTimeout(render,40)};
 function saveSet(){render();saving=saving.then(()=>put('app','settings',JSON.parse(JSON.stringify(S.set)))).then(ok=>{if(ok)toast('Сохранено')})}
 
@@ -735,11 +741,11 @@ async function impWrite(x){const d={...(x.data||{})};
     if(x.to==='tasks'){d.status=d.status||'todo';d.created=Date.now();d.doneAt=d.doneAt??null;d.proj=d.proj||'';d.parent=d.parent||'';d.due=d.due||'';d.note=d.note||''}
     if(x.to==='food'){d.time=d.time||nowT();d.photo='';for(const k of['kcal','p','f','c'])d[k]=+d[k]||0}
     return put(pc(x.to),null,d)}
-  if(x.to==='weight'){const ds=x.date||TODAY;let cur={};try{const g=await db.doc(pc('days')+'/'+ds).get();if(g.exists)cur=g.data()}catch(e){}return put(pc('days'),ds,{...cur,weight:+x.kg})}
+  if(x.to==='weight'){const ds=x.date||TODAY;let cur={};try{const g=await db.doc(pc('days')+'/'+ds).get();if(g.exists)cur=g.data()}catch(e){toast('Нет связи, попробуй ещё раз');return false}return put(pc('days'),ds,{...cur,weight:+x.kg})}
   if(x.to==='journal'){const ds=x.date||TODAY;let bl=J.blocks;try{const g=await db.collection(pc('journal')).get();bl=g.docs.map(q=>({...q.data(),id:q.id}))}catch(e){}let b=bl.find(y=>y.date===ds);const t=Date.now();
     const e={id:'e'+t,raw:String(x.text).trim(),short:String(x.short||x.text).trim(),t:nowT(),ts:t};
     if(b){b={...b,entries:[...(b.entries||[]),e]}}else b={title:'День',date:ds,created:t,entries:[e]};return jSave(b)}
-  if(x.to==='intim'){privInit();let snap={entries:[]};try{const g=await db.doc('shared/intim').get();if(g.exists)snap=g.data()}catch(e){}
+  if(x.to==='intim'){privInit();let snap={entries:[]};try{const g=await db.doc('shared/intim').get();if(g.exists)snap=g.data()}catch(e){toast('Нет связи, попробуй ещё раз');return false}
     const E=[...(snap.entries||[]),{kind:x.kind,date:x.date||TODAY,note:String(x.note||''),t:Date.now()}];
     try{await db.doc('shared/intim').set({...snap,entries:E});return true}catch(e){toast('Не сохранилось');return false}}
   return false}
@@ -995,13 +1001,13 @@ function openTask(t){
       field('День (необязательно)',h('input',{type:'date',value:v.due,on:{input:x=>v.due=x.target.value}})),
       field('Заметка',h('input',{type:'text',value:v.note,placeholder:'необязательно',on:{input:x=>v.note=x.target.value}})),err,
       t.id&&!t.parent?h('button',{class:'btn add',on:{click:()=>{close();openTask({proj:t.proj||'',parent:t.id})}}},'+ Подзадача'):null,
-      actions(!!t.id,async()=>{for(const k of kids)await remove(pc('tasks'),k.id);return remove(pc('tasks'),t.id)},save,close))};
+      actions(!!t.id,async()=>{const more=kids.map(k=>[pc('tasks'),k.id,clean(k)]);for(const k of kids)await remove(pc('tasks'),k.id,true);return remove(pc('tasks'),t.id,false,more)},save,close))};
   draw();if(!t.id)setTimeout(()=>inp&&inp.focus(),60);
 }
 
 // ---------- дневник (только владелец) ----------
 const J={sub:null,blocks:[],open:{}};
-function jInit(){if(J.sub||!db||!ME.PB)return;J.sub=db.collection(pc('journal')).onSnapshot(s=>{J.blocks=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id}));render()},()=>{})}
+function jInit(){if(J.sub||!db||!ME.PB)return;J.sub=db.collection(pc('journal')).onSnapshot(s=>{J.blocks=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id}));render()},loadErr)}
 async function jSave(b){const data={...b};delete data.id;
   try{if(b.id)await db.doc(pc('journal')+'/'+b.id).set(data);else{const r=await db.collection(pc('journal')).add(data);b.id=r.id}return true}
   catch(e){toast('Не сохранилось');return false}}
@@ -1057,10 +1063,10 @@ function openEntry(b,e){
 const HM=[['breakfast','Завтрак'],['lunch','Обед'],['dinner','Ужин'],['snack','Перекус']];const HML=Object.fromEntries(HM);
 const H={on:false,food:[],wo:[],days:{},goal:{kcal:2100,p:140,f:65,c:220},ready:false};
 function hInit(){if(H.on||!db||!ME.PB)return;H.on=true;
-  db.collection(pc('food')).onSnapshot(s=>{H.food=s.docs.map(d=>({...d.data(),id:d.id}));H.ready=true;rerender()},()=>{});
-  db.collection(pc('workouts')).onSnapshot(s=>{H.wo=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id}));rerender()},()=>{});
-  db.collection(pc('days')).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=JSON.parse(JSON.stringify(d.data()));H.days=o;rerender()},()=>{});
-  db.doc(ME.PB).onSnapshot(d=>{const x=d.exists&&d.data();H.me=x?JSON.parse(JSON.stringify(x)):{};if(x&&x.goal)H.goal={...H.goal,...x.goal};rerender()},()=>{});
+  db.collection(pc('food')).onSnapshot(s=>{H.food=s.docs.map(d=>({...d.data(),id:d.id}));H.ready=true;rerender()},loadErr);
+  db.collection(pc('workouts')).onSnapshot(s=>{H.wo=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id}));rerender()},loadErr);
+  db.collection(pc('days')).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=JSON.parse(JSON.stringify(d.data()));H.days=o;rerender()},loadErr);
+  db.doc(ME.PB).onSnapshot(d=>{const x=d.exists&&d.data();H.me=x?JSON.parse(JSON.stringify(x)):{};if(x&&x.goal)H.goal={...H.goal,...x.goal};rerender()},loadErr);
 }
 const foodOf=ds=>H.food.filter(f=>f.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const sumF=arr=>arr.reduce((a,f)=>({kcal:a.kcal+(+f.kcal||0),p:a.p+(+f.p||0),f:a.f+(+f.f||0),c:a.c+(+f.c||0)}),{kcal:0,p:0,f:0,c:0});
@@ -2299,7 +2305,7 @@ function setup(){
 const P={doc:null,data:null,unlocked:false,cm:CUR,pinIn:''};
 const IK=[['close','Близость'],['pstart','Месячные начались'],['pend','Месячные закончились']];const IKL=Object.fromEntries(IK);
 async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bud:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let x=0;for(const ch of 'bud:'+t)x=(x*31+ch.charCodeAt(0))|0;return 'h'+x}}
-function privInit(){if(P.doc||!db)return;P.doc=db.doc('shared/intim');P.doc.onSnapshot(d=>{P.data=d.exists?JSON.parse(JSON.stringify(d.data())):{entries:[]};P.data.entries=P.data.entries||[];render()},()=>{})}
+function privInit(){if(P.doc||!db)return;P.doc=db.doc('shared/intim');P.doc.onSnapshot(d=>{P.data=d.exists?JSON.parse(JSON.stringify(d.data())):{entries:[]};P.data.entries=P.data.entries||[];render()},loadErr)}
 async function privSave(){try{await P.doc.set(P.data);return true}catch(e){toast('Не сохранилось');return false}}
 function cycleInfo(){
   const E=(P.data&&P.data.entries)||[];
