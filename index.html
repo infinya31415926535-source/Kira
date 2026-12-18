@@ -13,11 +13,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797416866';
+window.KIRA_V='1797416867';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797416866"></script>
+<script src="shim.js?v=1797416867"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -389,7 +389,7 @@ day:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v
 proj:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
 money:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M15.5 14.5h2"/>',
 edit:'<path d="M4.5 19.5l1-4.5L15.8 4.7a2.1 2.1 0 0 1 3 3L8.5 18z"/>',
-dice:'<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/>'+IDOT(9,9)+IDOT(12,12)+IDOT(15,15),
+chess:'<circle cx="12" cy="6.5" r="2.5"/><path d="M9.8 11h4.4l1.3 7h-7z"/><path d="M6.5 20.5h11"/>',music:'<path d="M9 17.5V6l10-2.5v12"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="15.5" r="2"/>',dice:'<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/>'+IDOT(9,9)+IDOT(12,12)+IDOT(15,15),
 spark:'<path d="M12 3.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6L3.5 12l6.6-1.9z"/>',
 inbox:'<path d="M4 13.5l2-8h12l2 8V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/>',
 cart:'<path d="M3.5 4.5h2l2.2 10.5h10l2-7.5H6.4"/>'+IDOT(9,19.2,1.3)+IDOT(16.5,19.2,1.3),
@@ -1152,6 +1152,9 @@ const QLIB=[
   {id:'walk',name:'Прогулка',icon:'walk',chips:['15 мин','30 мин','1 час']},
   {id:'run',name:'Пробежка',icon:'run',chips:['2 км','5 км']},
   {id:'pill',name:'Витамины',icon:'pill',chips:[]},
+  {id:'eng',name:'Английский',icon:'chat',chips:['20 мин','Anki','видео','разговор']},
+  {id:'chess',name:'Шахматы',icon:'chess',chips:['партия','задачи']},
+  {id:'music',name:'Музыка',icon:'music',chips:['вокал','гитара','пианино','барабаны']},
   {id:'face',name:'Уход за лицом',icon:'face',chips:['умывание','крем','маска']},
   {id:'razor',name:'Бритьё',icon:'razor',since:1,chips:[]},
   {id:'coffee',name:'Кофе',icon:'coffee',chips:['эспрессо','с молоком']},
@@ -1164,7 +1167,7 @@ const QLIB=[
   {id:'book',name:'Чтение',icon:'book',chips:['15 мин','30 мин']},
   {id:'phone',name:'Звонок родным',icon:'phone',since:1,chips:['маме','папе','сестре']},
   {id:'moon',name:'Сон днём',icon:'moon',chips:['20 мин','1 час']}];
-const QICONS=['shower','wc','teeth','bath','stretch','walk','run','pill','face','razor','coffee','smoke','dish','broom','laundry','plant','paw','book','phone','moon','heart','star','drop','dice','med'];
+const QICONS=['chat','chess','music','shower','wc','teeth','bath','stretch','walk','run','pill','face','razor','coffee','smoke','dish','broom','laundry','plant','paw','book','phone','moon','heart','star','drop','dice','med'];
 const qList=()=>{const m=H.me||{};return Array.isArray(m.quick)?m.quick:QLIB.filter(q=>['shower','wc','teeth'].includes(q.id))};
 const qDef=id=>qList().find(q=>q.id===id)||QLIB.find(q=>q.id===id)||{id,name:id,icon:'star',chips:[]};
 const saveQ=async arr=>{try{await db.doc(ME.PB).set({...(H.me||{}),quick:arr});return true}catch(e){toast('Не сохранилось');return false}};
