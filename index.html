@@ -13,11 +13,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
-window.KIRA_V='1797416865';
+window.KIRA_V='1797416866';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797416865"></script>
+<script src="shim.js?v=1797416866"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -542,10 +543,10 @@ function norm(x){x=x||{};return{name:x.name||'Кира',currency:x.currency||'�
 async function put(col,id,data){
   if(!db){toast('Нет связи с хранилищем');return false}
   try{if(id)await db.doc(col+'/'+id).set(data);else await db.collection(col).add(data);return true}
-  catch(e){toast(e&&e.code==='invalid_argument'?'Нет прав на запись':'Не сохранилось, попробуй ещё раз');return false}
+  catch(e){toast(e&&e.code==='offline'?'Нет сети — не сохранилось':e&&e.code==='invalid_argument'?'Нет прав на запись':'Не сохранилось, попробуй ещё раз');return false}
 }
 async function remove(col,id,quiet,more=[]){let old=null;try{const g=await db.doc(col+'/'+id).get();if(g.exists)old=JSON.parse(JSON.stringify(g.data()))}catch(e){}
-  try{await db.doc(col+'/'+id).delete()}catch(e){toast('Не удалилось');return false}
+  try{await db.doc(col+'/'+id).delete()}catch(e){toast(e&&e.code==='offline'?'Нет сети — не удалилось':'Не удалилось');return false}
   if(quiet)return true;
   if(old){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},'Удалено',h('button',{on:{click:async()=>{b.remove();if(await put(col,id,old)){for(const [c,i,d] of more)await put(c,i,d);toast('Вернул')}}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
   return true}

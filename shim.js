@@ -37,15 +37,43 @@ function loginScreen(text){
   w.querySelector('.alt').addEventListener('click',()=>go(true));
 }
 
+// ---------- снимок на телефоне: быстрый старт и просмотр без сети ----------
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let snapT=0;const saveSnap=()=>{if(!me)return;clearTimeout(snapT);snapT=setTimeout(()=>LS.set('kira_snap_'+me.uid,[...cache].map(([p,v])=>[p,v.col,v.data])),800)};
+const netErr=e=>!navigator.onLine||/fetch|network|load failed/i.test(String(e&&(e.message||e)));
+function offBar(on){let b=document.getElementById('kira-off');
+  if(!on){if(b)b.remove();return}
+  if(b)return;b=document.createElement('div');b.id='kira-off';b.textContent='Нет сети · только просмотр';
+  b.style.cssText='position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9998;background:#3a2a10;color:#ffcf8a;font:600 12px/1 Manrope,system-ui,sans-serif;padding:7px 12px;border-radius:12px;pointer-events:none;white-space:nowrap';
+  document.body.append(b)}
+let live=false;
+async function goLive(){ // свежие данные с сервера и подписка
+  try{await refresh();if(!live){subscribe();live=true}offBar(false)}catch(e){if(netErr(e))offBar(true)}
+}
 async function boot(){
-  const {data}=await sb.auth.getSession();
-  if(!data.session){loginScreen();return}
-  const uid=data.session.user.id;
+  let sess=null,err=null;
+  try{const r=await sb.auth.getSession();sess=r.data&&r.data.session;err=r.error}catch(e){err=e}
+  const cached=LS.get('kira_me');
+  if(!sess&&!(cached&&netErr(err||{message:'fetch'})&&!navigator.onLine)){loginScreen();return}
+  const uid=sess?sess.user.id:cached.uid;
+  const snap=LS.get('kira_snap_'+uid);
+  if(cached&&cached.uid===uid&&snap){ // показываем сразу из снимка
+    me=cached;for(const [p,c,d] of snap)cache.set(p,{col:c,data:d});resolveReady();
+    if(!navigator.onLine)offBar(true);
+    try{const {data:m,error}=await sb.from('members').select('person').eq('user_id',uid).maybeSingle();
+      if(error)throw error;
+      if(!m){LS.del('kira_me');LS.del('kira_snap_'+uid);location.reload();return}
+      if(m.person!==me.person){me={uid,person:m.person};LS.set('kira_me',me)}
+      goLive()}catch(e){if(netErr(e))offBar(true)}
+    addEventListener('online',goLive);addEventListener('offline',()=>offBar(true));
+    return}
+  if(!sess){loginScreen();return}
   const {data:m}=await sb.from('members').select('person').eq('user_id',uid).maybeSingle();
-  if(!m){loginScreen('Аккаунт есть, но доступ к Кире ещё не открыт. Напиши Раджану. Почта: '+data.session.user.email);
+  if(!m){loginScreen('Аккаунт есть, но доступ к Кире ещё не открыт. Напиши Раджану. Почта: '+sess.user.email);
     const b=document.createElement('button');b.textContent='Выйти';b.className='alt';b.onclick=async()=>{await sb.auth.signOut();location.reload()};document.querySelector('#login form').append(b);return}
-  me={uid,person:m.person};
-  await loadAll();subscribe();resolveReady();
+  me={uid,person:m.person};LS.set('kira_me',me);
+  await loadAll();saveSnap();subscribe();live=true;resolveReady();
+  addEventListener('online',goLive);addEventListener('offline',()=>offBar(true));
 }
 
 // ---------- хранилище документов ----------
@@ -59,27 +87,30 @@ async function loadAll(){
 }
 function colSnap(col){const docs=[];for(const [p,v] of cache)if(v.col===col)docs.push({id:p.slice(col.length+1),exists:true,data:()=>clone(v.data)});return {docs,size:docs.length,empty:!docs.length}}
 function docSnap(p){const v=cache.get(p);return {id:p.slice(p.lastIndexOf('/')+1),exists:!!v,data:()=>v?clone(v.data):undefined}}
-function notify(p,col){(colL.get(col)||new Set()).forEach(f=>{try{f(colSnap(col))}catch(e){console.error(e)}});(docL.get(p)||new Set()).forEach(f=>{try{f(docSnap(p))}catch(e){console.error(e)}})}
+function notify(p,col){saveSnap();(colL.get(col)||new Set()).forEach(f=>{try{f(colSnap(col))}catch(e){console.error(e)}});(docL.get(p)||new Set()).forEach(f=>{try{f(docSnap(p))}catch(e){console.error(e)}})}
 function subscribe(){
   sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},ev=>{
     if(ev.eventType==='DELETE'){const p=ev.old&&ev.old.path;if(!p)return;const v=cache.get(p);cache.delete(p);notify(p,v?v.col:parentOf(p));return}
     const r=ev.new;cache.set(r.path,{col:r.col,data:r.data});notify(r.path,r.col)}).subscribe();
   // после сна телефона перечитываем всё
-  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible')return;
-    const before=new Set(cache.keys());const old=new Map(cache);cache.clear();
-    try{await loadAll()}catch(e){for(const [k,v] of old)cache.set(k,v);return}
-    const cols=new Set();for(const p of new Set([...before,...cache.keys()])){const a=old.get(p),b=cache.get(p);if(JSON.stringify(a)!==JSON.stringify(b)){cols.add((a||b).col);(docL.get(p)||new Set()).forEach(f=>f(docSnap(p)))}}
-    cols.forEach(c=>(colL.get(c)||new Set()).forEach(f=>f(colSnap(c))))});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh().then(()=>offBar(false),e=>{if(netErr(e))offBar(true)})});
+}
+async function refresh(){
+  const before=new Set(cache.keys());const old=new Map(cache);cache.clear();
+  try{await loadAll()}catch(e){for(const [k,v] of old)cache.set(k,v);throw e}
+  saveSnap();
+  const cols=new Set();for(const p of new Set([...before,...cache.keys()])){const a=old.get(p),b=cache.get(p);if(JSON.stringify(a)!==JSON.stringify(b)){cols.add((a||b).col);(docL.get(p)||new Set()).forEach(f=>f(docSnap(p)))}}
+  cols.forEach(c=>(colL.get(c)||new Set()).forEach(f=>f(colSnap(c))))
 }
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 async function write(p,data){
   const col=parentOf(p);const prev=cache.get(p);data=clone(data);
   cache.set(p,{col,data});notify(p,col);
   const {error}=await sb.from('docs').upsert({path:p,col,data});
-  if(error){if(prev)cache.set(p,prev);else cache.delete(p);notify(p,col);const e=new Error(error.message);e.code='invalid_argument';throw e}
+  if(error){if(prev)cache.set(p,prev);else cache.delete(p);notify(p,col);const e=new Error(error.message);e.code=netErr(error)?'offline':'invalid_argument';if(e.code==='offline')offBar(true);throw e}
 }
 async function del(p){const prev=cache.get(p);const col=prev?prev.col:parentOf(p);cache.delete(p);notify(p,col);
-  const {error}=await sb.from('docs').delete().eq('path',p);if(error){if(prev)cache.set(p,prev);notify(p,col);throw new Error(error.message)}}
+  const {error}=await sb.from('docs').delete().eq('path',p);if(error){if(prev)cache.set(p,prev);notify(p,col);const e=new Error(error.message);if(netErr(error)){e.code='offline';offBar(true)}throw e}}
 const db={
   collection:col=>({
     onSnapshot(cb){if(!colL.has(col))colL.set(col,new Set());colL.get(col).add(cb);setTimeout(()=>cb(colSnap(col)),0);return()=>colL.get(col).delete(cb)},
@@ -109,7 +140,7 @@ const downloads={async save({filename,data}){const b=data instanceof Blob?data:n
 
 // ---------- API, как в артефакте ----------
 const user={isOwner:async()=>!!me&&me.person==='rajan',id:async()=>me&&me.uid,person:()=>me&&me.person,
-  signOut:async()=>{await sb.auth.signOut();location.reload()}};
+  signOut:async()=>{if(me){LS.del('kira_snap_'+me.uid)}LS.del('kira_me');await sb.auth.signOut();location.reload()}};
 window.claude={use:async n=>{
   if(n==='db'){await ready;return db}
   if(n==='user'){await ready;return user}
