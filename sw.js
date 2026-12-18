@@ -1,5 +1,5 @@
 // Кира без сети: хранит оболочку приложения, шрифты и библиотеку. Данные — в shim.js (снимок в localStorage).
-const C='kira-1';
+const C='kira-2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 const put=(r,res)=>{if(res&&(res.ok||res.type==='opaque')){const c=res.clone();caches.open(C).then(x=>x.put(r,c))}return res};
