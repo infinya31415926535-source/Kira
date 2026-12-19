@@ -344,3 +344,5 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .tle.one{flex-direction:row;align-items:center;justify-content:space-between;padding-top:0;padding-bottom:0}
 .tle.ad{position:relative;right:auto}
 .tln{position:absolute;left:58px;right:0;height:2px;background:#ff5a5a;z-index:20;pointer-events:none}.tln::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
+.pit small.warn{color:var(--warn)}
+.seg.sm button{font-size:13px;padding:8px 4px}

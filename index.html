@@ -14,27 +14,27 @@
 <script>
 // автообновление: если на сайте новая версия, перезагрузиться (для иконки на экране «Домой»)
 try{document.documentElement.dataset.theme=localStorage.getItem('kira_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}
-window.KIRA_V='1797416869';
+window.KIRA_V='1797416870';
 (function(){const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(v=>{v=v&&v.trim();if(!v||v===window.KIRA_V||document.querySelector('.ov'))return;let k='kira_upd_'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setTimeout(chk,3000)})();
 </script>
-<script src="shim.js?v=1797416869"></script>
+<script src="shim.js?v=1797416870"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/kira.css?v=1797416869">
+<link rel="stylesheet" href="css/kira.css?v=1797416870">
 </head>
 <body>
 <header class="top" id="top"></header>
 <main id="app"><p class="muted" style="margin:20px 6px">Загружаю…</p></main>
 <nav id="nav"></nav>
-<script src="js/core.js?v=1797416869"></script>
-<script src="js/schedule.js?v=1797416869"></script>
-<script src="js/tasks.js?v=1797416869"></script>
-<script src="js/health.js?v=1797416869"></script>
-<script src="js/day.js?v=1797416869"></script>
-<script src="js/money.js?v=1797416869"></script>
-<script src="js/settings.js?v=1797416869"></script>
-<script src="js/boot.js?v=1797416869"></script>
+<script src="js/core.js?v=1797416870"></script>
+<script src="js/schedule.js?v=1797416870"></script>
+<script src="js/tasks.js?v=1797416870"></script>
+<script src="js/health.js?v=1797416870"></script>
+<script src="js/day.js?v=1797416870"></script>
+<script src="js/money.js?v=1797416870"></script>
+<script src="js/settings.js?v=1797416870"></script>
+<script src="js/boot.js?v=1797416870"></script>
 </body>
 </html>
