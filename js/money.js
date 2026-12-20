@@ -396,15 +396,15 @@ function mPlan(c){
   else if(PF.tab==='one'){const all=[...S.one].sort((a,b)=>oneDate(a).localeCompare(oneDate(b)));
     const wait=all.filter(x=>!onePaid(x)),paid=all.filter(onePaid).reverse();
     const row=x=>{const late=!onePaid(x)&&oneDate(x)<TODAY;return h('div',{class:'pir'},h('button',{class:'pit',on:{click:()=>openOne(x)}},h('b',null,x.name),h('small',{class:late?'warn':''},[dayOf(x.day)?dayOf(x.day)+' '+ymLbl(x.month):ymLbl(x.month),x.who?nm('people',x.who):null,nm('exp',x.cat),late?'срок прошёл':null].filter(Boolean).join(' · '))),
-      h('div',{class:'pia'},h('b',{class:x.est?'approx':''},est(x.amount,x.est)),onePaid(x)?h('small',{class:'pos'},'оплачено ✓'):h('button',{class:'pib',on:{click:()=>payOne(x)}},'оплачено')))};
-    body=[h('p',{class:'muted',style:'margin:0 6px 8px'},'Платежи один раз: сеанс, оплата курса, ремонт. Нажмите «оплачено», когда заплатили, — запишется расход.'),
+      h('div',{class:'pia'},h('b',{class:x.est?'approx':''},est(x.amount,x.est)),onePaid(x)?h('small',{class:'pos'},'оплачено ✓'):h('button',{class:'pib',on:{click:()=>payOne(x)}},'Отметить оплату')))};
+    body=[h('p',{class:'muted',style:'margin:0 6px 8px'},'Платежи один раз: сеанс, оплата курса, ремонт. Когда заплатите, нажмите «Отметить оплату» — запишется расход. Если платёж перенесли, откройте его и поменяйте дату.'),
       sl('Предстоят'),wait.length?h('div',{class:'card',style:'padding:4px 16px'},wait.map(row)):h('p',{class:'empty'},'Ничего не запланировано.'),
       paid.length?[sl('Оплачено'),h('div',{class:'card',style:'padding:4px 16px'},paid.slice(0,PF.past?99:5).map(row)),paid.length>5?h('button',{class:'btn ghost',style:'width:100%;margin-top:6px',on:{click:()=>{PF.past=!PF.past;render()}}},PF.past?'Свернуть':'Показать все ('+paid.length+')'):null]:null]}
   else if(PF.tab==='inc'){const cc=calc(CUR);const mon=S.pinc.filter(x=>x.kind==='monthly'),once=S.pinc.filter(x=>x.kind!=='monthly').sort((a,b)=>(a.month||'').localeCompare(b.month||''));
     const st=x=>{if(x.kind==='monthly'?((!x.from||x.from<=CUR)&&(!x.to||x.to>=CUR)):x.month===CUR){const y=cc.pinc.find(p=>p.id===x.id);return y&&y.got?{got:y.got}:{wait:true}}return {}};
     const row=x=>{const s2=st(x);const when=x.kind==='monthly'?[x.when?x.when+'-го':null,x.from?'с '+ymLbl(x.from):null,x.to?'по '+ymLbl(x.to):null].filter(Boolean).join(' · '):[x.when?x.when:null,ymLbl(x.month)].filter(Boolean).join(' ');
       return h('div',{class:'pir'},h('button',{class:'pit',on:{click:()=>openPinc(x)}},h('b',null,x.name),h('small',null,[x.who?nm('people',x.who):null,when].filter(Boolean).join(' · '))),
-        h('div',{class:'pia'},h('b',{class:x.est&&!s2.got?'approx':''},s2.got?money(s2.got):est(x.amount,x.est)),s2.got?h('small',{class:'pos'},'в этом месяце пришло ✓'):s2.wait?h('button',{class:'pib',on:{click:()=>gotPinc(x)}},'пришло'):x.kind!=='monthly'&&x.month<CUR?h('small',{class:'muted'},'прошло'):null))};
+        h('div',{class:'pia'},h('b',{class:x.est&&!s2.got?'approx':''},s2.got?money(s2.got):est(x.amount,x.est)),s2.got?h('small',{class:'pos'},'в этом месяце пришло ✓'):s2.wait?h('button',{class:'pib',on:{click:()=>gotPinc(x)}},'Отметить приход'):x.kind!=='monthly'&&x.month<CUR?h('small',{class:'muted'},'прошло'):null))};
     body=[h('p',{class:'muted',style:'margin:0 6px 8px'},'Что должно прийти. Если доход той же статьи уже записан в этом месяце, он засчитывается сам.'),
       sl('Каждый месяц'),mon.length?h('div',{class:'card',style:'padding:4px 16px'},mon.map(row)):h('p',{class:'empty'},'Зарплата, стипендия — пока нет.'),
       sl('Один раз'),once.length?h('div',{class:'card',style:'padding:4px 16px'},once.filter(x=>PF.past||!(x.month<CUR)).map(row),!PF.past&&once.some(x=>x.month<CUR)?h('button',{class:'btn ghost',style:'width:100%;margin:6px 0',on:{click:()=>{PF.past=true;render()}}},'Показать прошедшие'):null):h('p',{class:'empty'},'Оплата заказа, возврат долга — пока нет.')]}
@@ -502,7 +502,7 @@ function pincRow(x){
   const when=x.kind==='monthly'?(x.when?x.when+' числа каждый месяц':'каждый месяц'):(x.when?x.when+' '+mName(x.month).split(' ')[0].toLowerCase():mName(x.month));
   return h('div',{class:'pir'},h('button',{class:'pit',on:{click:()=>openPinc(x)}},h('b',null,x.name),h('small',null,[x.who?nm('people',x.who):null,when].filter(Boolean).join(' · '))),
     h('div',{class:'pia'},h('b',{class:x.est&&!x.got?'approx':''},x.got?money(x.got):est(x.amount,x.est)),
-      x.got?h('small',{class:'pos'},'пришло ✓'):h('button',{class:'pib',on:{click:()=>gotPinc(x)}},'пришло')))}
+      x.got?h('small',{class:'pos'},'пришло ✓'):h('button',{class:'pib',on:{click:()=>gotPinc(x)}},'Отметить приход')))}
 function gotPinc(x){openOp({type:'inc',cat:x.cat||'',amount:x.amount||'',who:x.who||'',note:x.name,pinc:x.id,date:M===CUR?TODAY:M+'-01'},'Пришёл доход')}
 function openPinc(x){
   const v={name:x.name||'',amount:x.amount??'',est:x.est??true,who:x.who??'',cat:x.cat||'',kind:x.kind||'once',month:x.month||M,when:x.when||'',from:x.from||M,to:x.to||''};
