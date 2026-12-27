@@ -23,7 +23,9 @@ const evRow=({e,from,to,tail})=>h('button',{class:'evr',on:{click:()=>openEv(e)}
 const repText=e=>e.rep==='week'?(e.days||[]).map(d=>WD[d]).join(', '):e.rep==='cycle'?`каждые ${e.every} дн.`:dShort(e.date);
 // ---------- календарь ----------
 const CAL={mode:'3',at:null,who:'all',list:false};
-const CALW={rajan:'#7cc7e8',ademi:'#ef9a8f',common:'#9fd8a8','':'#bdb4f5'};
+// цвет человека в календаре: по порядку в списке людей
+const CALC=['#ef9a8f','#7cc7e8','#f0c674','#8fd3c0','#d59be0','#b5c46b'];
+const calW=id=>{if(!id)return '#bdb4f5';if(id==='common')return '#9fd8a8';const i=L('people').filter(p=>p.id!=='common').findIndex(p=>p.id===id);return i<0?null:CALC[i%CALC.length]};
 function calItems(ds){return dayItems(ds).filter(x=>CAL.who==='all'||(x.e.who||'')===CAL.who)}
 function calLanes(items){
   const ev=items.filter(x=>x.from||x.tail).map(x=>{const a=x.tail?0:tmin(x.from);let b=x.to?tmin(x.to):a+60;if(!x.tail&&x.to&&b<=a)b=1440;return {...x,a,b:Math.max(b,a+30)}}).sort((p,q)=>p.a-q.a||q.b-p.b);
@@ -38,11 +40,11 @@ function calGrid(days){
     days.map(ds=>h('button',{class:'cgd'+(ds===TODAY?' now':''),on:{click:()=>{CAL.mode='day';CAL.at=ds;render()}}},h('small',null,WD[wdi(ds)]),h('b',null,String(toD(ds).getDate())))));
   const all=days.map(ds=>calLanes(calItems(ds)));
   const ad=all.some(x=>x.allday.length)?h('div',{class:'cga',style:`grid-template-columns:40px repeat(${days.length},1fr)`},h('small',null,'весь день'),
-    all.map(x=>h('div',null,x.allday.map(it=>h('button',{class:'cgev ad',style:`--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e)}},it.e.title))))):null;
+    all.map(x=>h('div',null,x.allday.map(it=>h('button',{class:'cgev ad',style:`--c:${calW(it.e.who||'')||'#888'}`,on:{click:()=>openEv(it.e)}},it.e.title))))):null;
   const body=h('div',{class:'cgb',style:`grid-template-columns:40px repeat(${days.length},1fr);height:${24*H}px`});
   body.append(h('div',{class:'cgt'},Array.from({length:24},(_,i)=>h('span',{style:`top:${i*H}px`},i?pad(i)+':00':''))));
   all.forEach((x,di)=>{const col=h('div',{class:'cgc'+(days[di]===TODAY?' now':''),on:{click:ev=>{if(ev.target!==col)return;const y=ev.offsetY;const hh=Math.floor(y/H);openEv({date:days[di],rep:'once',start:pad(hh)+':00',end:pad(Math.min(23,hh+1))+':00'})}}});
-    for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${CALW[it.e.who||'']||'#888'}`,on:{click:()=>openEv(it.e,days[di])}},
+    for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${calW(it.e.who||'')||'#888'}`,on:{click:()=>openEv(it.e,days[di])}},
       h('b',null,it.e.title),(it.b-it.a)>=45&&days.length<4?h('small',null,(it.tail?'… ':it.from)+(it.to?'–'+it.to:'')):null))}
     if(days[di]===TODAY){const d=new Date();col.append(h('i',{class:'cgn',style:`top:${(d.getHours()*60+d.getMinutes())/60*H}px`}))}
     body.append(col)});
@@ -55,7 +57,7 @@ function calMonth(ds){
   const cells=[];for(let i=0;i<42;i++){const x=addD(start,i);if(i>=35&&toD(x).getMonth()!==m)break;cells.push(x)}
   return h('div',{class:'cm'},WD.map(w=>h('small',{class:'cmw'},w)),cells.map(x=>{const its=calItems(x).sort((a,b)=>(a.from||'').localeCompare(b.from||''));
     return h('button',{class:'cmc'+(toD(x).getMonth()!==m?' out':'')+(x===TODAY?' now':''),on:{click:()=>{CAL.mode='day';CAL.at=x;render()}}},h('b',null,String(toD(x).getDate())),
-      its.slice(0,3).map(it=>h('span',{style:`--c:${CALW[it.e.who||'']||'#888'}`},it.e.title)),its.length>3?h('em',null,'+'+(its.length-3)):null)}));
+      its.slice(0,3).map(it=>h('span',{style:`--c:${calW(it.e.who||'')||'#888'}`},it.e.title)),its.length>3?h('em',null,'+'+(its.length-3)):null)}));
 }
 function openDayTL(ds){
   const {box,close}=sheet();box.classList.add('tlsheet');const H=76;
@@ -73,7 +75,7 @@ function openDayTL(ds){
       hrs.map(i=>h('div',{class:'tlh',style:`top:${(i-from)*H}px`},h('span',null,pad(i)+':00'),h('i'))),
       hrs.map(i=>h('button',{class:'tlslot',style:`top:${(i-from)*H}px;height:${H}px`,'aria-label':'Добавить в '+pad(i)+':00',on:{click:()=>{close();openEv({date:ds,rep:'once',start:pad(i)+':00',end:pad(Math.min(23,i+1))+':00'})}}})),
       timed.map(it=>{const top=(it.a/60-from)*H+6,ht=Math.max(34,(it.b-it.a)/60*H-12);const off=Math.min(it.lane*18,54);
-        return h('button',{class:'tle'+(ht<48?' one':'')+(hasF?' nar':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);${hasF?'right:34%;':''}z-index:${2+it.lane};--c:${CALW[it.e.who||'']||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},
+        return h('button',{class:'tle'+(ht<48?' one':'')+(hasF?' nar':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);${hasF?'right:34%;':''}z-index:${2+it.lane};--c:${calW(it.e.who||'')||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},
           h('b',null,it.e.title),h('small',null,it.tail?'до '+it.to:(it.from+(it.to?'–'+it.to:''))))}),
       facts.filter(f=>f.b>from*60).map(f=>{const a=Math.max(f.a,from*60);const top=(a/60-from)*H+3,ht=Math.max(22,(f.b-a)/60*H-6);
         return h('button',{class:'tlf',style:`top:${top}px;height:${ht}px;--c:${TCC[f.x.cat]||'#5a5a5a'}`,on:{click:()=>{close();openTime(f.x)}}},h('b',null,f.x.title),ht>40?h('small',null,f.x.start+'–'+f.x.end):null)}),
@@ -81,7 +83,7 @@ function openDayTL(ds){
     rc(box,h('div',{class:'tlhd'},h('button',{class:'icb','aria-label':'Предыдущий день',on:{click:()=>{ds=addD(ds,-1);draw()}}},ic('back')),
         h('b',null,toD(ds).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),
         h('button',{class:'icb','aria-label':'Следующий день',on:{click:()=>{ds=addD(ds,1);draw()}}},ic('chev'))),
-      allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${CALW[it.e.who||'']||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
+      allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${calW(it.e.who||'')||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
       hasF?h('div',{class:'tllg'},h('span',null,'План'),h('span',null,'Что делал')):null,
       grid,h('button',{class:'btn ghost',style:'width:100%;margin-top:10px',on:{click:()=>{close();CAL.list=false;CAL.mode='3';CAL.at=ds;push({v:'sched'})}}},'Открыть календарь'));
     const n=(ds===TODAY?new Date().getHours():(timed[0]?Math.floor(timed[0].a/60):from))-from;setTimeout(()=>{box.scrollTop=Math.max(0,n-1)*H},0)};
@@ -96,7 +98,7 @@ function calView(){
   const who=[['all','Все'],...vis('people').map(p=>[p.id,p.name])];
   return [h('div',{class:'seg'},[['day','День'],['3','3 дня'],['week','Неделя'],['month','Месяц']].map(([k,l])=>h('button',{class:md===k?'on':'',on:{click:()=>{CAL.mode=k;render()}}},l))),
     h('div',{class:'mon'},icBtn('back','Назад',()=>go(-1),true),h('button',{class:'cgtt',on:{click:()=>{CAL.at=TODAY;render()}}},title),h('button',{class:'icb bg','aria-label':'Вперёд',on:{click:()=>go(1)}},ic('chev'))),
-    h('div',{class:'chips',style:'margin:0 0 10px'},who.map(([k,l])=>h('button',{type:'button',class:'chip'+(CAL.who===k?' on':''),style:k!=='all'?`--c:${CALW[k]||'#888'}`:'',on:{click:()=>{CAL.who=k;render()}}},l))),
+    h('div',{class:'chips',style:'margin:0 0 10px'},who.map(([k,l])=>h('button',{type:'button',class:'chip'+(CAL.who===k?' on':''),style:k!=='all'?`--c:${calW(k)||'#888'}`:'',on:{click:()=>{CAL.who=k;render()}}},l))),
     md==='month'?calMonth(at):calGrid(days)];
 }
 function schedListView(){

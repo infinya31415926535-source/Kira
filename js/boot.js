@@ -14,5 +14,5 @@ render();
   const done=()=>{if(S.got.size>=COLS.length+1)clearTimeout(tmr);later()};
   for(const k of COLS)db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);done()},onErr);
   meInit();
-  db.doc('app/settings').onSnapshot(d=>{S.set=d.exists?norm(JSON.parse(JSON.stringify(d.data()))):null;S.got.add('set');done()},onErr);
+  db.doc('app/settings').onSnapshot(d=>{S.set=d.exists?norm(JSON.parse(JSON.stringify(d.data()))):null;S.got.add('set');done();if(typeof migratePlan==='function')migratePlan()},onErr);
 })();

@@ -30,8 +30,8 @@ function loginScreen(text){
     const email=f.e.value.trim(),password=f.p.value;
     if(!email||password.length<6){msg.textContent='Впиши почту и пароль от 6 символов';return}
     const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
-    if(r.error){msg.textContent=/confirm/i.test(r.error.message)?'Почта ещё не подтверждена. Напиши Раджану, он включит доступ.':/Invalid login/i.test(r.error.message)?'Неверная почта или пароль':r.error.message;return}
-    if(signup&&!r.data.session){msg.className='msg ok';msg.textContent='Аккаунт создан. Напиши Раджану, чтобы он открыл доступ, потом войди.';return}
+    if(r.error){msg.textContent=/confirm/i.test(r.error.message)?'Почта ещё не подтверждена. Напишите владельцу, он включит доступ.':/Invalid login/i.test(r.error.message)?'Неверная почта или пароль':r.error.message;return}
+    if(signup&&!r.data.session){msg.className='msg ok';msg.textContent='Аккаунт создан. Напишите владельцу, чтобы он открыл доступ, потом войдите.';return}
     location.reload()};
   f.addEventListener('submit',e=>{e.preventDefault();go(false)});
   w.querySelector('.alt').addEventListener('click',()=>go(true));
@@ -69,7 +69,7 @@ async function boot(){
     return}
   if(!sess){loginScreen();return}
   const {data:m}=await sb.from('members').select('person').eq('user_id',uid).maybeSingle();
-  if(!m){loginScreen('Аккаунт есть, но доступ к Кире ещё не открыт. Напиши Раджану. Почта: '+sess.user.email);
+  if(!m){loginScreen('Аккаунт есть, но доступ к Кире ещё не открыт. Напишите владельцу. Почта: '+sess.user.email);
     const b=document.createElement('button');b.textContent='Выйти';b.className='alt';b.onclick=async()=>{await sb.auth.signOut();location.reload()};document.querySelector('#login form').append(b);return}
   me={uid,person:m.person};LS.set('kira_me',me);
   await loadAll();saveSnap();subscribe();live=true;resolveReady();
@@ -120,6 +120,8 @@ const db={
   doc:p=>({
     onSnapshot(cb){if(!docL.has(p))docL.set(p,new Set());docL.get(p).add(cb);setTimeout(()=>cb(docSnap(p)),0);return()=>docL.get(p).delete(cb)},
     async get(){return docSnap(p)},
+    async fresh(){const {data,error}=await sb.from('docs').select('col,data').eq('path',p).maybeSingle();if(error)throw error; // мимо снимка, прямо с сервера
+      if(data)cache.set(p,{col:data.col,data:data.data});else cache.delete(p);notify(p,parentOf(p));return docSnap(p)},
     set:data=>write(p,data),
     async update(data){const v=cache.get(p);if(!v)throw new Error('not found');return write(p,{...v.data,...data})},
     delete:()=>del(p)})
@@ -139,7 +141,7 @@ const assets={async upload(blob){const ext=(blob.type||'').includes('png')?'png'
 const downloads={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
 
 // ---------- API, как в артефакте ----------
-const user={isOwner:async()=>!!me&&me.person==='rajan',id:async()=>me&&me.uid,person:()=>me&&me.person,
+const user={id:async()=>me&&me.uid,person:()=>me&&me.person,
   signOut:async()=>{if(me){LS.del('kira_snap_'+me.uid)}LS.del('kira_me');await sb.auth.signOut();location.reload()}};
 window.claude={use:async n=>{
   if(n==='db'){await ready;return db}

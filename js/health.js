@@ -184,7 +184,7 @@ function openWeight(ds){
 }
 function openGoal(){
   const v={...H.goal};const {box,close}=sheet();
-  rc(box,h('h3',null,'Цель на день'),h('p',{class:'muted'},'Для сушки при твоём росте и весе обычно берут около 2000–2200 ккал и 1,8–2 г белка на кг. Поставь свои цифры.'),
+  rc(box,h('h3',null,'Цель на день'),h('p',{class:'muted'},'Сколько калорий, белков, жиров и углеводов вы хотите съедать за день.'),
     field('Калории',h('input',{class:'amt',type:'number',inputMode:'numeric',value:v.kcal,on:{input:x=>v.kcal=+x.target.value||0}})),
     field('Белки · Жиры · Углеводы, г',h('div',{class:'mac'},['p','f','c'].map(k=>h('input',{type:'number',inputMode:'numeric',value:v[k],'aria-label':k,on:{input:x=>v[k]=+x.target.value||0}})))),
     actions(false,null,async()=>{try{await db.doc(ME.PB).set({...(H.me||{}),goal:v});close();toast('Сохранено')}catch(e){toast('Не сохранилось')}},close));
@@ -299,128 +299,133 @@ const EX={
 const ytLink=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' техника выполнения');
 function openEx(id,it){const e=EX[id]||{n:id,how:[]};const {box,close}=sheet();
   rc(box,h('div',{class:'exhd'},fig(e.f,88),h('div',null,h('h3',{style:'margin:0'},e.n),h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},e.m||''),it?h('div',{style:'margin-top:8px;font-weight:600'},exDose(it)):null)),
-    h('div',{class:'card',style:'padding:12px 16px;margin-top:12px'},h('b',null,'Как делать'),h('ol',{class:'exhow'},e.how.map(x=>h('li',null,x)))),
+    e.how.length?h('div',{class:'card',style:'padding:12px 16px;margin-top:12px'},h('b',null,'Как делать'),h('ol',{class:'exhow'},e.how.map(x=>h('li',null,x)))):null,
     e.tip?h('p',{class:'note',style:'color:var(--ink)'},e.tip):null,
     h('a',{class:'btn',style:'display:flex;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;color:var(--ink)',href:ytLink(e.n),target:'_blank',rel:'noopener'},'Посмотреть видео техники'),
     h('button',{class:'btn ghost',style:'width:100%;margin-top:8px',on:{click:close}},'Закрыть'))}
 const exDose=it=>[it.sets?it.sets+' × '+(it.reps||'макс'):it.reps,it.note].filter(Boolean).join(' · ');
-// Рецепты для плана питания. por: [Раджан, Адеми]; kc: примерно ккал / белок на порцию
+// Библиотека рецептов. por: обычная порция, kc: примерно ккал и белок в ней. Личные порции лежат в плане: food.por[кто][рецепт]
 const RC={
- omlet:{n:'Яичница с хлебом и овощами',min:10,por:['3 яйца, 2 ломтика хлеба, огурец и помидор','2 яйца, 1 ломтик хлеба, огурец или помидор'],kc:[[450,25],[300,17]],
+ omlet:{n:'Яичница с хлебом и овощами',min:10,por:'2 яйца, 1 ломтик хлеба, огурец или помидор',kc:[300,17],
   ing:['Яйца','Хлеб (лучше ржаной или цельнозерновой)','Огурец, помидор','Масло — 1 ч. л.','Соль, перец; по желанию сыр 20 г или зелень'],
   how:['Разогрейте сковороду на среднем огне, добавьте масло.','Разбейте яйца. Для омлета взбейте их вилкой с ложкой молока и щепоткой соли.','Жарьте под крышкой 3–4 минуты, пока белок не схватится. Омлет — 4–5 минут.','Пока жарится, нарежьте огурец и помидор, подсушите хлеб в тостере или на сухой сковороде.'],
   tip:'Можно сварить яйца с вечера на 2–3 дня (8–9 минут после закипания) — утром просто почистить.'},
- oat:{n:'Овсянка на молоке + яйца',min:10,por:['овсянка 80 г, молоко 250 мл, 2 яйца, банан','овсянка 60 г, молоко 200 мл, 1 яйцо, фрукт'],kc:[[620,32],[420,20]],
+ oat:{n:'Овсянка на молоке + яйца',min:10,por:'овсянка 60 г, молоко 200 мл, 1 яйцо, фрукт',kc:[420,20],
   ing:['Овсяные хлопья (не быстрые пакетики)','Молоко','Яйца','Банан, яблоко или мандарин','Щепотка соли, по желанию ложка мёда или орехи'],
   how:['Налейте молоко в кастрюлю, доведите почти до кипения.','Всыпьте хлопья и соль, варите 5–7 минут на слабом огне, помешивая.','Параллельно сварите яйца: 8–9 минут после закипания, затем в холодную воду.','Нарежьте в кашу банан или фрукт.'],
   tip:'Быстрый вариант: с вечера залить хлопья молоком в банке и поставить в холодильник — утром готово.'},
- kur_ris:{n:'Курица с рисом и овощами',min:40,batch:'8 порций — на 4 дня для двоих',por:['курица 200 г + рис 200 г (готовые) + овощи','курица 130 г + рис 150 г (готовые) + овощи'],kc:[[680,58],[470,40]],
+ kur_ris:{n:'Курица с рисом и овощами',min:40,batch:'8 порций',por:'курица 130 г + рис 150 г (готовые) + овощи',kc:[470,40],
   ing:['Куриное филе или бедро без кожи — 1,2 кг','Рис — 500 г','Замороженные овощи — 800 г','Лук — 1, морковь — 1','Масло — 2 ст. л.','Соль, перец, паприка; по желанию соевый соус и чеснок'],
   how:['Промойте рис, залейте водой 1 : 2, посолите. Варите под крышкой на слабом огне 15 минут, потом 10 минут не открывайте.','Нарежьте курицу кубиками 2–3 см, посолите и поперчите.','В большой сковороде на масле обжарьте лук и морковь 3–4 минуты.','Добавьте курицу, жарьте 8–10 минут, пока не станет белой внутри.','Добавьте замороженные овощи, тушите под крышкой 7–8 минут. В конце — соевый соус и чеснок.','Разложите по контейнерам: рис + курица с овощами.'],
   tip:'Холодильник — до 4 дней. Если готовите больше, часть контейнеров уберите в морозилку.'},
- grecha:{n:'Гречка с говядиной (или кониной)',min:100,batch:'6–8 порций',por:['мясо 180 г + гречка 200 г (готовые)','мясо 120 г + гречка 150 г (готовые)'],kc:[[700,55],[480,38]],
+ grecha:{n:'Гречка с говядиной (или кониной)',min:100,batch:'6–8 порций',por:'мясо 120 г + гречка 150 г (готовые)',kc:[480,38],
   ing:['Говядина или конина — 800 г','Гречка — 400 г','Лук — 2, морковь — 1','Масло — 1 ст. л.','Лавровый лист, соль, перец'],
   how:['Нарежьте мясо кусочками 2–3 см.','Обжарьте в казане или кастрюле с толстым дном 5–7 минут до корочки.','Добавьте лук и морковь, жарьте ещё 5 минут.','Залейте водой, чтобы покрыло мясо, добавьте лавровый лист. Тушите под крышкой на слабом огне 1–1,5 часа, пока мясо не станет мягким.','Промойте гречку, высыпьте к мясу, долейте воды (на 400 г гречки нужно 800 мл жидкости вместе с бульоном), посолите.','Варите под крышкой 20 минут, потом 10 минут не открывайте.'],
   tip:'Мясо можно тушить, пока делаете другие дела, — стоять рядом не нужно.'},
- plov:{n:'Плов',min:90,batch:'6–8 порций',por:['тарелка 400 г','тарелка 280 г'],kc:[[750,40],[520,28]],
+ plov:{n:'Плов',min:90,batch:'6–8 порций',por:'тарелка 280 г',kc:[520,28],
   ing:['Говядина или курица — 1 кг','Рис (лучше длиннозёрный) — 600 г','Морковь — 600 г','Лук — 2','Чеснок — 1 головка','Масло — 4 ст. л. (меньше классики)','Зира, соль, перец'],
   how:['Нарежьте мясо кусками 3–4 см, лук полукольцами, морковь соломкой. Рис промойте до прозрачной воды.','Разогрейте масло в казане, обжарьте мясо 7–8 минут до корочки.','Добавьте лук — 5 минут, затем морковь — ещё 5 минут.','Залейте водой так, чтобы покрыло, добавьте соль и зиру. Тушите 30 минут (говядину — 40).','Выложите рис ровным слоем, не мешая. Залейте водой на 1,5 см выше риса, вставьте целую головку чеснока.','Варите на сильном огне, пока вода не впитается. Соберите рис горкой, сделайте несколько проколов, закройте крышкой.','Томите на самом слабом огне 20 минут, потом перемешайте.'],
   tip:'Порция без добавки — плов калорийный. Хорошо идёт с салатом из помидоров и лука.'},
- sup:{n:'Суп с курицей (или с чечевицей)',min:50,batch:'на 3 дня, кастрюля 3 л',por:['2 тарелки или тарелка + хлеб','1 тарелка + хлеб'],kc:[[450,35],[300,22]],
+ sup:{n:'Суп с курицей (или с чечевицей)',min:50,batch:'на 3 дня, кастрюля 3 л',por:'1 тарелка + хлеб',kc:[300,22],
   ing:['Курица (бедро или голень) — 600 г','Картошка — 4 шт.','Морковь — 1, лук — 1','Вермишель — 80 г или красная чечевица — 200 г','Вода — 3 л','Соль, перец, лавровый лист, зелень'],
   how:['Залейте курицу холодной водой, доведите до кипения, снимите пену.','Варите на слабом огне 30 минут, посолите.','Выньте курицу, отделите мясо от костей и верните в кастрюлю.','Добавьте нарезанную картошку, морковь и лук — 10 минут.','Добавьте вермишель (5 минут) или чечевицу (15 минут). В конце — лавровый лист и зелень.'],
   tip:'Для сытости и белка можно положить в тарелку варёное яйцо.'},
- makarony:{n:'Макароны с фаршем',min:30,batch:'5–6 порций',por:['тарелка 400 г + сыр','тарелка 280 г + сыр'],kc:[[720,40],[500,28]],
+ makarony:{n:'Макароны с фаршем',min:30,batch:'5–6 порций',por:'тарелка 280 г + сыр',kc:[500,28],
   ing:['Макароны (лучше из твёрдых сортов) — 500 г','Фарш (говядина или курица) — 500 г','Лук — 1, морковь — 1','Томатная паста — 2 ст. л.','Сыр — 80 г','Соль, перец, чеснок, сушёные травы'],
   how:['Поставьте воду для макарон.','Обжарьте мелко нарезанный лук и тёртую морковь 4 минуты.','Добавьте фарш, разбивайте лопаткой, жарьте 8–10 минут.','Добавьте томатную пасту и 100 мл воды, посолите, тушите 5 минут.','Сварите макароны по пакету, слейте воду, смешайте с соусом.','При подаче посыпьте тёртым сыром.']},
- ryba:{n:'Рыба с картошкой в духовке',min:50,batch:'4 порции',por:['рыба 200 г + картошка 250 г','рыба 150 г + картошка 180 г'],kc:[[520,42],[380,31]],
+ ryba:{n:'Рыба с картошкой в духовке',min:50,batch:'4 порции',por:'рыба 150 г + картошка 180 г',kc:[380,31],
   ing:['Белая рыба (минтай, хек, судак) — 600 г','Картошка — 1 кг','Лук — 1','Масло — 2 ст. л.','Лимон, соль, перец, паприка; по желанию сметана 2 ст. л.'],
   how:['Разогрейте духовку до 200 °C.','Картошку нарежьте дольками, смешайте с маслом, солью и паприкой, выложите на противень. Запекайте 20 минут.','Рыбу посолите, поперчите, сбрызните лимоном. Можно смазать сметаной.','Выложите рыбу и кольца лука поверх картошки, запекайте ещё 20 минут.']},
- salat:{n:'Салат из свежих овощей',min:5,por:['большая миска','миска'],kc:[[100,2],[80,2]],
+ salat:{n:'Салат из свежих овощей',min:5,por:'миска',kc:[80,2],
   ing:['Огурцы, помидоры','Лук или зелёный лук','Масло — 1 ч. л. или сметана — 1 ст. л.','Соль, перец'],
   how:['Нарежьте овощи, посолите, заправьте маслом или сметаной.'],
   tip:'Зимой можно заменить на тёртую морковь с чесноком или квашеную капусту.'},
- shake:{n:'Протеин на молоке + банан',min:2,por:['1 мерная ложка (30 г) на 300 мл молока + банан','Адеми протеин не нужен — лучше бутерброд или фрукты с орехами'],kc:[[400,35],[0,0]],
+ shake:{n:'Протеин на молоке + банан',min:2,por:'1 мерная ложка (30 г) на 300 мл молока + банан',kc:[400,35],
   ing:['Протеин — 30 г','Молоко — 300 мл','Банан'],
   how:['Налейте молоко в шейкер, потом протеин, закройте и встряхните 15 секунд.','Банан съешьте отдельно или взбейте вместе в блендере.']},
- buter:{n:'Бутерброд с курицей',min:5,por:['2 бутерброда','1 бутерброд'],kc:[[400,30],[220,16]],
+ buter:{n:'Бутерброд с курицей',min:5,por:'1 бутерброд',kc:[220,16],
   ing:['Хлеб','Курица из готовки (или варёное яйцо)','Сыр — 1 ломтик','Огурец, лист салата'],
   how:['Выложите на хлеб курицу, сыр и огурец.','Можно подогреть 30 секунд в микроволновке, чтобы расплавился сыр.']},
- kurt:{n:'Курт, фрукты, орехи',min:0,por:['курт 50 г + фрукт','фрукт + горсть орехов (30 г)'],kc:[[250,20],[250,6]],
+ kurt:{n:'Курт, фрукты, орехи',min:0,por:'фрукт + горсть орехов (30 г)',kc:[250,6],
   ing:['Курт','Яблоко, банан или мандарины','Орехи'],how:['Без готовки — взять с собой.']}};
-function openRc(id,who){const r=RC[id];if(!r)return;const i=who==='ademi'?1:0,nm=i?'Адеми':'Раджан';const {box,close}=sheet();
+// ---------- план из настроек (app/settings, поле plan) ----------
+// {mode:'week'|'cycle', anchor, cycle:[название дня], cycleName, users:{uid:кто},
+//  people:{кто:{wd:{0–6:тренировка}, days:{день цикла:тренировка}, off, goal, rules, w:{ключ:{t,items:[{ex,sets,reps,note}]}}}},
+//  food:{кто:{kcal,p,f,c,note}, meals, cook, limit, shop, por:{кто:{рецепт:{t,kcal,p}}}}}
+const PLAN=()=>(S.set&&S.set.plan)||null;
+const planPeople=()=>Object.keys((PLAN()||{}).people||{});
+const planFood=()=>(PLAN()||{}).food||{};
+const planWho=()=>{const ids=planPeople(),u=((PLAN()||{}).users||{})[ME.uid];return ids.includes(u)?u:ids.includes(ME.person)?ME.person:null};
+const planLen=p=>p.mode==='week'?7:(p.cycle||[]).length||1;
+const planDays=(p,pp)=>(p.mode==='week'?pp.wd:pp.days)||{};
+const planDayName=(p,i)=>p.mode==='week'?WD[i]:(p.cycle||[])[i]||'';
+const OFFS={walk:{n:'Ходьба',s:'ходьба',d:'20–30 мин'},grease:{n:'Подтягивания понемногу',s:'смазка',d:'3–4 подхода × 4–5'}};
+const cycOf=ds=>{const p=PLAN();if(p.mode==='week')return wdi(ds);const len=planLen(p);return ((diffD(ds,p.anchor||TODAY)%len)+len)%len};
+const woFor=(who,ds)=>{const p=PLAN(),pp=p.people[who];if(!pp)return null;const k=planDays(p,pp)[cycOf(ds)],w=k&&(pp.w||{})[k];return w?{k,...w}:null};
+const nextWo=(who,ds)=>{for(let i=1;i<=planLen(PLAN());i++){const d=addD(ds,i);const w=woFor(who,d);if(w)return {d,...w}}return null};
+const rcPor=(id,who)=>((planFood().por||{})[who]||{})[id]||{t:RC[id].por,kcal:RC[id].kc[0],p:RC[id].kc[1]};
+function openRc(id,who){const r=RC[id];if(!r)return;const q=rcPor(id,who);const {box,close}=sheet();
   rc(box,h('h3',{style:'margin:0'},r.n),
     h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},[r.min?r.min+' мин':null,r.batch].filter(Boolean).join(' · ')),
-    h('div',{class:'card',style:'padding:12px 16px;margin-top:12px'},h('b',null,'Порция — '+nm),h('div',{style:'margin-top:4px'},r.por[i]),r.kc[i][0]?h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},`≈ ${r.kc[i][0]} ккал · белок ${r.kc[i][1]} г`):null),
+    h('div',{class:'card',style:'padding:12px 16px;margin-top:12px'},h('b',null,'Порция — '+nm('people',who)),h('div',{style:'margin-top:4px'},q.t),q.kcal?h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},`≈ ${q.kcal} ккал · белок ${q.p||0} г`):null,
+      h('button',{class:'btn',style:'width:100%;margin-top:10px',on:{click:()=>{close();openPlanPor(id,who)}}},'Изменить порцию')),
     h('div',{class:'card',style:'padding:12px 16px'},h('b',null,r.batch?'Продукты на всю готовку':'Продукты'),h('ul',{class:'exhow'},r.ing.map(x=>h('li',null,x)))),
     h('div',{class:'card',style:'padding:12px 16px'},h('b',null,'Как готовить'),h('ol',{class:'exhow'},r.how.map(x=>h('li',null,x)))),
     r.tip?h('p',{class:'note',style:'color:var(--ink)'},r.tip):null,
     h('button',{class:'btn ghost',style:'width:100%;margin-top:8px',on:{click:close}},'Закрыть'))}
-const rcRow=(id,who)=>{const r=RC[id];if(!r)return null;const i=who==='ademi'?1:0;
-  return h('button',{class:'li',style:'width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit',on:{click:()=>openRc(id,who)}},h('div',{class:'t'},h('div',null,r.n),h('small',null,r.por[i])),ic('chev'))};
-// План по умолчанию (если в настройках нет своего)
-const PLAN0={anchor:'2026-12-03',len:8,
- cycle:['Дневная смена','Дневная смена','Выходной','Ночная смена','Ночная смена','Отсыпной','Выходной','Выходной'],
- users:{'8be69732-b729-4b48-803f-d53961205868':'rajan','2546590a-b24d-4e52-a765-b3e0d8023ae6':'ademi'},
- people:{
-  rajan:{days:{2:'A',6:'B',7:'C'},off:'grease',goal:'Подтягивания и брусья с весом на 10 повторов, бег, приседания — спор до 15 июля',
-   w:{A:{t:'Тяга',items:[{ex:'pullup',sets:5,reps:'макс',note:'1 повтор в запасе, отдых 2–3 мин'},{ex:'aus',sets:3,reps:12},{ex:'hang_leg',sets:3,reps:10}]},
-      B:{t:'Ноги и бег',items:[{ex:'squat',sets:4,reps:'макс',note:'1 в запасе; 30+ легко — с рюкзаком'},{ex:'lunge',sets:3,reps:'10 на ногу'},{ex:'run',reps:'2–3 км',note:'раз в 2 цикла — интервалы'}]},
-      C:{t:'Жим',items:[{ex:'dips',sets:5,reps:'макс',note:'1 повтор в запасе'},{ex:'pushup',sets:3,reps:'макс'},{ex:'pullup_light',sets:3,reps:5},{ex:'plank',sets:3,reps:'45 сек'}]}},
-   rules:['Переход к весу: когда выходит 4 × 10 строгих — +2,5 кг на поясе.','Каждый раз, когда снова 4 × 10 — ещё +2,5 кг.','Зачётный вес проверять не чаще раза в 2–3 недели и только тот, с которым уже делал 10 на тренировке.','Зимой: разминка дома 5–10 мин, перчатки с резиной, отдых между подходами в движении.']},
-  ademi:{days:{2:'F',7:'F'},off:'walk',goal:'Тонус и сила, без похудения',
-   w:{F:{t:'Всё тело',items:[{ex:'chair_squat',sets:2,reps:8},{ex:'bridge',sets:2,reps:10},{ex:'wall_pushup',sets:2,reps:8},{ex:'db_row',sets:2,reps:'10 на руку',note:'гантель 1 кг'},{ex:'lat_raise',sets:2,reps:10},{ex:'bird_dog',sets:2,reps:'6 на сторону'},{ex:'knee_plank',sets:2,reps:'15 сек'},{ex:'walk',reps:'20–30 мин',note:'по желанию'}]}},
-   rules:['Все подходы легко — в следующий раз +2 повтора; 15 повторов легко — +1 подход.','Мышцы ноют на следующий день первые 1–2 недели — нормально; боль в суставах — упражнение заменить.','Худеть не нужно: есть достаточно, белок в каждом приёме пищи.']}},
- food:{
-  rajan:{kcal:2200,p:150,f:70,c:220,note:'Сушка без потери силы: −0,3–0,5 кг в месяц. Быстрее — добавить еды.'},
-  ademi:{kcal:1950,p:90,f:65,c:230,note:'Питание на поддержание, без дефицита: вес стоит или чуть растёт, пока растёт сила.'},
-  meals:[{t:'Завтрак',o:['omlet','oat']},{t:'Обед и ужин',o:['kur_ris','grecha','plov','sup','makarony','ryba','salat'],hint:'Одно блюдо из готовки + овощи или салат. Что именно — зависит от того, что сейчас приготовлено.'},{t:'Перекус',o:['shake','buter','kurt']}],
-  cook:[{t:'Готовка 1 — на 4 рабочих дня Адеми',o:['kur_ris','grecha']},{t:'Готовка 2 — на выходные (по очереди)',o:['plov','sup','makarony','ryba'],hint:'Цикл А: плов + суп. Цикл Б: макароны с фаршем + рыба с картошкой.'}],
-  limit:'Энергетики, пиво, чипсы, рамэн — не больше 2 раз в неделю.',
-  shop:['Курица 2–2,5 кг','Говядина или конина 800 г','Фарш 500 г','Рыба 600 г','Яйца 30 шт.','Курт','Рис','Гречка','Макароны','Картошка','Овсянка','Хлеб','Замороженные овощи','Огурцы и помидоры','Морковь и лук','Бананы','Яблоки или мандарины','Молоко','Сыр','Томатная паста','Орехи','Протеин (Раджан)','Креатин (Раджан)']}
-};
-const PLAN=()=>({...PLAN0,...(S.set&&S.set.plan||{})});
-const planWho=()=>{const p=PLAN();return (ME.uid&&p.users[ME.uid])||'rajan'};
-const cycOf=ds=>{const p=PLAN();const n=Math.round((new Date(ds+'T12:00')-new Date(p.anchor+'T12:00'))/864e5);return ((n%p.len)+p.len)%p.len};
-const woFor=(who,ds)=>{const p=PLAN();const pp=p.people[who];if(!pp)return null;const k=pp.days[cycOf(ds)];return k?{k,...pp.w[k]}:null};
-const nextWo=(who,ds)=>{for(let i=1;i<=8;i++){const d=addD(ds,i);const w=woFor(who,d);if(w)return {d,...w}}return null};
+const rcRow=(id,who)=>{const r=RC[id];if(!r)return null;
+  return h('button',{class:'li',style:'width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit',on:{click:()=>openRc(id,who)}},h('div',{class:'t'},h('div',null,r.n),h('small',null,rcPor(id,who).t)),ic('chev'))};
 const exRow=it=>{const e=EX[it.ex]||{n:it.ex,f:'walk'};return h('button',{class:'exr',on:{click:()=>openEx(it.ex,it)}},fig(e.f,40),h('span',{class:'t'},h('b',null,e.n),h('small',null,exDose(it))),ic('chev'))};
-const woToLog=(w,ds)=>openWo({title:w.t,date:ds,items:w.items.filter(it=>EX[it.ex]&&it.sets).map(it=>({name:EX[it.ex].n,sets:it.sets,reps:typeof it.reps==='number'?it.reps:'',w:''}))});
-function planCard(ds){const who=planWho(),p=PLAN();const w=woFor(who,ds),c=cycOf(ds);const pp=p.people[who];if(!pp)return null;
-  const done=H.wo.some(x=>x.date===ds);
-  if(w)return h('div',{class:'card',style:'padding:12px 16px'},
-    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'},h('b',null,(ds===TODAY?'Сегодня: ':'В этот день: ')+w.t),h('small',{class:'muted'},p.cycle[c])),
-    w.items.map(exRow),
+const woToLog=(w,ds)=>openWo({title:w.t,date:ds,items:(w.items||[]).filter(it=>it.sets).map(it=>({name:(EX[it.ex]||{n:it.ex}).n,sets:it.sets,reps:typeof it.reps==='number'?it.reps:'',w:''}))});
+const planEmpty=(t,s,btn,fn)=>h('div',{class:'card',style:'padding:16px'},h('b',null,t),h('p',{class:'muted',style:'margin:6px 0 12px;font-size:14px'},s),h('button',{class:'btn pri',style:'width:100%',on:{click:fn}},btn));
+const goPlanSet=who=>()=>push({v:'planset',who});
+function planCard(ds){const p=PLAN(),who=planWho();
+  if(!p&&typeof MIG!=='undefined'&&MIG)return h('p',{class:'empty'},'Загружаю план…');
+  if(!planPeople().length)return planEmpty('Плана пока нет','Задайте тренировки по дням и норму калорий и белка. Здесь будет видно, что делать сегодня.','Настроить план',goPlanSet());
+  if(!who)return planEmpty('Вас пока нет в плане','Добавьте себя или отметьте, кто из участников вы.','Настроить план',goPlanSet());
+  const pp=p.people[who];if(!Object.keys(pp.w||{}).length)return planEmpty('Тренировок пока нет','Добавьте тренировку и выберите для неё дни.','Добавить тренировки',goPlanSet(who));
+  const w=woFor(who,ds),done=H.wo.some(x=>x.date===ds);const day=p.mode==='week'?null:h('small',{class:'muted'},planDayName(p,cycOf(ds)));
+  const head=t=>h('div',{style:'display:flex;justify-content:space-between;align-items:baseline;gap:10px'},h('b',null,t),day);
+  if(w)return h('div',{class:'card',style:'padding:12px 16px'},head((ds===TODAY?'Сегодня: ':'В этот день: ')+w.t),
+    (w.items||[]).map(exRow),
     h('div',{class:'acts',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>push({v:'plan',k:'train'})}},'Вся программа'),h('button',{class:'btn pri',on:{click:()=>woToLog(w,ds)}},done?'Записать ещё':'Записать тренировку')));
-  const nx=nextWo(who,ds);const off=pp.off?EX[pp.off]:null;
-  return h('div',{class:'card',style:'padding:12px 16px'},
-    h('div',{style:'display:flex;justify-content:space-between;align-items:baseline'},h('b',null,'Тренировки сегодня нет'),h('small',{class:'muted'},p.cycle[c])),
-    off?exRow({ex:pp.off,reps:pp.off==='grease'?'3–4 подхода × 4–5':'20–30 мин'}):null,
+  const nx=nextWo(who,ds);
+  return h('div',{class:'card',style:'padding:12px 16px'},head(ds===TODAY?'Тренировки сегодня нет':'Тренировки в этот день нет'),
+    OFFS[pp.off]?exRow({ex:pp.off,reps:OFFS[pp.off].d}):null,
     nx?h('p',{class:'muted',style:'margin:8px 0 0;font-size:13px'},`Следующая: ${nx.t} — ${dShort(nx.d)}`):null,
     h('button',{class:'btn',style:'width:100%;margin-top:10px',on:{click:()=>push({v:'plan',k:'train'})}},'Вся программа'))}
-function foodPlanCard(ds){const who=planWho(),f=PLAN().food[who];if(!f)return null;const t=sumF(foodOf(ds));
+function foodPlanCard(ds){const who=planWho();if(!who)return null;const f=planFood()[who]||{},t=sumF(foodOf(ds));
   return h('button',{class:'card',style:'display:block;width:100%;text-align:left;padding:12px 16px;color:var(--ink)',on:{click:()=>push({v:'plan',k:'food'})}},
     h('div',{style:'display:flex;justify-content:space-between'},h('b',null,'План питания'),ic('chev')),
-    h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},`Норма: ${f.kcal} ккал · белок ${f.p} г. Сегодня белка: ${t.p} г${t.p>=f.p?' ✓':' — ещё '+(f.p-t.p)+' г'}`))}
-function planView(cur){const p=PLAN();const me=planWho();const who=cur.who||me;const nm2=x=>x==='rajan'?'Раджан':x==='ademi'?'Адеми':x;
-  backTop(cur.k==='food'?'План питания':'Программа тренировок');
-  const sw=h('div',{class:'seg',style:'margin-bottom:10px'},Object.keys(p.people).map(x=>h('button',{class:x===who?'on':'',on:{click:()=>{cur.who=x;render()}}},nm2(x)+(x===me?' (я)':''))));
-  if(cur.k==='food'){const f=p.food,mine=f[who]||{};
-    rc(app,sw,h('div',{class:'card mcard'},h('div',{class:'mbig'},mine.kcal+' ккал'),h('div',{class:'muted',style:'font-size:13px'},`белок ${mine.p} г · жиры ${mine.f} г · углеводы ${mine.c} г`),h('p',{class:'muted',style:'font-size:13px;margin:6px 0 0'},mine.note)),
-      who===me&&H.goal&&H.goal.kcal!==mine.kcal?h('button',{class:'btn',style:'width:100%;margin-bottom:10px',on:{click:async()=>{await put(ME.PB.split('/').slice(0,-1).join('/'),'me',{...(H.me||{}),goal:{kcal:mine.kcal,p:mine.p,f:mine.f,c:mine.c}});toast('Норма обновлена')}}},'Сделать это моей нормой в «Здоровье»'):null,
-      h('p',{class:'muted',style:'font-size:13px;margin:0 6px 4px'},'Порции показаны для: '+nm2(who)+'. Нажмите на блюдо — откроется рецепт.'),
-      ...f.meals.map(m=>[sl(m.t+(m.o.length>1?' — на выбор':'')),m.hint?h('p',{class:'muted',style:'font-size:12px;margin:-4px 6px 6px'},m.hint):null,h('div',{class:'card',style:'padding:2px 16px'},m.o.map(id=>rcRow(id,who)))]),
-      sl('Что готовить заранее'),...f.cook.map(m=>h('div',{class:'card',style:'padding:10px 16px 2px'},h('b',null,m.t),m.hint?h('div',{class:'muted',style:'font-size:12px;margin-top:2px'},m.hint):null,h('div',{class:'chips',style:'margin:6px 0 8px'},m.o.map(id=>h('button',{class:'chip sm',on:{click:()=>openRc(id,who)}},RC[id].n))))),
-      h('p',{class:'note'},f.limit),
-      sl('Покупки на цикл (8 дней)',h('button',{on:{click:async()=>{let n=0;const have=new Set(S.buy.map(b=>(b.name||'').toLowerCase()));for(const x of f.shop)if(!have.has(x.toLowerCase())){await put('buy',null,{name:x,cat:'bc_dom',prio:'need',price:null,est:true,status:'todo',note:'из плана питания'});n++}toast(n?'Добавлено в покупки: '+n:'Всё уже в покупках')}}},'в покупки')),
-      h('div',{class:'card',style:'padding:10px 16px'},h('div',{class:'chips'},f.shop.map(x=>h('span',{class:'chip sm'},x)))));return}
-  const pp=p.people[who];const cyc=p.cycle.map((c,i)=>{const k=pp.days[i];return h('div',{class:'cyc'+(i===cycOf(TODAY)?' now':'')},h('small',null,'день '+(i+1)),h('b',null,c),h('span',null,k?pp.w[k].t:(pp.off==='grease'?'смазка':pp.off==='walk'?'ходьба':'—')))});
-  rc(app,sw,h('p',{class:'muted',style:'margin:0 6px 10px;font-size:13px'},'Цель: '+pp.goal),
-    sl('Цикл смен Адеми'),h('div',{class:'cycg'},cyc),
-    ...Object.keys(pp.w).map(k=>[sl(pp.w[k].t),h('div',{class:'card',style:'padding:4px 16px'},pp.w[k].items.map(exRow))]),
-    sl('Правила'),h('div',{class:'card',style:'padding:10px 16px'},h('ul',{class:'exhow'},pp.rules.map(r=>h('li',null,r)))),
-    h('p',{class:'muted',style:'font-size:12px;margin:8px 6px'},'Нажмите на упражнение — покажу, как его делать, и дам ссылку на видео.'));
+    h('div',{class:'muted',style:'font-size:13px;margin-top:4px'},f.kcal||f.p?[f.kcal?`Норма: ${f.kcal} ккал`:null,f.p?`белок ${f.p} г`:null].filter(Boolean).join(' · ')+(f.p?`. Съедено белка: ${t.p} г${t.p>=f.p?' ✓':' — ещё '+(f.p-t.p)+' г'}`:''):'Норма калорий и белка не задана'))}
+const planCells=(p,pp,fn)=>h('div',{class:'cycg'},[...Array(planLen(p))].map((_,i)=>{const w=(pp.w||{})[planDays(p,pp)[i]];
+  return h(fn?'button':'div',{class:'cyc'+(i===cycOf(TODAY)?' now':''),on:fn?{click:()=>fn(i)}:null},p.mode==='week'?null:h('small',null,'день '+(i+1)),h('b',null,planDayName(p,i)),h('span',null,w?w.t:OFFS[pp.off]?OFFS[pp.off].s:'—'))}));
+const planSched=p=>p.mode==='week'?'По дням недели':p.cycleName||'По циклу';
+function planView(cur){const me=planWho(),ids=planPeople();const who=ids.includes(cur.who)?cur.who:me||ids[0];const p=PLAN();
+  const food=cur.k==='food';backTop(food?'План питания':'Программа тренировок',icBtn('edit','Изменить план',goPlanSet(food?null:who)));
+  if(!who){rc(app,planEmpty('Плана пока нет','Задайте тренировки и нормы, и они появятся здесь.','Настроить план',goPlanSet()));return}
+  const sw=ids.length>1?h('div',{class:'seg',style:'margin-bottom:10px'},ids.map(x=>h('button',{class:x===who?'on':'',on:{click:()=>{cur.who=x;render()}}},nm('people',x)+(x===me?' (я)':'')))):null;
+  if(food){const f=planFood(),mine=f[who]||{};const meals=(f.meals||[]).filter(m=>(m.o||[]).length),cook=(f.cook||[]).filter(m=>(m.o||[]).length),shop=f.shop||[];
+    const goal={kcal:mine.kcal||H.goal.kcal,p:mine.p||H.goal.p,f:mine.f||H.goal.f,c:mine.c||H.goal.c};
+    rc(app,sw,mine.kcal||mine.p?h('div',{class:'card mcard'},h('div',{class:'mbig'},mine.kcal?mine.kcal+' ккал':'белок '+mine.p+' г'),h('div',{class:'muted',style:'font-size:13px'},[['белок','p'],['жиры','f'],['углеводы','c']].filter(([,k])=>mine[k]).map(([l,k])=>`${l} ${mine[k]} г`).join(' · ')),mine.note?h('p',{class:'muted',style:'font-size:13px;margin:6px 0 0'},mine.note):null)
+        :planEmpty('Норма не задана','Сколько калорий и белка нужно в день.','Указать норму',()=>openPlanNorm(who)),
+      who===me&&H.ready&&['kcal','p','f','c'].some(k=>goal[k]!==H.goal[k])?h('button',{class:'btn',style:'width:100%;margin-bottom:10px',on:{click:async()=>{if(await put(ME.PB.split('/').slice(0,-1).join('/'),'me',{...(H.me||{}),goal}))toast('Норма обновлена')}}},'Сделать это моей нормой в «Здоровье»'):null,
+      meals.length?h('p',{class:'muted',style:'font-size:13px;margin:0 6px 4px'},'Порции показаны для: '+nm('people',who)+'. Нажмите на блюдо — откроется рецепт.'):planEmpty('Блюда не выбраны','Выберите из готовых рецептов, что подходит на завтрак, обед и перекус.','Выбрать блюда',goPlanSet()),
+      ...meals.map(m=>[sl(m.t+(m.o.length>1?' — на выбор':'')),m.hint?h('p',{class:'muted',style:'font-size:12px;margin:-4px 6px 6px'},m.hint):null,h('div',{class:'card',style:'padding:2px 16px'},m.o.map(id=>rcRow(id,who)))]),
+      cook.length?sl('Что готовить заранее'):null,...cook.map(m=>h('div',{class:'card',style:'padding:10px 16px 2px'},h('b',null,m.t),m.hint?h('div',{class:'muted',style:'font-size:12px;margin-top:2px'},m.hint):null,h('div',{class:'chips',style:'margin:6px 0 8px'},m.o.filter(id=>RC[id]).map(id=>h('button',{class:'chip sm',on:{click:()=>openRc(id,who)}},RC[id].n))))),
+      f.limit?h('p',{class:'note'},f.limit):null,
+      shop.length?[sl('Покупки на '+(p.mode==='week'?'неделю':`цикл (${planLen(p)} дн.)`),h('button',{on:{click:planShopAdd}},'в покупки')),
+        h('div',{class:'card',style:'padding:10px 16px'},h('div',{class:'chips'},shop.map(x=>h('span',{class:'chip sm'},x))))]:null);return}
+  const pp=p.people[who],ws=Object.values(pp.w||{});
+  rc(app,sw,pp.goal?h('p',{class:'muted',style:'margin:0 6px 10px;font-size:13px'},'Цель: '+pp.goal):null,
+    sl(planSched(p)),planCells(p,pp),
+    ws.length?ws.map(w=>[sl(w.t),h('div',{class:'card',style:'padding:4px 16px'},(w.items||[]).map(exRow))]).flat():planEmpty('Тренировок пока нет','Добавьте тренировку и выберите для неё дни.','Добавить тренировки',goPlanSet(who)),
+    (pp.rules||[]).length?[sl('Правила'),h('div',{class:'card',style:'padding:10px 16px'},h('ul',{class:'exhow'},pp.rules.map(r=>h('li',null,r))))]:null,
+    ws.length?h('p',{class:'muted',style:'font-size:12px;margin:8px 6px'},'Нажмите на упражнение — откроется описание и ссылка на видео.'):null);
 }
+async function planShopAdd(){const cs=vis('buyCats'),cat=(cs.find(c=>c.id==='bc_dom')||cs[0]||{}).id||'';let n=0;const have=new Set(S.buy.filter(b=>b.status!=='done').map(b=>(b.name||'').toLowerCase()));
+  for(const x of planFood().shop||[])if(!have.has(x.toLowerCase())&&await put('buy',null,{name:x,cat,prio:'need',price:null,est:true,status:'todo',note:'из плана питания'}))n++;
+  toast(n?'Добавлено в покупки: '+n:'Новых покупок нет')}
 function healthAdd(){
   const {box,close}=sheet();const ds=SD;
   const it=(i,t,sub,fn)=>h('button',{class:'lr',on:{click:()=>{close();fn()}}},h('span',{class:'li2'},ic(i)),h('span',{class:'t'},h('b',null,t),h('span',{class:'meta'},sub)));

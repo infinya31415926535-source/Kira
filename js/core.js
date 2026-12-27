@@ -153,9 +153,9 @@ const S={ops:[],rec:[],buy:[],one:[],sched:[],pinc:[],proj:[],tasks:[],time:[],n
 const COLS=['ops','rec','buy','one','sched','pinc'];
 // ИИ-оценка калорий есть только внутри Claude; на сайте кнопку не показываем
 let AI_OK=false;(async()=>{try{const cl=window.claude;AI_OK=!!(cl&&cl.use&&await cl.use('sample'))}catch(e){}})();
-const ME={ready:false,owner:false,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
+const ME={ready:false,person:null,uid:null,PB:null};const pc=k=>ME.PB+'/'+k;
 async function meInit(){const cl=window.claude;const u=cl&&cl.use?await cl.use('user'):null;
-  try{ME.owner=u?(await u.isOwner())===true:false;ME.uid=u&&u.id?await u.id():null}catch(e){}
+  try{ME.person=u&&u.person?u.person()||null:null;ME.uid=u&&u.id?await u.id():null}catch(e){}
   ME.PB=ME.uid?'u/'+ME.uid+'/me':null;ME.ready=true;
   if(ME.PB){for(const k of ['tasks','proj','time','notes','year'])db.collection(pc(k)).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));S.got.add(k);rerender()},loadErr)}
   rerender()}
@@ -166,7 +166,7 @@ const vis=k=>L(k).filter(x=>!x.hidden);
 const nm=(k,id)=>{const x=L(k).find(y=>y.id===id);if(x&&x.name)return x.name;const l=(typeof CATLIB!=='undefined'&&CATLIB[k]||[]).find(y=>y[0]===id);return l?l[1]:(id?'Другое':'—')};
 const money=n=>Math.round(+n||0).toLocaleString('ru-RU')+' '+((S.set&&S.set.currency)||'₸');
 const est=(v,e)=>(e?'≈ ':'')+money(v);
-function norm(x){x=x||{};return{name:x.name||'Кира',currency:x.currency||'₸',people:x.people||[],accounts:x.accounts||[],cats:{exp:[],inc:[],debt:[],save:[],...(x.cats||{})},buyCats:x.buyCats||[]}}
+function norm(x){x=x||{};return{...x,name:x.name||'Кира',currency:x.currency||'₸',people:x.people||[],accounts:x.accounts||[],cats:{exp:[],inc:[],debt:[],save:[],...(x.cats||{})},buyCats:x.buyCats||[]}}
 async function put(col,id,data){
   if(!db){toast('Нет связи с хранилищем');return false}
   try{if(id)await db.doc(col+'/'+id).set(data);else await db.collection(col).add(data);return true}
@@ -199,7 +199,7 @@ function render(){
   document.title=S.set.name;
   const cur=R.stack[R.stack.length-1];
   if(!cur||cur.v!=='intim')P.unlocked=false;
-  if(cur)({mdet:mDetView,plan:planView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
+  if(cur)({mdet:mDetView,plan:planView,planset:planSetView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
   else({day:dayView,proj:projectsView,health:healthView,money:moneyView})[R.tab]();
 }
 
@@ -304,7 +304,7 @@ async function importOld(){
     if(!confirm('Перенести данные из файла? Записи с теми же номерами перезапишутся.'))return;
     toast('Переношу…');let n=0,bad=0;const put2=async(p,d)=>{try{await db.doc(p).set(d);n++}catch(e){bad++}};
     const strip=d=>{d={...d};if('photo' in d)d.photo='';if(Array.isArray(d.photos))d.photos=[];return d};
-    if(o.settings)await put2('app/settings',o.settings);
+    if(o.settings)await put2('app/settings',{...(PLAN()?{plan:PLAN()}:{}),...o.settings}); // в старых выгрузках плана нет
     for(const k of COLS)for(const x of o[k]||[]){const {id,...d}=x;if(id)await put2(k+'/'+id,d)}
     if(ME.PB){for(const k of ['tasks','proj','time','journal','food','workouts','days'])for(const x of o['my_'+k]||[]){const {id,...d}=x;if(id)await put2(pc(k)+'/'+id,strip(d))}
       if(o.my_goal)await put2(ME.PB,o.my_goal)}
@@ -366,7 +366,7 @@ function impDesc(x){const d=x.data||{};
   return d.title||d.name||'';
 }
 async function impWrite(x){const d={...(x.data||{})};
-  if(IMP_SH.includes(x.to)){if(x.to==='ops'){d.amount=+d.amount;d.type=d.type||'exp';d.date=d.date||TODAY;d.createdAt=Date.now();d.who=d.who??(ME.owner?'rajan':'ademi')}
+  if(IMP_SH.includes(x.to)){if(x.to==='ops'){d.amount=+d.amount;d.type=d.type||'exp';d.date=d.date||TODAY;d.createdAt=Date.now();d.who=d.who??(L('people').some(p=>p.id===ME.person)?ME.person:'')}
     if(x.to==='sched'){d.rep=d.rep||'once';d.days=d.days||[];d.date=d.date||TODAY}
     if(x.to==='buy'){d.status=d.status||'todo';d.prio=d.prio||'need'}
     return put(x.to,null,d)}

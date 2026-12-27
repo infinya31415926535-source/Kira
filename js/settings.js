@@ -9,7 +9,8 @@ function usage(k,id){
 function setView(){
   backTop('Настройки');
   const out=[sl('Общее'),h('div',{class:'card'},h('div',{class:'f',style:'margin-top:0'},h('label',null,'Название'),h('input',{type:'text',value:C().name,on:{change:e=>{C().name=e.target.value.trim()||'Кира';saveSet()}}})),
-    h('div',{class:'f',style:'margin-bottom:0'},h('label',null,'Валюта'),chips(CURS,C().currency,x=>{C().currency=x;saveSet()})))];
+    h('div',{class:'f',style:'margin-bottom:0'},h('label',null,'Валюта'),chips(CURS,C().currency,x=>{C().currency=x;saveSet()}))),
+    sl('Здоровье'),h('div',{class:'card',style:'padding:0 16px'},h('button',{class:'li',on:{click:()=>push({v:'planset'})}},h('div',{class:'t'},h('div',null,'План тренировок и питания'),h('small',null,planPeople().length?planPeople().map(id=>nm('people',id)).join(', '):'не настроен')),h('span',{class:'chev'},ic('chev'))))];
   for(const [k,l,d] of KINDS)out.push(sl(l,h('button',{on:{click:()=>openItem(k,null)}},'+ добавить')),d?h('p',{class:'muted',style:'margin:-4px 6px 8px'},d):null,
     h('div',{class:'card',style:'padding:0 16px'},L(k).length?L(k).map(x=>h('button',{class:'li'+(x.hidden?' off':''),on:{click:()=>openItem(k,x)}},h('div',{class:'t'},h('div',null,x.name),h('small',null,[k==='exp'&&x.limit?'лимит '+money(x.limit):null,k==='buyCats'?'→ '+(x.exp?nm('exp',x.exp):'без статьи'):null,x.hidden?'скрыто':null].filter(Boolean).join(' · '))),h('span',{class:'chev'},ic('chev')))):h('p',{class:'empty',style:'padding:12px 0'},'Пусто')));
   rc(app,out);

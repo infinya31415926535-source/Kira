@@ -346,3 +346,9 @@ html:has(.ov),body:has(.ov){overflow:hidden}
 .tln{position:absolute;left:58px;right:0;height:2px;background:#ff5a5a;z-index:20;pointer-events:none}.tln::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ff5a5a}
 .pit small.warn{color:var(--warn)}
 .seg.sm button{font-size:13px;padding:8px 4px}
+
+/* настройка плана */
+button.cyc{text-align:left;color:var(--ink);min-height:64px}
+.psx{padding:10px 12px;margin-bottom:8px}.psh{display:flex;align-items:center;gap:4px}.psh b{flex:1}
+.ps2{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.ps2 label{font-size:12px;color:var(--mute)}.ps2 input{color:var(--ink);margin-top:4px}
+.psown{display:flex;gap:8px;align-items:center;margin-top:8px}.psown input{flex:1}.psown .btn{width:auto;padding:0 16px}.psn{width:18px;text-align:center;flex:none}
