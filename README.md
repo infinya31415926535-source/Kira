@@ -28,10 +28,11 @@
 - Общее: `ops`, `rec`, `one`, `pinc`, `buy`, `sched`, `app/settings`, `shared/intim`.
 - Личное: `u/<uid>/me/…` — `tasks`, `proj`, `time`, `food`, `workouts`, `days`, `journal`, `notes`. Доступ ограничен политиками RLS в Supabase.
 
-## Выкладка
+## Проверка и выкладка
 
-1. Увеличить номер в `version.txt`.
-2. Обновить `window.KIRA_V` и все `?v=` в `index.html`.
-3. Сделать push в `main`.
+```
+python3 test/check.py --click   # проверка на выдуманных данных, снимки в test/out
+./release.sh "что изменилось"   # проверка, новая версия, коммит и push в main
+```
 
-Открытые копии сами заметят новый `version.txt` и перезагрузятся.
+Открытые копии сами заметят новый `version.txt` и перезагрузятся. Правила работы с кодом для ИИ лежат в `CLAUDE.md`.
