@@ -12,15 +12,15 @@ function timeFor(ds){
   const bar=tot?h('div',{style:'display:flex;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 8px;background:var(--card2)'},Object.keys(by).filter(k=>by[k]).map(k=>h('i',{style:`flex:${by[k]};background:${TCC[k]||'#5a5a5a'}`,title:TCL[k]}))):null;
   const leg=tot?h('div',{class:'legend',style:'margin:0 4px 8px'},Object.keys(by).filter(k=>by[k]).sort((a,b)=>by[b]-by[a]).map(k=>h('span',null,h('i',{style:`background:${TCC[k]}`}),`${TCL[k]} ${fmtMin(by[k])}`))):null;
   return [sl(tot?`На что ушло время · ${fmtMin(tot)}`:'На что ушло время',h('button',{on:{click:()=>openTime({date:ds})}},'+ запись')),bar,leg,
-    it.length?list(it.map(x=>lrow(null,x.title,[h('span',null,x.start?`${x.start}${x.end?'–'+x.end:''}`:'без времени'),h('span',{style:`color:${TCC[x.cat]||'#8c8c8c'}`},TCL[x.cat]||'Другое'),x.note?h('span',null,x.note):null],durOf(x)?h('span',{class:'num'},fmtMin(durOf(x))):null,()=>openTime(x)))):h('p',{class:'empty'},'Записывай, чем занимался: работа, уборка, душ, отдых — вечером будет видно, куда ушёл день')];
+    it.length?list(it.map(x=>lrow(null,x.title,[h('span',null,x.start?`${x.start}${x.end?'–'+x.end:''}`:'без времени'),h('span',{style:`color:${TCC[x.cat]||'#8c8c8c'}`},TCL[x.cat]||'Другое'),x.note?h('span',null,x.note):null],durOf(x)?h('span',{class:'num'},fmtMin(durOf(x))):null,()=>openTime(x)))):h('p',{class:'empty'},'Записывайте, чем занимались: работа, уборка, душ, отдых — вечером будет видно, куда ушёл день')];
 }
 function openTime(x){
   const v={title:x.title||'',cat:x.cat||'other',start:x.start||'',end:x.end||'',mins:x.mins||'',date:x.date||TODAY,note:x.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});let inp;
-  const save=async()=>{if(!v.title.trim()){err.textContent='Напиши, что делал';return}
+  const save=async()=>{if(!v.title.trim()){err.textContent='Напишите, что делали';return}
     if(await put(pc('time'),x.id,{title:v.title.trim(),cat:v.cat,start:v.start,end:v.end,mins:v.start&&v.end?null:(+v.mins||null),date:v.date,note:v.note.trim()})){close();toast('Записано')}};
-  const draw=()=>{inp=h('input',{type:'text',value:v.title,placeholder:'например, уборка, душ, делал приложение',on:{input:e=>v.title=e.target.value}});
-    rc(box,h('h3',null,x.id?'Запись':'Чем занимался'),field('Что',inp),
+  const draw=()=>{inp=h('input',{type:'text',value:v.title,placeholder:'например, уборка, душ, работа',on:{input:e=>v.title=e.target.value}});
+    rc(box,h('h3',null,x.id?'Запись':'Новая запись'),field('Что',inp),
     field('Категория',chips(TC.map(c=>c[1]),TCL[v.cat],l=>{v.cat=TC.find(c=>c[1]===l)[0];draw()})),
     h('div',{class:'cash'},field('С',h('input',{type:'time',value:v.start,on:{input:e=>v.start=e.target.value}})),field('До',h('input',{type:'time',value:v.end,on:{input:e=>v.end=e.target.value}})),field('Или минут',h('input',{type:'number',inputMode:'numeric',value:v.mins,on:{input:e=>v.mins=e.target.value}}))),
     field('День',h('input',{type:'date',value:v.date,on:{input:e=>v.date=e.target.value}})),

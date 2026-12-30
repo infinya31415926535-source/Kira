@@ -101,6 +101,85 @@ def plan_checks(pg, go, flush):
     print('план: не прошло', fails)
     return fails
 
+def money_checks(b):
+    """Подсчёты на выдуманных числах. Дата зафиксирована: 10 февраля 2027."""
+    fails = 0
+    ctx = b.new_context(viewport={'width': 390, 'height': 844})
+    ctx.route(re.compile(r'^https?://'), lambda r: r.abort())
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.clock.set_fixed_time('2027-02-10T12:00:00')
+    url = (OUT / 'index.html').as_uri()
+
+    def ok(got, want, name):
+        nonlocal fails
+        if got != want:
+            fails += 1
+            print('НЕ ПРОШЛО', name, '| вышло', got, '| нужно', want)
+
+    pg.goto(url)
+    pg.wait_for_timeout(400)
+    pg.evaluate("""()=>{const op=(type,cat,amount,date,x={})=>({id:'o'+Math.random(),type,cat,amount,date,who:'',createdAt:1,...x});
+      S.set.accounts=[{id:'a1',name:'А',balance:100000,at:5,date:'2027-02-01'}];S.set.cats.save=[{id:'dep',name:'Первые'},{id:'s2',name:'Вторые'}];
+      S.ops=[op('inc','zp',300000,'2027-02-05'),op('exp','prod',20000,'2027-02-06'),op('inc','vozvrat',5000,'2027-02-07'),op('save','s2',40000,'2027-02-08'),
+        op('inc','izdep',15000,'2027-02-09',{from:'s2'}),op('exp','prod',999,'2027-01-20')];
+      S.rec=[{id:'r1',name:'Аренда',cat:'dom',amount:50000,day:31,from:'2027-02-01',to:''},{id:'r2',name:'Курс',cat:'other',amount:7000,day:20,from:'2027-02-15',to:''},
+        {id:'r3',name:'Старое',cat:'other',amount:1,day:20,from:'',to:'2027-01-31'},{id:'r4',name:'Сеансы',cat:'other',amount:9000,each:3000,days:[5,15,31],day:5,from:'',to:''},
+        {id:'r5',name:'Убрано',cat:'other',amount:1,day:12,from:'',to:'',skip:['2027-02-12']}];
+      S.one=[{id:'n1',name:'Просрочено',cat:'other',amount:2000,month:'2027-02',day:'3'}];S.pinc=[]}""")
+    ok(pg.evaluate("(()=>{const c=calc('2027-02');return [c.inc,c.back,c.exp,c.save]})()"), [300000, 20000, 20000, 40000], 'возврат и снятие не доход')
+    ok(pg.evaluate("accBal(S.set.accounts[0]).b"), 100000 + 300000 - 20000 + 5000 - 40000 + 15000, 'остаток счёта')
+    ok(pg.evaluate("savedNow()"), {'s2|': 25000}, 'снятие из выбранных накоплений')
+    ok(pg.evaluate("timeline(calc('2027-02')).map(e=>[e.name,e.d,e.amt])"),
+       [['Аренда', 28, -50000], ['Курс', 20, -7000], ['Сеансы', 15, -3000], ['Сеансы', 28, -3000], ['Просрочено', 3, -2000]], 'платежи февраля, 31-е число')
+    ok(pg.evaluate("(()=>{const c=calc('2027-02');return [c.parts.dom.rec,c.parts.other.rec]})()"), [50000, 16001], 'план на месяц учитывает платёж с середины месяца')
+    ok(pg.evaluate("freeNow(calc('2027-02'),moneyNow(calc('2027-02')).cash).free"), 360000 - 65000, 'можно потратить')
+    pg.evaluate("R.tab='money';mgo('cal')")
+    ok('срок прошёл: 3-го' in pg.inner_text('#app'), True, 'просроченный платёж виден в календаре')
+    # правка записей не теряет поля
+    pg.evaluate("openOp(S.ops.find(o=>o.from==='s2'))")
+    pg.locator('.sheet').get_by_role('button', name='Сохранить', exact=True).click()
+    pg.wait_for_timeout(100)
+    saved = "JSON.parse(localStorage.kira_test)"
+    ok(pg.evaluate(f"{saved}.some(x=>x.c==='ops'&&x.d.cat==='izdep'&&x.d.from==='s2')"), True, 'снятие помнит, с каких накоплений')
+    pg.evaluate("openRec({id:'r5',name:'Убрано',cat:'other',amount:1,day:12,from:'',to:'',skip:['2027-02-12']})")
+    pg.evaluate("S.rec=[{id:'r5'}]")
+    pg.locator('.sheet').get_by_role('button', name='Сохранить', exact=True).click()
+    pg.wait_for_timeout(100)
+    ok(pg.evaluate(f"({saved}.find(x=>x.p==='rec/r5')||{{d:{{}}}}).d.skip"), ['2027-02-12'], 'убранная дата платежа не возвращается')
+    # сон с вечера 9-го до утра 10-го виден по часам 10-го
+    pg.evaluate("S.time=[{id:'t',title:'Сон',cat:'rest',date:'2027-02-09',start:'23:00',end:'07:00'}];openDayTL('2027-02-10')")
+    ok(pg.locator('.tlf').count(), 1, 'сон на шкале дня')
+    pg.evaluate("document.querySelector('.ov').remove();S.time[0].date='2027-02-10';openDayTL('2027-02-10')")
+    top = pg.evaluate("parseFloat(document.querySelector('.tlf').style.top)")
+    ok(top > 1000, True, 'сон начинается вечером своего дня')
+    ok(pg.evaluate("[1,2,5,11,21,22,112].map(n=>plur(n,'а','б','в')).join('')"), 'абвваб' + 'в', 'окончания чисел')
+    # новый пользователь: первая настройка
+    pg.evaluate("localStorage.setItem('kira_test','[]')")
+    pg.reload()
+    pg.wait_for_timeout(300)
+    pg.locator('.setup input').nth(1).fill('Аня')
+    pg.get_by_role('button', name='Начать').click()
+    pg.wait_for_timeout(300)
+    ok(pg.evaluate("[S.set.cats.inc.some(x=>x.id==='izdep'),S.set.cats.inc.some(x=>x.id==='vozvrat'),S.set.cats.save[0].id]"), [True, True, 'dep'], 'статьи нового пользователя')
+    for t in TABS:
+        pg.evaluate(f"R.stack=[];R.mt='overview';tab('{t.split('-')[0]}')")
+        pg.wait_for_timeout(60)
+        pg.screenshot(path=str(OUT / f'new-{t}.png'), full_page=True)
+    # наступил новый день: открытая страница перечитывается
+    pg.clock.set_fixed_time('2027-02-11T08:00:00')
+    with pg.expect_navigation(timeout=4000):
+        pg.evaluate("setTimeout(dayChk,0)")
+    pg.wait_for_timeout(200)
+    ok(pg.evaluate('TODAY'), '2027-02-11', 'смена дня')
+    if errs:
+        fails += 1
+        print('ОШИБКА деньги', errs[0][:300])
+    ctx.close()
+    print('подсчёты: не прошло', fails)
+    return fails
+
 def main():
     bad = 0
     one = next((x[6:] for x in sys.argv if x.startswith('--tab=')), None)  # нажать кнопки одного экрана, внутренний режим --click
@@ -167,6 +246,7 @@ def main():
                 flush(f'{theme} {tab}')
         print('вкладки открыты:', len(TABS) * 2)
         bad += plan_checks(pg, go, flush)
+        bad += money_checks(b)
 
         b.close()
     if '--click' in sys.argv:  # экраны независимы, проверяем одновременно

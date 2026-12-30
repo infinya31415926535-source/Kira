@@ -1,6 +1,5 @@
 // Кира — дела, проекты, дневник
 // ---------- дела ----------
-const SO={todo:0,wait:1,done:2};
 const byProj=t=>{const p=S.proj.find(x=>x.id===t.proj);return p?(p.order||0):1e15};
 function toggleTask(t){const done=t.status==='done';put(pc('tasks'),t.id,{...clean(t),status:done?'todo':'done',doneAt:done?null:TODAY})}
 // дата выполнения задачи: строка YYYY-MM-DD (бывает записана числом — переводим)
@@ -49,7 +48,7 @@ function projectsView(){
     list(lrow('inbox','Входящие',[h('span',null,'задачи без проекта')],cnt(S.tasks.filter(t=>!t.proj&&t.status!=='done').length),()=>push({v:'project',id:''})),
       lrow('repeat','Расписание',(()=>{const nm_=new Date();const now=pad(nm_.getHours())+':'+pad(nm_.getMinutes());const srt=a=>[...a].filter(x=>!x.tail).sort((a,b)=>(a.from||'').localeCompare(b.from||''));const t=srt(dayItems(TODAY)).filter(x=>(x.e||x).start&&((x.e||x).end||(x.e||x).start)>=now)[0];const tm=srt(dayItems(addD(TODAY,1)))[0];const e=t?(t.e||t):tm?(tm.e||tm):null;return e?[h('span',null,(t?'сегодня ':'завтра ')+(e.start||'')+' · '+e.title)]:[h('span',null,'на сегодня и завтра пусто')]})(),null,()=>push({v:'sched'})),
       lrow('note','Заметки',[h('span',null,'идеи, черновики, наработки')],cnt(S.notes.length),()=>push({v:'notes'})),
-      lrow('check','Сделано',[h('span',null,(()=>{const n=S.tasks.filter(t=>t.status==='done'&&doneDay(t)>=addD(TODAY,-6)).length;return n?'за 7 дней: '+n:'выполненные задачи'})())],null,()=>push({v:'done'})),lrow('pstar','План на год',[h('span',null,'цели до лета 2027')],null,()=>{YR.open=null;push({v:'year'})})),
+      lrow('check','Сделано',[h('span',null,(()=>{const n=S.tasks.filter(t=>t.status==='done'&&doneDay(t)>=addD(TODAY,-6)).length;return n?'за 7 дней: '+n:'выполненные задачи'})())],null,()=>push({v:'done'})),lrow('pstar','План на год',[h('span',null,(yearDoc()||{}).period||'цели и шаги по порядку')],null,()=>{YR.open=null;push({v:'year'})})),
     soon.length?(()=>{const g=[['Просрочено',t=>t.due<TODAY,'warn'],['Сегодня',t=>t.due===TODAY],['Завтра',t=>t.due===addD(TODAY,1)],['На неделе',t=>t.due>addD(TODAY,1)]];
       return g.map(([n,f,c])=>{const ts=soon.filter(f);return ts.length?[sl(h('span',{class:c||''},n+' · '+ts.length)),list(ts.map(t=>taskCard(t,{proj:true,parent:true,noDue:n==='Сегодня'||n==='Завтра'})))]:null})})():null,
     wait.length?[sl('Жду ответа'),list(wait.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
@@ -57,7 +56,7 @@ function projectsView(){
     h('div',{class:'list'},projs.map(p=>{const all=S.tasks.filter(t=>t.proj===p.id);const d=all.filter(t=>t.status==='done').length;const open=all.filter(t=>t.status!=='done');const nx=open.filter(t=>!S.tasks.some(k=>k.parent===t.id&&k.status!=='done')).sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1)[0];
       return h('button',{class:'prj',on:{click:()=>push({v:'project',id:p.id})}},h('span',{class:'li2'},ic(p.icon&&ICONS[p.icon]?p.icon:projIco(p.name))),h('span',{class:'t'},h('span',{class:'prh'},h('b',null,p.name),h('small',null,open.length?String(open.length):'✓')),nx?h('span',{class:'meta'},h('span',null,'дальше: '+nx.title)):null,all.length?h('span',{class:'pbar'},h('i',{style:`width:${d/all.length*100}%`})):null))})));
 }
-const projIco=n=>{n=(n||'').toLowerCase();const m=[['уч','pgrad'],['клуб','pgame'],['заказ','pruler'],['серик','phouse'],['дом','phouse'],['здоров','pheart'],['продвиж','pmega'],['документ','pdoc'],['noir','pmoon'],['нуар','pmoon'],['музык','pnote'],['работ','pbag']];for(const [k,i] of m)if(n.includes(k))return i;return 'pfolder'};
+const projIco=n=>{n=(n||'').toLowerCase();const m=[['уч','pgrad'],['клуб','pgame'],['заказ','pruler'],['дом','phouse'],['здоров','pheart'],['продвиж','pmega'],['документ','pdoc'],['музык','pnote'],['работ','pbag']];for(const [k,i] of m)if(n.includes(k))return i;return 'pfolder'};
 function projectView(cur){
   const id=cur.id||'';const p=S.proj.find(x=>x.id===id);
   backTop(id?(p?p.name:'Проект'):'Входящие',id&&p?icBtn('more','Изменить проект',()=>openProj(p),true):null,icBtn('plus','Новая задача',()=>openTask({proj:id}),true));
@@ -85,16 +84,16 @@ function openProj(p){
     field('Иконка',h('div',{class:'chips'},['pfolder','pgrad','pgame','pruler','phouse','pheart','pmega','pdoc','pmoon','pnote','pbag','pstar'].map(i=>h('button',{type:'button',class:'chip'+((v.icon||projIco(v.name))===i?' on':''),style:'padding:8px','aria-label':i,on:{click:e=>{v.icon=i;e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.currentTarget.classList.add('on')}}},ic(i))))),
     p.id?h('div',{class:'acts'},h('button',{class:'btn',on:{click:()=>move(-1)}},'↑ Выше'),h('button',{class:'btn',on:{click:()=>move(1)}},'↓ Ниже')):null,
     used?h('p',{class:'muted'},`В проекте задач: ${used}. При удалении они перейдут во «Входящие».`):null,err,
-    actions(!!p.id,async()=>{for(const t of S.tasks.filter(t=>t.proj===p.id))await put(pc('tasks'),t.id,{...clean(t),proj:''});const ok=await remove(pc('proj'),p.id);if(ok&&R.stack.length)back();return ok},async()=>{if(!v.name.trim()){err.textContent='Впиши название';return}
-      if(await put(pc('proj'),p.id,{name:v.name.trim(),icon:v.icon.trim(),order:p.order??Date.now()})){close();toast('Сохранено')}},close));
+    actions(!!p.id,async()=>{for(const t of S.tasks.filter(t=>t.proj===p.id))await put(pc('tasks'),t.id,{...clean(t),proj:''});const ok=await remove(pc('proj'),p.id);if(ok&&R.stack.length)back();return ok},async()=>{if(!v.name.trim()){err.textContent='Впишите название';return}
+      if(await put(pc('proj'),p.id,{...clean(p),name:v.name.trim(),icon:v.icon.trim(),order:p.order??Date.now()})){close();toast('Сохранено')}},close));
 }
 function openTask(t){
   const v={title:t.title||'',proj:t.proj??'',parent:t.parent||'',status:t.status||'todo',due:t.due||'',note:t.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});
   const kids=t.id?S.tasks.filter(x=>x.parent===t.id):[];
   let inp;
-  const save=async()=>{if(!v.title.trim()){err.textContent='Впиши задачу';return}
-    const data={title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null,...(t.order!=null?{order:t.order}:{})};
+  const save=async()=>{if(!v.title.trim()){err.textContent='Впишите задачу';return}
+    const data={...clean(t),title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null,...(t.order!=null?{order:t.order}:{})};
     if(await put(pc('tasks'),t.id,data)){if(t.id&&v.proj!==(t.proj||''))for(const k of kids)await put(pc('tasks'),k.id,{...clean(k),proj:v.proj});close();toast('Сохранено')}};
   const draw=()=>{const parents=S.tasks.filter(x=>(x.proj||'')===v.proj&&!x.parent&&x.id!==t.id&&x.status!=='done');
     inp=h('input',{type:'text',value:v.title,placeholder:'Что сделать',on:{input:x=>v.title=x.target.value}});
@@ -133,18 +132,18 @@ function diaryFor(ds){
     bl.length?bl.map(b=>{const es=b.entries||[];return h('div',{class:'blk'},
       h('button',{class:'bh',on:{click:()=>openBlock(b)}},h('b',null,b.title||'Без названия'),h('small',null,es.length?`${es[0].t}${es.length>1?'–'+es[es.length-1].t:''}`:'')),
       es.map(e=>{const full=J.open[e.id];return h('button',{class:'en',on:{click:()=>{J.open[e.id]=!full;render()}}},h('div',{class:'tt'},e.t),
-        h('div',null,h('p',null,full||!e.short?e.raw:e.short),!e.short?h('div',{class:'wait'},'сокращаю…'):(e.short!==e.raw?h('div',{class:'wait'},full?'оригинал · нажми, чтобы свернуть':'нажми — оригинал'):null),
+        h('div',null,h('p',null,full||!e.short?e.raw:e.short),!e.short?h('div',{class:'wait'},'сокращаю…'):(e.short!==e.raw?h('div',{class:'wait'},full?'оригинал · нажмите, чтобы свернуть':'нажмите, чтобы увидеть оригинал'):null),
           full?h('span',{class:'lnk',style:'display:inline-block',on:{click:x=>{x.stopPropagation();openEntry(b,e)}}},'Изменить или удалить'):null))}),
-      h('button',{class:'lnk',on:{click:()=>openWrite(b)}},'+ Дописать'))}):h('p',{class:'empty'},'Записей нет. Видно только тебе.')];
+      h('button',{class:'lnk',on:{click:()=>openWrite(b)}},'+ Дописать'))}):h('p',{class:'empty'},'Записей нет. Видно только вам.')];
 }
 function openWrite(b,ds){
   const v={title:'',text:''};const {box,close}=sheet();const err=h('div',{class:'err'});
-  const ta=h('textarea',{placeholder:'Что происходит, как день, что чувствуешь…',on:{input:x=>v.text=x.target.value}});
-  const save=async()=>{if(!v.text.trim()){err.textContent='Напиши хоть пару слов';return}close();
+  const ta=h('textarea',{placeholder:'Что происходит, как день, что чувствуете…',on:{input:x=>v.text=x.target.value}});
+  const save=async()=>{if(!v.text.trim()){err.textContent='Напишите хоть пару слов';return}close();
     if(b)await addEntry(b,v.text);else await addEntry({date:ds||SD,title:v.title.trim(),entries:[],created:Date.now()},v.text)};
   rc(box,h('h3',null,b?'Дописать: '+(b.title||'блок'):'Новый блок'),
     b?null:field('Название блока',h('input',{type:'text',placeholder:'например, Тренировка',on:{input:x=>v.title=x.target.value}})),
-    field(`Запись · ${nowT()}`,ta),h('p',{class:'muted'},'Пиши как удобно, рядом сохранится сокращённая версия твоими словами.'),err,
+    field(`Запись · ${nowT()}`,ta),h('p',{class:'muted'},AI_OK?'Пишите как удобно, рядом сохранится сокращённая версия вашими словами.':'Видно только вам.'),err,
     actions(false,null,save,close));
   setTimeout(()=>ta.focus(),60);
 }
@@ -158,7 +157,7 @@ function openEntry(b,e){
   const v={raw:e.raw,t:e.t};const {box,close}=sheet();
   rc(box,h('h3',null,'Запись'),field('Время',h('input',{type:'time',value:v.t,on:{input:x=>v.t=x.target.value}})),
     field('Текст',h('textarea',{value:v.raw,on:{input:x=>v.raw=x.target.value}})),
-    h('p',{class:'muted'},'Сокращённая версия пересчитается после сохранения.'),
+    AI_OK?h('p',{class:'muted'},'Сокращённая версия пересчитается после сохранения.'):null,
     actions(true,async()=>{b.entries=(b.entries||[]).filter(x=>x.id!==e.id);return jSave(b)},async()=>{const ch=v.raw.trim()!==e.raw;e.raw=v.raw.trim();e.t=v.t||e.t;if(ch)e.short='';if(!await jSave(b))return;close();toast('Сохранено');
       if(ch){const s=await shorten(e.raw);e.short=s||e.raw;await jSave(b)}},close));
 }

@@ -1,10 +1,10 @@
 // Кира — настройки и «Близость»
 // ---------- настройки ----------
 function usage(k,id){
-  if(k==='people')return S.ops.filter(o=>o.who===id).length+S.rec.filter(r=>r.who===id).length+S.sched.filter(e=>e.who===id).length;
+  if(k==='people')return S.ops.filter(o=>o.who===id).length+S.rec.filter(r=>r.who===id).length+S.sched.filter(e=>e.who===id).length+S.one.filter(x=>x.who===id).length+S.pinc.filter(x=>x.who===id).length+L('accounts').filter(a=>a.who===id).length+(planPeople().includes(id)?1:0);
   if(k==='accounts')return S.ops.filter(o=>o.acc===id).length;
   if(k==='buyCats')return S.buy.filter(b=>b.cat===id).length;
-  return S.ops.filter(o=>o.type===k&&o.cat===id).length+(k==='exp'?S.rec.filter(r=>r.cat===id).length+S.one.filter(o=>o.cat===id).length+L('buyCats').filter(b=>b.exp===id).length:0);
+  return S.ops.filter(o=>o.type===k&&o.cat===id).length+(k==='exp'?S.rec.filter(r=>r.cat===id).length+S.one.filter(o=>o.cat===id).length+L('buyCats').filter(b=>b.exp===id).length:0)+(k==='inc'?S.pinc.filter(x=>x.cat===id).length:0)+(k==='save'?S.ops.filter(o=>o.cat==='izdep'&&(o.from||'dep')===id).length:0);
 }
 function setView(){
   backTop('Настройки');
@@ -18,7 +18,7 @@ function setView(){
 function openItem(k,x){
   const arr=L(k);const v={name:x?x.name:'',limit:x?x.limit??'':'',exp:x?x.exp||'':''};
   const {box,close}=sheet();const err=h('div',{class:'err'});const used=x?usage(k,x.id):0;
-  const save=()=>{if(!v.name.trim()){err.textContent='Впиши название';return}
+  const save=()=>{if(!v.name.trim()){err.textContent='Впишите название';return}
     const t=x||{id:uid()};t.name=v.name.trim();if(k==='exp')t.limit=+v.limit||0;if(k==='buyCats')t.exp=v.exp;if(!x)arr.push(t);saveSet();close()};
   const move=d=>{const i=arr.indexOf(x),j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];saveSet()};
   const draw=()=>rc(box,h('h3',null,(x?'':'Новое: ')+KL[k]),
@@ -35,10 +35,11 @@ function setup(){
   const v={name:'Кира',currency:'₸',people:'',accounts:'Наличные, Карта'};
   const err=h('div',{class:'err'});
   const list=s=>s.split(',').map(x=>x.trim()).filter(Boolean).map(name=>({id:uid(),name}));
-  const exp=['Продукты','Жильё и коммуналка','Транспорт','Связь и интернет','Здоровье','Одежда','Дом и быт','Кафе и доставка','Развлечения','Подарки','Подписки','Другое'];
-  const go=async()=>{const e=exp.map(name=>({id:uid(),name,limit:0}));const byN=n=>e.find(x=>x.name===n).id;
-    const cfg={name:v.name.trim()||'Кира',currency:v.currency,people:list(v.people),accounts:list(v.accounts),cats:{exp:e,inc:list('Зарплата, Подработка, Другое'),debt:list('Другое'),save:list('Накопления')},
-      buyCats:[{id:uid(),name:'Дом',exp:byN('Дом и быт')},{id:uid(),name:'Одежда',exp:byN('Одежда')},{id:uid(),name:'Техника',exp:byN('Другое')},{id:uid(),name:'Другое',exp:byN('Другое')}]};
+  // номера статей из CATLIB: по ним считаются возвраты и накопления, подбираются иконки и группы
+  const lib=(k,ids)=>ids.map(id=>{const x=CATLIB[k].find(c=>c[0]===id);return {id,name:x[1],...(k==='exp'?{limit:0}:{})}});
+  const go=async()=>{
+    const cfg={name:v.name.trim()||'Кира',currency:v.currency,people:list(v.people),accounts:list(v.accounts),cats:{exp:lib('exp',['prod','eda','kommun','proezd','svyaz','podp','byt','uhod','lek','odezhda','kino','podarki','other']),inc:lib('inc',['zp','podrab','vozvrat','izdep','inc_other']),debt:[{id:'debt_other',name:'Другое'}],save:[{id:'dep',name:'Накопления'}]},
+      buyCats:[{id:uid(),name:'Дом',exp:'byt'},{id:uid(),name:'Одежда',exp:'odezhda'},{id:uid(),name:'Техника',exp:'other'},{id:uid(),name:'Другое',exp:'other'}]};
     if(!await put('app','settings',cfg))err.textContent='Не получилось сохранить. Нужен доступ «Участник» или выше.'};
   const draw=()=>rc(app,h('div',{class:'setup'},spark(),h('h2',null,'Новый план'),h('p',{class:'muted'},'Дела, расписание и деньги в одном месте. Всё потом меняется в настройках.'),
     field('Название',h('input',{type:'text',value:v.name,on:{input:e=>v.name=e.target.value}})),
@@ -80,7 +81,7 @@ function intimView(){
   backTop('Близость и цикл');
   privInit();
   if(!P.data){rc(app,h('p',{class:'muted',style:'margin:20px 6px'},'Открываю…'));return}
-  if(P.data.pin&&!P.unlocked){rc(app,pinPad('Введи код',async v=>{if(await hash(v)===P.data.pin)P.unlocked=true;else toast('Неверный код');render()}));return}
+  if(P.data.pin&&!P.unlocked){rc(app,pinPad('Введите код',async v=>{if(await hash(v)===P.data.pin)P.unlocked=true;else toast('Неверный код');render()}));return}
   const ci=cycleInfo();const E=[...P.data.entries].sort((a,b)=>b.date.localeCompare(a.date)||(b.t||0)-(a.t||0));
   const m=P.cm;const off=wdi(m+'-01');const n=mDays(m);
   const cells=WD.map(d=>h('div',{class:'hd'},d));for(let i=0;i<off;i++)cells.push(h('div'));
@@ -88,7 +89,7 @@ function intimView(){
     cells.push(h('button',{class:'c'+(ci.per.has(ds)?' per':ci.pred.has(ds)?' pred':'')+(ds===TODAY?' td':''),on:{click:()=>openIn({date:ds})}},String(d),h('span',{class:'dts'},Array.from({length:Math.min(cl,4)},()=>h('i')))))}
   const thisM=E.filter(e=>e.date.startsWith(CUR)&&e.kind==='close').length;
   rc(app,
-    h('div',{class:'hero',style:'text-align:left'},h('div',{class:'lbl'},'Видите только вы двое'),h('div',{class:'big',style:'white-space:normal;font-size:clamp(28px,8vw,40px);margin-bottom:8px'},ci.last?(ci.onNow?`Месячные, день ${ci.day}`:`День цикла ${ci.day}`):'Цикл не отмечен'),
+    h('div',{class:'hero',style:'text-align:left'},h('div',{class:'lbl'},'Видят все, кому открыт доступ'),h('div',{class:'big',style:'white-space:normal;font-size:clamp(28px,8vw,40px);margin-bottom:8px'},ci.last?(ci.onNow?`Месячные, день ${ci.day}`:`День цикла ${ci.day}`):'Цикл не отмечен'),
       h('div',{class:'lines'},ci.next?h('div',{class:'ln'},h('span',null,'Следующие примерно'),h('b',null,`${dShort(ci.next)} · ${diffD(ci.next,TODAY)>=0?'через '+diffD(ci.next,TODAY)+' дн.':'задержка '+(-diffD(ci.next,TODAY))+' дн.'}`)):null,
         h('div',{class:'ln'},h('span',null,'Длина цикла'),h('b',null,`${ci.cyc} дн.`+(ci.gaps?'':' (по умолчанию)'))),
         h('div',{class:'ln'},h('span',null,'Близость в этом месяце'),h('b',null,String(thisM))))),
@@ -97,7 +98,7 @@ function intimView(){
       h('div',{class:'cal'},cells),h('div',{class:'legend'},h('span',null,h('i',{style:'background:#ef6a5f90'}),'месячные'),h('span',null,h('i',{style:'background:#ef6a5f30'}),'прогноз'),h('span',null,h('i',{style:'background:var(--ink)'}),'близость'))),
     h('p',{class:'muted',style:'margin:8px 6px'},'Прогноз примерный, по средней длине прошлых циклов. Как защита от беременности не подходит.'),
     sl('Записи'),E.length?h('div',{class:'card',style:'padding:0 16px'},E.slice(0,40).map(e=>h('button',{class:'li',on:{click:()=>openIn(e)}},h('div',{class:'t'},h('div',null,IKL[e.kind]||e.kind),h('small',null,[dName(e.date),e.note].filter(Boolean).join(' · ')))))):h('p',{class:'empty'},'Пока пусто'),
-    sl('Защита'),h('button',{class:'btn',on:{click:()=>{if(P.data.pin){delete P.data.pin;privSave().then(()=>toast('Код убран'))}else rc(app,pinPad('Придумай код из 4 цифр',async v=>{P.data.pin=await hash(v);P.unlocked=true;await privSave();toast('Код поставлен');render()}))}}},P.data.pin?'Убрать код':'Поставить код на вход'));
+    sl('Защита'),h('button',{class:'btn',on:{click:()=>{if(P.data.pin){delete P.data.pin;privSave().then(()=>toast('Код убран'))}else rc(app,pinPad('Придумайте код из 4 цифр',async v=>{P.data.pin=await hash(v);P.unlocked=true;await privSave();toast('Код поставлен');render()}))}}},P.data.pin?'Убрать код':'Поставить код на вход'));
 }
 function openIn(e){
   const isNew=!e.t;const v={kind:e.kind||'close',date:e.date||TODAY,note:e.note||''};const {box,close}=sheet();

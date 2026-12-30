@@ -43,7 +43,7 @@ function calGrid(days){
     all.map(x=>h('div',null,x.allday.map(it=>h('button',{class:'cgev ad',style:`--c:${calW(it.e.who||'')||'#888'}`,on:{click:()=>openEv(it.e)}},it.e.title))))):null;
   const body=h('div',{class:'cgb',style:`grid-template-columns:40px repeat(${days.length},1fr);height:${24*H}px`});
   body.append(h('div',{class:'cgt'},Array.from({length:24},(_,i)=>h('span',{style:`top:${i*H}px`},i?pad(i)+':00':''))));
-  all.forEach((x,di)=>{const col=h('div',{class:'cgc'+(days[di]===TODAY?' now':''),on:{click:ev=>{if(ev.target!==col)return;const y=ev.offsetY;const hh=Math.floor(y/H);openEv({date:days[di],rep:'once',start:pad(hh)+':00',end:pad(Math.min(23,hh+1))+':00'})}}});
+  all.forEach((x,di)=>{const col=h('div',{class:'cgc'+(days[di]===TODAY?' now':''),on:{click:ev=>{if(ev.target!==col)return;const y=ev.offsetY;const hh=Math.floor(y/H);openEv({date:days[di],rep:'once',start:pad(hh)+':00',end:hh>22?'23:59':pad(hh+1)+':00'})}}});
     for(const it of x.timed){const off=Math.min(it.lane*(days.length>3?22:16),60);col.append(h('button',{class:'cgev',style:`top:${it.a/60*H}px;height:${Math.max(18,(it.b-it.a)/60*H-2)}px;left:calc(${off}% + 1px);right:1px;z-index:${1+it.lane};--c:${calW(it.e.who||'')||'#888'}`,on:{click:()=>openEv(it.e,days[di])}},
       h('b',null,it.e.title),(it.b-it.a)>=45&&days.length<4?h('small',null,(it.tail?'… ':it.from)+(it.to?'–'+it.to:'')):null))}
     if(days[di]===TODAY){const d=new Date();col.append(h('i',{class:'cgn',style:`top:${(d.getHours()*60+d.getMinutes())/60*H}px`}))}
@@ -66,14 +66,14 @@ function openDayTL(ds){
     // факт: чем занимался (из «Время»), отдельной колонкой справа
     const tm=t=>{const [a,b]=String(t).split(':').map(Number);return a*60+(b||0)};const facts=[];
     for(const x of (S.time||[])){if(!x.start||!x.end)continue;const ov=x.end<=x.start;
-      if(x.date===ds){if(ov&&isSleep(x))facts.push({x,a:0,b:tm(x.end)});else facts.push({x,a:tm(x.start),b:ov?1440:tm(x.end)})}
-      else if(isSleep(x)&&ov&&x.date===addD(ds,1))facts.push({x,a:tm(x.start),b:1440})}
+      if(x.date===ds)facts.push({x,a:tm(x.start),b:ov?1440:tm(x.end)}); // дата записи — день начала
+      if(ov&&x.date===addD(ds,-1))facts.push({x,a:0,b:tm(x.end)})}
     const allA=[...timed.map(x=>x.a),...facts.map(f=>f.a)];
     const first=allA.length?Math.min(...allA.map(a=>Math.floor(a/60))):8;const from=Math.max(0,Math.min(first,8));const hasF=facts.length>0;
     const hrs=[];for(let i=from;i<24;i++)hrs.push(i);
     const grid=h('div',{class:'tl',style:`height:${(24-from)*H+20}px`},
       hrs.map(i=>h('div',{class:'tlh',style:`top:${(i-from)*H}px`},h('span',null,pad(i)+':00'),h('i'))),
-      hrs.map(i=>h('button',{class:'tlslot',style:`top:${(i-from)*H}px;height:${H}px`,'aria-label':'Добавить в '+pad(i)+':00',on:{click:()=>{close();openEv({date:ds,rep:'once',start:pad(i)+':00',end:pad(Math.min(23,i+1))+':00'})}}})),
+      hrs.map(i=>h('button',{class:'tlslot',style:`top:${(i-from)*H}px;height:${H}px`,'aria-label':'Добавить в '+pad(i)+':00',on:{click:()=>{close();openEv({date:ds,rep:'once',start:pad(i)+':00',end:i>22?'23:59':pad(i+1)+':00'})}}})),
       timed.map(it=>{const top=(it.a/60-from)*H+6,ht=Math.max(34,(it.b-it.a)/60*H-12);const off=Math.min(it.lane*18,54);
         return h('button',{class:'tle'+(ht<48?' one':'')+(hasF?' nar':''),style:`top:${top}px;height:${ht}px;left:calc(64px + ${off}%);${hasF?'right:34%;':''}z-index:${2+it.lane};--c:${calW(it.e.who||'')||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},
           h('b',null,it.e.title),h('small',null,it.tail?'до '+it.to:(it.from+(it.to?'–'+it.to:''))))}),
@@ -84,7 +84,7 @@ function openDayTL(ds){
         h('b',null,toD(ds).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})),
         h('button',{class:'icb','aria-label':'Следующий день',on:{click:()=>{ds=addD(ds,1);draw()}}},ic('chev'))),
       allday.length?h('div',{class:'tlad'},allday.map(it=>h('button',{class:'tle ad',style:`--c:${calW(it.e.who||'')||'var(--ink)'}`,on:{click:()=>{close();openEv(it.e,ds)}}},h('b',null,it.e.title),h('small',null,'весь день')))):null,
-      hasF?h('div',{class:'tllg'},h('span',null,'План'),h('span',null,'Что делал')):null,
+      hasF?h('div',{class:'tllg'},h('span',null,'План'),h('span',null,'На деле')):null,
       grid,h('button',{class:'btn ghost',style:'width:100%;margin-top:10px',on:{click:()=>{close();CAL.list=false;CAL.mode='3';CAL.at=ds;push({v:'sched'})}}},'Открыть календарь'));
     const n=(ds===TODAY?new Date().getHours():(timed[0]?Math.floor(timed[0].a/60):from))-from;setTimeout(()=>{box.scrollTop=Math.max(0,n-1)*H},0)};
   draw();
@@ -106,7 +106,7 @@ function schedListView(){
   const sw=h('div',{class:'seg',style:'margin-bottom:8px'},[[false,'Календарь'],[true,'Список']].map(([k,l])=>h('button',{class:CAL.list===k?'on':'',on:{click:()=>{CAL.list=k;render()}}},l)));
   if(!CAL.list){rc(app,sw,calView());return}
   const groups=[...vis('people').map(p=>[p.id,p.name]),['','Без человека']];
-  const out=[sw,h('p',{class:'muted',style:'margin:0 6px'},'Всё повторяющееся. Нажми, чтобы изменить.')];
+  const out=[sw,h('p',{class:'muted',style:'margin:0 6px'},'Всё повторяющееся. Нажмите, чтобы изменить.')];
   for(const [id,name] of groups){const es=S.sched.filter(e=>(e.who||'')===id).sort((a,b)=>((a.days||[])[0]??9)-((b.days||[])[0]??9)||(a.start||'').localeCompare(b.start||''));if(!es.length)continue;
     out.push(sl(name),h('div',{class:'evl'},es.map(e=>h('button',{class:'evr',on:{click:()=>openEv(e)}},h('div',{class:'tm'},e.start||'—',h('small',null,e.end?'до '+e.end:'')),h('div',{class:'ln2 '+(e.kind||'other')}),h('div',null,h('b',null,e.title),h('small',null,[repText(e),e.until?'до '+dShort(e.until):null,e.place].filter(Boolean).join(' · ')))))))}
   out.push(h('button',{class:'btn ghost add',on:{click:()=>openEv({date:TODAY})}},'+ Добавить в расписание'));
@@ -115,7 +115,7 @@ function schedListView(){
 function openEv(e,day){day=day||SD;
   const v={title:e.title||'',who:e.who??'',kind:e.kind||'other',rep:e.rep||(e.id?'week':'once'),days:[...(e.days||[wdi(e.date||SD)])],every:e.every||2,date:e.date||SD,until:e.until||'',start:e.start||'',end:e.end||'',place:e.place||'',note:e.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});
-  const save=async()=>{if(!v.title.trim()){err.textContent='Впиши название';return}if(v.rep==='week'&&!v.days.length){err.textContent='Выбери дни недели';return}if(!v.date){err.textContent='Укажи дату';return}
+  const save=async()=>{if(!v.title.trim()){err.textContent='Впишите название';return}if(v.rep==='week'&&!v.days.length){err.textContent='Выберите дни недели';return}if(!v.date){err.textContent='Укажите дату';return}
     if(await put('sched',e.id,{title:v.title.trim(),who:v.who,kind:v.kind,rep:v.rep,days:v.rep==='week'?[...v.days].sort():[],every:v.rep==='cycle'?Math.max(1,+v.every||1):null,date:v.date,until:v.rep==='once'?'':v.until,start:v.start,end:v.end,place:v.place.trim(),note:v.note.trim(),skip:(e.skip||[]).filter(d=>d>=addD(TODAY,-60))})){close();toast('Сохранено')}};
   const draw=()=>rc(box,h('h3',null,e.id?'Событие':'Новое событие'),
     field('Название',h('input',{type:'text',value:v.title,placeholder:'например, Эргономика',on:{input:x=>v.title=x.target.value}})),
@@ -129,7 +129,7 @@ function openEv(e,day){day=day||SD;
     h('div',{class:'cash'},field(v.rep==='once'?'Дата':v.rep==='cycle'?'Первый день':'С какого',h('input',{type:'date',value:v.date,on:{input:x=>v.date=x.target.value}})),v.rep!=='once'?field('По какое',h('input',{type:'date',value:v.until,on:{input:x=>v.until=x.target.value}})):null),
     field('Место',h('input',{type:'text',value:v.place,placeholder:'необязательно',on:{input:x=>v.place=x.target.value}})),
     field('Заметка',h('input',{type:'text',value:v.note,placeholder:'преподаватель, что взять…',on:{input:x=>v.note=x.target.value}})),err,
-    e.id&&e.rep!=='once'&&occurs(e,day)?h('button',{class:'btn ghost',style:'width:100%;margin:4px 0 8px',on:{click:async()=>{if(await put('sched',e.id,{...clean(e),skip:[...(e.skip||[]),day]})){close();toast('Убрал на '+dShort(day))}}}},'Убрать только на '+dShort(day)):null,
+    e.id&&e.rep!=='once'&&occurs(e,day)?h('button',{class:'btn ghost',style:'width:100%;margin:4px 0 8px',on:{click:async()=>{if(await put('sched',e.id,{...clean(e),skip:[...(e.skip||[]),day]})){close();toast('Убрано на '+dShort(day))}}}},'Убрать только на '+dShort(day)):null,
     actions(!!e.id,()=>remove('sched',e.id),save,close));
   draw();
 }

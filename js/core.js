@@ -124,6 +124,9 @@ plus:'<path d="M12 5v14M5 12h14"/>',
 const app=document.getElementById('app'),topEl=document.getElementById('top'),navEl=document.getElementById('nav');
 const pad=n=>String(n).padStart(2,'0');
 const d0=new Date();const TODAY=`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(d0.getDate())}`;const CUR=TODAY.slice(0,7);
+// приложение могло остаться открытым с вечера: наступил новый день — перечитать страницу, если ничего не вводят
+const dayChk=()=>{if(fromD(new Date())!==TODAY&&!document.hidden&&!document.querySelector('.ov'))location.reload()};
+document.addEventListener('visibilitychange',dayChk);window.addEventListener('pageshow',dayChk);setInterval(dayChk,60000);
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const h=(t,p,...c)=>{const e=document.createElement(t);if(p)for(const k in p){const v=p[k];if(v==null)continue;if(k==='on')for(const ev in v)e.addEventListener(ev,v[ev]);else if(k==='class')e.className=v;else if(k.includes('-'))e.setAttribute(k,v);else e[k]=v}for(const x of c.flat(3)){if(x==null||x===false)continue;e.append(x instanceof Node?x:String(x))}return e};
 const rc=(el,...c)=>el.replaceChildren(...c.flat(3).filter(x=>x!=null&&x!==false));
@@ -137,6 +140,7 @@ const diffD=(a,b)=>Math.round((toD(a)-toD(b))/864e5);
 const wdi=s=>(toD(s).getDay()+6)%7;
 const mDays=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()};
 const shift=(m,d)=>{let[y,mo]=m.split('-').map(Number);mo+=d;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return `${y}-${pad(mo)}`};
+const plur=(n,a,b,c)=>{const x=n%100,y=n%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c}; // 1 трата, 2 траты, 5 трат
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const mName=m=>{const[y,mo]=m.split('-').map(Number);return cap(new Date(y,mo-1,1).toLocaleDateString('ru-RU',{month:'long'}))+' '+y};
 const dName=d=>toD(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'});
@@ -170,12 +174,12 @@ function norm(x){x=x||{};return{...x,name:x.name||'Кира',currency:x.currency
 async function put(col,id,data){
   if(!db){toast('Нет связи с хранилищем');return false}
   try{if(id)await db.doc(col+'/'+id).set(data);else await db.collection(col).add(data);return true}
-  catch(e){toast(e&&e.code==='offline'?'Нет сети — не сохранилось':e&&e.code==='invalid_argument'?'Нет прав на запись':'Не сохранилось, попробуй ещё раз');return false}
+  catch(e){toast(e&&e.code==='offline'?'Нет сети — не сохранилось':e&&e.code==='invalid_argument'?'Нет прав на запись':'Не сохранилось, попробуйте ещё раз');return false}
 }
 async function remove(col,id,quiet,more=[]){let old=null;try{const g=await db.doc(col+'/'+id).get();if(g.exists)old=JSON.parse(JSON.stringify(g.data()))}catch(e){}
   try{await db.doc(col+'/'+id).delete()}catch(e){toast(e&&e.code==='offline'?'Нет сети — не удалилось':'Не удалилось');return false}
   if(quiet)return true;
-  if(old){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},'Удалено',h('button',{on:{click:async()=>{b.remove();if(await put(col,id,old)){for(const [c,i,d] of more)await put(c,i,d);toast('Вернул')}}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
+  if(old){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},'Удалено',h('button',{on:{click:async()=>{b.remove();if(await put(col,id,old)){for(const [c,i,d] of more)await put(c,i,d);toast('Возвращено')}}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
   return true}
 let saving=Promise.resolve();let rt=0;const rerender=()=>{clearTimeout(rt);rt=setTimeout(render,40)};
 function saveSet(){render();saving=saving.then(()=>put('app','settings',JSON.parse(JSON.stringify(S.set)))).then(ok=>{if(ok)toast('Сохранено')})}
@@ -228,7 +232,7 @@ const CATLIB={exp:[
  ['pet','Питомец','paw'],['deti','Дети','bear'],['sem','Семья','people'],['podarki','Подарки','gift'],['ny','Праздники','tree'],
  ['kino','Кино и развлечения','film'],['igry','Игры','pgame'],['hobbi','Хобби','palette'],['muzyka','Музыка','pnote'],['knigi','Книги','book'],['ucheba','Учёба и курсы','pgrad'],
  ['puteshestvia','Путешествия','plane'],['otel','Жильё в поездке','bed'],['rabota','Работа и софт','wrench'],['nalogi','Налоги и сборы','receipt'],['shtrafy','Штрафы','alert'],['blagotv','Благотворительность','hand'],['other','Другое','box']],
- inc:[['zp','Зарплата','pbag'],['podrab','Подработка','coins'],['zakaz','Оплата заказа','pruler'],['stip','Стипендия','pgrad'],['phones','Продажа телефонов','mobile'],['prodazha','Продажа вещей','tag'],['vozvrat','Возврат долга','undo'],['izdep','Снял с депозита','undo'],['podarok_in','Подарок','gift'],['keshbek','Кэшбэк','money'],['procenty','Проценты','trend'],['inc_other','Другое','plus']]};
+ inc:[['zp','Зарплата','pbag'],['podrab','Подработка','coins'],['zakaz','Оплата заказа','pruler'],['stip','Стипендия','pgrad'],['phones','Продажа телефонов','mobile'],['prodazha','Продажа вещей','tag'],['vozvrat','Возврат долга','undo'],['izdep','Снятие с накоплений','undo'],['podarok_in','Подарок','gift'],['keshbek','Кэшбэк','money'],['procenty','Проценты','trend'],['inc_other','Другое','plus']]};
 const CATEMO={'🛒':'cart','🍔':'burger','🍽️':'food','🛵':'scooter','☕':'coffee','🍷':'wine','🍫':'candy','🏦':'bank','🏠':'phouse','🔑':'key','💡':'bulb','📶':'wifi','🔁':'repeat','🚌':'bus','🚕':'taxi','🛣️':'road','⛽':'fuel','🚗':'car','🅿️':'parking','🚬':'smoke','⚡':'bolt','🧴':'bottle','💅':'lipstick','💈':'scissors','💊':'pill','🩺':'stetho','🦷':'teeth','🧠':'chat','🏋️':'dumb','🧽':'bucket','🛋️':'sofa','🛠️':'hammer','💻':'laptop','👕':'shirt','🐾':'paw','🧸':'bear','👨‍👩‍👧':'people','🎁':'gift','🎄':'tree','🎬':'film','🎮':'pgame','🎨':'palette','🎸':'pnote','📚':'book','🎓':'pgrad','✈️':'plane','🏨':'bed','🧰':'wrench','🧾':'receipt','🚨':'alert','🤲':'hand','📦':'box','💼':'pbag','🧩':'coins','🏗️':'pruler','📱':'mobile','🏷️':'tag','↩️':'undo','💳':'money','📈':'trend','➕':'plus'};
 const catIco=(k,id)=>{const x=L(k).find(y=>y.id===id),l=(CATLIB[k]||[]).find(y=>y[0]===id);if(x&&x.icon&&ICONS[x.icon])return x.icon;if(l)return l[2];if(x&&x.icon&&CATEMO[x.icon])return CATEMO[x.icon];return k==='inc'?'plus':'box'};
 const ici=n=>{const s=ic(n);s.classList.add('ci');return s};
@@ -242,7 +246,7 @@ function openCatLib(k,onPick){
       h('div',{class:'chips',style:'margin:12px 0'},items.map(x=>h('button',{type:'button',class:'chip',on:{click:()=>add(x[0],x[1],x[2])}},ici(x[2]),x[1]))),
       sl('Своя статья'),
       h('input',{type:'text',placeholder:'название',value:custom,on:{input:e=>custom=e.target.value}}),h('div',{class:'chips',style:'margin-top:10px'},CICONS.map(i=>h('button',{type:'button',class:'chip'+(ico===i?' on':''),style:'padding:8px','aria-label':i,on:{click:e=>{ico=i;e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.currentTarget.classList.add('on')}}},ic(i)))),
-      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{const n=custom.trim();if(!n){toast('Впиши название');return}add('c'+Date.now().toString(36),n,ico)}}},'Добавить своё')))};
+      h('div',{class:'acts'},h('button',{class:'btn',on:{click:close}},'Закрыть'),h('button',{class:'btn pri',on:{click:()=>{const n=custom.trim();if(!n){toast('Впишите название');return}add('c'+Date.now().toString(36),n,ico)}}},'Добавить своё')))};
   const add=(id,name,icon)=>{const arr=S.set.cats[k]||(S.set.cats[k]=[]);const ex=arr.find(x=>x.id===id);if(ex){ex.hidden=false;ex.icon=ex.icon||icon}else arr.push({id,name,icon,...(k==='exp'?{limit:0}:{})});saveSet();close();onPick&&onPick(id)};
   draw();
 }
@@ -256,9 +260,6 @@ function actions(canDel,onDel,onSave,close,saveLabel){
 }
 const sl=(t,btn)=>h('div',{class:'sl'},h('span',null,t),btn||null);
 const nc=(icon,body,o={})=>h('div',{class:'nc'+(o.cls?' '+o.cls:'')},h('div',{class:'tl'},ic(icon)),body);
-function ring(d,n){const s=sv('svg',{viewBox:'0 0 32 32',width:30,height:30,'aria-hidden':'true'});const r=12,C2=2*Math.PI*r,p=n?d/n:0;
-  s.append(sv('circle',{cx:16,cy:16,r,fill:'none',stroke:'currentColor','stroke-opacity':.15,'stroke-width':3}),sv('circle',{cx:16,cy:16,r,fill:'none',stroke:'currentColor','stroke-width':3,'stroke-dasharray':`${C2*p} ${C2}`,transform:'rotate(-90 16 16)','stroke-linecap':'round'}));return s}
-
 // ---------- меню и быстрое добавление ----------
 async function openAiGuide(){
   const {box,close}=sheet();rc(box,h('h3',null,'Инструкция для ИИ'),h('p',{class:'muted'},'Загружаю…'));
@@ -284,7 +285,7 @@ function openMenu(){
   const {box,close}=sheet();
   const row=(i,t,s,fn)=>h('button',{class:'qrow',on:{click:()=>{close();fn()}}},h('span',{class:'qi'},ic(i)),h('span',null,h('b',null,t),s?h('small',null,s):null));
   rc(box,h('h3',null,S.set.name),
-    row('pheart','Близость и цикл','видите только вы двое',()=>{P.unlocked=false;push({v:'intim'})}),
+    row('pheart','Близость и цикл','видят все, кому открыт доступ',()=>{P.unlocked=false;push({v:'intim'})}),
     row('gear','Настройки','люди, счета, статьи, валюта',()=>push({v:'settings'})),
     row('spark','Инструкция для ИИ-помощника','как нейросеть должна записывать данные',openAiGuide),
     row('moon','Тема',({dark:'тёмная',light:'светлая',auto:'как в телефоне'})[document.documentElement.dataset.theme]||'тёмная',openTheme),
@@ -296,6 +297,7 @@ function openMenu(){
     else if(st==='installed'&&dk.install.open)box.append(row('day','Открыть на компьютере','приложение уже установлено',()=>dk.install.open()))}catch(e){}})();
 }
 
+const MYCOLS=['tasks','proj','time','notes','year','journal','food','workouts','days']; // личные разделы в выгрузке
 async function importOld(){
   const inp=h('input',{type:'file',accept:'.json,application/json'});
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;let o;
@@ -306,7 +308,7 @@ async function importOld(){
     const strip=d=>{d={...d};if('photo' in d)d.photo='';if(Array.isArray(d.photos))d.photos=[];return d};
     if(o.settings)await put2('app/settings',{...(PLAN()?{plan:PLAN()}:{}),...o.settings}); // в старых выгрузках плана нет
     for(const k of COLS)for(const x of o[k]||[]){const {id,...d}=x;if(id)await put2(k+'/'+id,d)}
-    if(ME.PB){for(const k of ['tasks','proj','time','journal','food','workouts','days'])for(const x of o['my_'+k]||[]){const {id,...d}=x;if(id)await put2(pc(k)+'/'+id,strip(d))}
+    if(ME.PB){for(const k of MYCOLS)for(const x of o['my_'+k]||[]){const {id,...d}=x;if(id)await put2(pc(k)+'/'+id,strip(d))}
       if(o.my_goal)await put2(ME.PB,o.my_goal)}
     if(o.intim)await put2('shared/intim',o.intim);
     toast(bad?`Перенесено ${n}, не вышло ${bad}`:`Перенесено записей: ${n}`);rerender()};
@@ -319,7 +321,7 @@ async function exportAll(){
   const gd=async p=>{try{const d=await db.doc(p).get();return d.exists?d.data():null}catch(e){return null}};
   const out={app:'Кира',exported:new Date().toISOString(),settings:S.set};
   for(const k of COLS)out[k]=await g(k);
-  if(ME.PB){for(const k of ['tasks','proj','time','journal','food','workouts','days'])out['my_'+k]=await g(pc(k));out.my_goal=await gd(ME.PB)}
+  if(ME.PB){for(const k of MYCOLS)out['my_'+k]=await g(pc(k));out.my_goal=await gd(ME.PB)}
   out.intim=await gd('shared/intim');
   const text=JSON.stringify(out,null,1);const filename=`kira-${TODAY}.json`;
   try{await dl.save({filename,data:text});toast('Готово')}catch(e){try{await dl.save({filename,data:new Blob([text],{type:'application/json'})});toast('Готово')}catch(e2){toast('Не сохранилось')}}
@@ -330,7 +332,7 @@ function quickAdd(ctx){
   const ds=ctx==='day'?SD:TODAY;const dl=ds===TODAY?'сегодня':dShort(ds);
   rc(box,h('h3',null,'Добавить · '+dl),h('div',{class:'list'},
     it('check','Задача',ctx==='day'&&ds!==TODAY?'на '+dl:'в проект или во входящие',()=>openTask({due:ctx==='day'&&ds!==TODAY?ds:''})),
-    it('clock','Чем занимался','время: работа, уборка, отдых',()=>openTime({date:ds})),
+    it('clock','Занятие','время: работа, уборка, отдых',()=>openTime({date:ds})),
     it('food','Еда','калории и БЖУ',()=>openFood({date:ds})),
     it('dumb','Тренировка','упражнения, подходы, повторы',()=>openWo({date:ds})),
     it('scale','Вес','утренний вес',()=>openWeight(ds)),
@@ -339,7 +341,7 @@ function quickAdd(ctx){
     it('money','Трата или доход','в финансы',()=>openOp({date:ds})),
     it('repeat','Событие','в расписание',()=>openEv({date:ds})),
     it('cart','Покупка','в список «купить потом»',()=>openBuy({prio:'need'})),
-    it('spark','Вставить от Claude','текст, который подготовил Claude в чате',()=>openImport())));
+    it('spark','Вставить от ИИ-помощника','текст, который он подготовил в чате',()=>openImport())));
 }
 
 // ---------- импорт от Claude ----------
@@ -352,7 +354,7 @@ function impParse(txt){
     if(!x||typeof x!=='object'||!IMP_L[x.to])throw new Error('Запись '+(i+1)+': неизвестный раздел «'+(x&&x.to)+'»');
     const d=x.data&&typeof x.data==='object'?x.data:{};
     if(x.to==='ops'&&!(+d.amount>0))throw new Error('Запись '+(i+1)+': нет суммы');
-    if(x.to==='weight'&&!(+x.kg>20&&+x.kg<300))throw new Error('Запись '+(i+1)+': проверь вес');
+    if(x.to==='weight'&&!(+x.kg>20&&+x.kg<300))throw new Error('Запись '+(i+1)+': проверьте вес');
     if(x.to==='journal'&&!String(x.text||'').trim())throw new Error('Запись '+(i+1)+': пустой текст');
     if(x.to==='intim'&&!['close','pstart','pend'].includes(x.kind))throw new Error('Запись '+(i+1)+': неизвестный тип');
     return x});
@@ -375,24 +377,24 @@ async function impWrite(x){const d={...(x.data||{})};
     if(x.to==='tasks'){d.status=d.status||'todo';d.created=Date.now();d.doneAt=d.doneAt??null;d.proj=d.proj||'';d.parent=d.parent||'';d.due=d.due||'';d.note=d.note||''}
     if(x.to==='food'){d.time=d.time||nowT();d.photo='';for(const k of['kcal','p','f','c'])d[k]=+d[k]||0}
     return put(pc(x.to),null,d)}
-  if(x.to==='weight'){const ds=x.date||TODAY;let cur={};try{const g=await db.doc(pc('days')+'/'+ds).get();if(g.exists)cur=g.data()}catch(e){toast('Нет связи, попробуй ещё раз');return false}return put(pc('days'),ds,{...cur,weight:+x.kg})}
+  if(x.to==='weight'){const ds=x.date||TODAY;let cur={};try{const g=await db.doc(pc('days')+'/'+ds).get();if(g.exists)cur=g.data()}catch(e){toast('Нет связи, попробуйте ещё раз');return false}return put(pc('days'),ds,{...cur,weight:+x.kg})}
   if(x.to==='journal'){const ds=x.date||TODAY;let bl=J.blocks;try{const g=await db.collection(pc('journal')).get();bl=g.docs.map(q=>({...q.data(),id:q.id}))}catch(e){}let b=bl.find(y=>y.date===ds);const t=Date.now();
     const e={id:'e'+t,raw:String(x.text).trim(),short:String(x.short||x.text).trim(),t:nowT(),ts:t};
     if(b){b={...b,entries:[...(b.entries||[]),e]}}else b={title:'День',date:ds,created:t,entries:[e]};return jSave(b)}
-  if(x.to==='intim'){privInit();let snap={entries:[]};try{const g=await db.doc('shared/intim').get();if(g.exists)snap=g.data()}catch(e){toast('Нет связи, попробуй ещё раз');return false}
+  if(x.to==='intim'){privInit();let snap={entries:[]};try{const g=await db.doc('shared/intim').get();if(g.exists)snap=g.data()}catch(e){toast('Нет связи, попробуйте ещё раз');return false}
     const E=[...(snap.entries||[]),{kind:x.kind,date:x.date||TODAY,note:String(x.note||''),t:Date.now()}];
     try{await db.doc('shared/intim').set({...snap,entries:E});return true}catch(e){toast('Не сохранилось');return false}}
   return false}
 function openImport(){
   const {box,close}=sheet();let txt='',items=null;const err=h('div',{class:'err'});const prev=h('div',{class:'list'});
-  const ta=h('textarea',{placeholder:'Вставь сюда ответ Claude',on:{input:e=>{txt=e.target.value;check()}}});
+  const ta=h('textarea',{placeholder:'Вставьте сюда ответ ИИ-помощника',on:{input:e=>{txt=e.target.value;check()}}});
   function check(){err.textContent='';items=null;rc(prev);if(!txt.trim())return;
     try{items=impParse(txt);rc(prev,items.map(x=>h('div',{class:'lr'},h('span',{class:'t'},h('b',null,IMP_L[x.to]),h('span',{class:'meta'},impDesc(x))))))}
     catch(e){err.textContent=e.message||'Не получилось прочитать'}}
-  const save=async()=>{if(!items){err.textContent=err.textContent||'Вставь текст от Claude';return}
+  const save=async()=>{if(!items){err.textContent=err.textContent||'Вставьте текст от ИИ-помощника';return}
     let ok=0;for(const x of items)if(await impWrite(x))ok++;
     close();toast(ok===items.length?'Записано: '+ok:'Записано '+ok+' из '+items.length);rerender()};
-  rc(box,h('h3',null,'Вставить от Claude'),h('p',{class:'muted'},'Claude в чате готовит записи, ты копируешь его ответ и вставляешь сюда.'),
+  rc(box,h('h3',null,'Вставить от ИИ-помощника'),h('p',{class:'muted'},'ИИ-помощник в чате готовит записи, вы копируете его ответ и вставляете сюда. Что ему объяснить, написано в меню: «Инструкция для ИИ-помощника».'),
     field('Текст',ta),prev,err,actions(false,null,save,close,'Записать'));
 }
 

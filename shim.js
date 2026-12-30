@@ -20,7 +20,7 @@ function css(){const s=document.createElement('style');s.textContent=`
 
 function loginScreen(text){
   css();const w=document.createElement('div');w.id='login';
-  w.innerHTML=`<form><h1>Кира</h1><p>${text||'Войди своей почтой и паролем.'}</p>
+  w.innerHTML=`<form><h1>Кира</h1><p>${text||'Войдите со своей почтой и паролем.'}</p>
   <input type="email" name="e" placeholder="Почта" autocomplete="email" required>
   <input type="password" name="p" placeholder="Пароль (от 6 символов)" autocomplete="current-password" required minlength="6">
   <div class="msg"></div><button type="submit">Войти</button><button type="button" class="alt">Создать аккаунт</button></form>`;
@@ -28,7 +28,7 @@ function loginScreen(text){
   const f=w.querySelector('form'),msg=w.querySelector('.msg');
   const go=async signup=>{msg.className='msg';msg.textContent='…';
     const email=f.e.value.trim(),password=f.p.value;
-    if(!email||password.length<6){msg.textContent='Впиши почту и пароль от 6 символов';return}
+    if(!email||password.length<6){msg.textContent='Впишите почту и пароль от 6 символов';return}
     const r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
     if(r.error){msg.textContent=/confirm/i.test(r.error.message)?'Почта ещё не подтверждена. Напишите владельцу, он включит доступ.':/Invalid login/i.test(r.error.message)?'Неверная почта или пароль':r.error.message;return}
     if(signup&&!r.data.session){msg.className='msg ok';msg.textContent='Аккаунт создан. Напишите владельцу, чтобы он открыл доступ, потом войдите.';return}
