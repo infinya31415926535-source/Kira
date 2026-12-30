@@ -32,7 +32,7 @@ def build():
     (OUT / 'index.html').write_text(s, encoding='utf-8')
 
 def plan_checks(pg, go, flush):
-    """План: показ, пустое состояние, настройка с нуля, перенос старого плана."""
+    """План: показ, пустое состояние, настройка с нуля."""
     fails = 0
     settings = "JSON.parse(localStorage.kira_test).find(x=>x.p==='app/settings').d"
     get = lambda expr='': pg.evaluate(f'()=>{{const s={settings};return s{expr}}}')
@@ -98,27 +98,7 @@ def plan_checks(pg, go, flush):
     ok('2100 ккал' in pg.inner_text('#app') and 'Плана пока нет' not in pg.inner_text('#app'), 'план виден после перезагрузки')
     flush('без плана')
 
-    # перенос старого плана
-    go('health', case='legacy')
-    pg.wait_for_timeout(300)
-    now = get()
-    pl = now.pop('plan', None)
-    ok(pl == pg.evaluate('JSON.parse(JSON.stringify(OLDPLAN))'), 'перенос записал план целиком')
-    ok(now == pg.evaluate("()=>window.__DEMO().find(x=>x.p==='app/settings').d"), 'перенос не тронул остальные настройки')
-    ok(pg.evaluate('planWho()') == 'rajan' and 'Плана пока нет' not in pg.inner_text('#app'), 'перенесённый план показан')
-    for name, js in (('train', "{v:'plan',k:'train'}"), ('food', "{v:'plan',k:'food'}")):
-        pg.evaluate(f'R.stack=[];push({js})'); shot(f'legacy-{name}')
-    pg.evaluate("savePlan(p=>{p.food.rajan.kcal=1})"); pg.wait_for_timeout(100)
-    pg.reload(); pg.wait_for_timeout(500)
-    ok(get('.plan.food.rajan.kcal') == 1, 'повторного переноса нет')
-    # нет сети при запуске: ничего не пишем, переносим, когда она появится
-    go('health', case='offline')
-    pg.wait_for_timeout(200)
-    ok(get('.plan') is None, 'без сети перенос не пишет')
-    pg.evaluate("window.__online=true;dispatchEvent(new Event('online'))"); pg.wait_for_timeout(1900)
-    ok(get('.plan') is not None, 'перенос после появления сети')
-    flush('перенос')
-    print('план и перенос: не прошло', fails)
+    print('план: не прошло', fails)
     return fails
 
 def main():

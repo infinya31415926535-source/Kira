@@ -120,8 +120,6 @@ const db={
   doc:p=>({
     onSnapshot(cb){if(!docL.has(p))docL.set(p,new Set());docL.get(p).add(cb);setTimeout(()=>cb(docSnap(p)),0);return()=>docL.get(p).delete(cb)},
     async get(){return docSnap(p)},
-    async fresh(){const {data,error}=await sb.from('docs').select('col,data').eq('path',p).maybeSingle();if(error)throw error; // мимо снимка, прямо с сервера
-      if(data)cache.set(p,{col:data.col,data:data.data});else cache.delete(p);notify(p,parentOf(p));return docSnap(p)},
     set:data=>write(p,data),
     async update(data){const v=cache.get(p);if(!v)throw new Error('not found');return write(p,{...v.data,...data})},
     delete:()=>del(p)})

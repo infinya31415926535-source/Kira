@@ -380,7 +380,6 @@ const woToLog=(w,ds)=>openWo({title:w.t,date:ds,items:(w.items||[]).filter(it=>i
 const planEmpty=(t,s,btn,fn)=>h('div',{class:'card',style:'padding:16px'},h('b',null,t),h('p',{class:'muted',style:'margin:6px 0 12px;font-size:14px'},s),h('button',{class:'btn pri',style:'width:100%',on:{click:fn}},btn));
 const goPlanSet=who=>()=>push({v:'planset',who});
 function planCard(ds){const p=PLAN(),who=planWho();
-  if(!p&&typeof MIG!=='undefined'&&MIG)return h('p',{class:'empty'},'Загружаю план…');
   if(!planPeople().length)return planEmpty('Плана пока нет','Задайте тренировки по дням и норму калорий и белка. Здесь будет видно, что делать сегодня.','Настроить план',goPlanSet());
   if(!who)return planEmpty('Вас пока нет в плане','Добавьте себя или отметьте, кто из участников вы.','Настроить план',goPlanSet());
   const pp=p.people[who];if(!Object.keys(pp.w||{}).length)return planEmpty('Тренировок пока нет','Добавьте тренировку и выберите для неё дни.','Добавить тренировки',goPlanSet(who));

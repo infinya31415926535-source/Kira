@@ -1,5 +1,5 @@
 // Выдуманные данные для демо. Даты считаются от сегодняшнего дня.
-// Случай выбирается в localStorage.kira_case: '' с планом, 'noplan' без плана, 'legacy' и 'offline' — старая база для переноса.
+// Случай выбирается в localStorage.kira_case: '' с планом, 'noplan' без плана.
 window.__DEMO=function(){
 const CASE=localStorage.getItem('kira_case')||'';
 const C={"cats": {"exp": [{"id": "prod", "name": "Продукты", "limit": 0}, {"id": "eda", "name": "Еда вне дома", "limit": 0}, {"id": "dom", "name": "Для дома", "limit": 0}, {"id": "byt", "name": "Бытовое", "limit": 0}, {"id": "uhod", "name": "Уход и гигиена", "limit": 0}, {"id": "taxi", "name": "Такси", "limit": 0}, {"id": "svyaz", "name": "Связь", "limit": 0}, {"id": "podp", "name": "Подписки", "limit": 0}, {"id": "odezhda", "name": "Одежда", "limit": 0}, {"id": "other", "name": "Другое", "limit": 0}], "inc": [{"id": "zp", "name": "Зарплата"}, {"id": "podrab", "name": "Подработка"}, {"id": "vozvrat", "name": "Возврат долга"}, {"id": "izdep", "name": "Снятие с накоплений"}, {"id": "inc_other", "name": "Другое"}], "debt": [{"id": "debt_other", "name": "Другое"}], "save": [{"id": "dep", "name": "Депозит"}]}, "buyCats": [], "currency": "₸"};
@@ -47,7 +47,4 @@ if(!CASE)SET.plan={mode:'cycle',cycleName:'Смены 2 через 2',anchor:d(0
  people:{alex:{days:{0:'a',2:'b'},wd:{},off:'walk',goal:'Пробежать 5 км',rules:['Разминка 5 минут'],w:{a:{t:'Верх тела',items:[{ex:'pushup',sets:3,reps:10},{ex:'plank',sets:3,reps:'30 сек',note:'без рывков'}]},b:{t:'Бег',items:[{ex:'run',reps:'2 км'},{ex:'Прыжки на скакалке',sets:3,reps:50}]}}},
   mira:{days:{3:'c'},wd:{},off:'',goal:'',rules:[],w:{c:{t:'Растяжка',items:[{ex:'bridge',sets:2,reps:12}]}}}},
  food:{alex:{kcal:2300,p:120,f:75,c:260,note:''},mira:{kcal:1900,p:85},meals:[{t:'Завтрак',o:['oat','omlet']},{t:'Обед',o:['sup','plov'],hint:'Одно блюдо и салат'}],cook:[{t:'Готовка на неделю',o:['sup']}],limit:'Сладкое по выходным.',shop:['Яйца','Рис','Яблоки'],por:{alex:{oat:{t:'большая тарелка',kcal:500,p:20}}}}};
-// база первых пользователей: их id есть, плана ещё нет, имена и записи выдуманы
-if(CASE==='legacy'||CASE==='offline'){const id={mira:'ademi',alex:'rajan'};SET.extra={any:1};
- return JSON.parse(JSON.stringify(out).replace(/"(mira|alex)"/g,(_,x)=>'"'+id[x]+'"'))}
 return out};
