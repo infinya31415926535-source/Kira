@@ -101,6 +101,88 @@ def plan_checks(pg, go, flush):
     print('план: не прошло', fails)
     return fails
 
+def due_checks(pg):
+    """Сроки: перенос, оплата, крайний срок, прошлый месяц. Возвращает число ошибок."""
+    fails = 0
+
+    def ok(got, want, name):
+        nonlocal fails
+        if got != want:
+            fails += 1
+            print('НЕ ПРОШЛО', name, '| вышло', got, '| нужно', want)
+
+    keep = pg.evaluate("JSON.stringify([S.rec,S.one,S.ops,S.tasks])")
+    due = "payDue().map(e=>[e.name,e.date,e.late,-e.amt])"
+    # каждый случай: регулярные платежи, траты, что должно остаться неоплаченным
+    rent = "{id:'q',name:'Аренда',cat:'dom',amount:50000,day:5,from:'',to:'',since:'2026-01-01'%s}"
+    for extra, ops, want, name in [
+        ("", "", [['Аренда', '2026-12-05', True, 50000], ['Аренда', '2027-01-05', True, 50000], ['Аренда', '2027-02-05', True, 50000]], 'неоплаченное не пропадает с новым месяцем'),
+        (",paid:['2026-12-05'],skip:['2027-01-05']", "", [['Аренда', '2027-02-05', True, 50000]], 'отмеченное и убранное не висит'),
+        (",paid:['2026-12-05','2027-01-05'],move:{'2027-02-05':'2027-02-20'}", "", [['Аренда', '2027-02-20', False, 50000]], 'перенос на другой день'),
+        (",paid:['2026-12-05','2027-01-05'],move:{'2027-02-05':'2027-03-02'}", "", [], 'перенос на следующий месяц'),
+        (",paid:['2026-12-05','2027-01-05'],move:{'2027-02-05':''}", "", [['Аренда', None, False, 50000]], 'без срока'),
+        (",paid:['2026-12-05']", "{type:'exp',cat:'dom',amount:50000,date:'2027-02-09',rec:'q',occ:'2027-01-05'}", [['Аренда', '2027-02-05', True, 50000]], 'январь оплачен в феврале'),
+        (",paid:['2026-12-05','2027-01-05']", "{type:'exp',cat:'dom',amount:20000,date:'2027-02-04',rec:'q'}", [['Аренда', '2027-02-05', True, 30000]], 'оплачена часть'),
+        (",est:true,paid:['2026-12-05','2027-01-05']", "{type:'exp',cat:'dom',amount:47000,date:'2027-02-04',rec:'q'}", [], 'примерная сумма закрыта любой оплатой'),
+        (",since:'2027-02-08'", "", [], 'до добавления платежа не напоминаем'),
+    ]:
+        ok(pg.evaluate(f"(()=>{{S.one=[];S.ops=[{ops}];S.rec=[{rent % extra}];return {due}}})()"), want, name)
+    ok(pg.evaluate("(()=>{S.ops=[];S.rec=[%s];return calc(CUR).parts.dom.rec})()" % (rent % ",paid:['2026-12-05']")), 100000, 'план включает неоплаченное за прошлый месяц')
+    ok(pg.evaluate("(()=>{S.rec=[%s];return freeNow(calc(CUR),500000).free})()" % (rent % ",paid:['2026-12-05','2027-01-05'],move:{'2027-02-05':''}")), 450000, 'платёж без срока вычитается')
+    # оплата одной кнопкой: трата помнит, за какой месяц
+    pg.evaluate("payNow(payDue()[0])")
+    pg.wait_for_timeout(150)
+    ok(pg.evaluate("(()=>{const o=S.ops.find(o=>o.rec==='q');return o&&[o.amount,o.occ,o.date]})()"), [50000, '2027-02-05', '2027-02-10'], 'оплата одной кнопкой')
+    pg.locator('.toast button').click()
+    pg.wait_for_timeout(150)
+    ok(pg.evaluate("S.ops.some(o=>o.rec==='q')"), False, 'отмена оплаты')
+    # окно платежа и «Уже записано» относятся к своему месяцу, второй траты нет
+    for press, field in (('Пропустить в этот раз', 'skip'), ('Оплачено, трата уже записана', 'paid')):
+        pg.evaluate("put('rec','q',{name:'Квартплата',cat:'dom',amount:50000,day:5,from:'2027-01-01',to:'',since:'2026-01-01'})")
+        pg.wait_for_timeout(120)
+        n = pg.evaluate("S.ops.length")
+        pg.evaluate("planAct(payDue().find(e=>e.name==='Квартплата'))")
+        pg.locator('.sheet').get_by_role('button', name=press, exact=True).click()
+        pg.wait_for_timeout(120)
+        ok(pg.evaluate(f"[S.rec.find(r=>r.id==='q').{field},S.ops.length]"), [['2027-01-05'], n], press)
+    # правка платежа не теряет отметки
+    pg.evaluate("openRec(S.rec.find(r=>r.id==='q'))")
+    pg.locator('.sheet').get_by_role('button', name='Крайний срок', exact=True).click()
+    pg.locator('.sheet').get_by_role('button', name='Сохранить', exact=True).click()
+    pg.wait_for_timeout(120)
+    ok(pg.evaluate("(()=>{const r=S.rec.find(r=>r.id==='q');return [r.paid,r.hard,r.since]})()"), [['2027-01-05'], True, '2026-01-01'], 'правка платежа сохраняет отметки')
+    pg.evaluate("remove('rec','q',true)")
+    # дела: желательный срок, крайний срок, перенос и отмена, вопрос через неделю
+    pg.evaluate("""()=>{for(const [id,d] of [['soft',{due:'2027-02-08'}],['hard',{due:'2027-02-08',hard:true}],['old',{due:'2027-01-20'}]])put(pc('tasks'),id,{title:'Дело '+id,status:'todo',proj:'',parent:'',note:'',created:1,doneAt:null,...d});tab('proj')}""")
+    pg.wait_for_timeout(200)
+    row = lambda t: pg.locator('.tr', has_text='Дело ' + t)
+    ok(['срок прошёл' in row(t).inner_text() for t in ('soft', 'hard')], [False, True], 'просрочено только с крайним сроком')
+    ok('Ещё нужно?' in row('old').inner_text(), True, 'вопрос через неделю')
+    row('old').get_by_role('button', name='Ещё нужно', exact=True).click()
+    pg.wait_for_timeout(150)
+    ok('Ещё нужно?' in row('old').inner_text(), False, 'спрашиваем один раз')
+    task = "S.tasks.find(t=>t.id==='soft').due"
+    row('soft').get_by_role('button', name='Завтра', exact=True).click()
+    pg.wait_for_timeout(150)
+    ok(pg.evaluate(task), '2027-02-11', 'перенос на завтра')
+    pg.locator('.toast button').click()
+    pg.wait_for_timeout(150)
+    ok(pg.evaluate(task), '2027-02-08', 'отмена переноса')
+    row('soft').get_by_role('button', name='Без срока', exact=True).click()
+    pg.wait_for_timeout(150)
+    ok(pg.evaluate(task), '', 'дело без срока')
+    # экран после перерыва
+    for seen, want in [('2027-02-09', None), ('2027-02-08', None), ('2027-02-07', 2), ('2027-01-31', 9)]:
+        ok(pg.evaluate(f"(()=>{{localStorage.setItem('kira_seen','{seen}');R.stack=[];seenOk=false;seenChk();const c=R.stack[0];return c?c.gap:null}})()"), want, 'перерыв с ' + seen)
+    pg.evaluate("render()")
+    pg.screenshot(path=str(OUT / 'due-back.png'), full_page=True)
+    ok('Вас не было 9 дней' in pg.inner_text('#app'), True, 'экран после перерыва')
+    pg.get_by_role('button', name='Остальное оставить на сегодня').click()
+    ok(pg.evaluate("[R.tab,R.stack.length]"), ['day', 0], 'возврат к сегодня')
+    pg.evaluate("(()=>{document.querySelectorAll('.toast').forEach(x=>x.remove());R.tab='money';R.stack=[]})()")
+    pg.evaluate("s=>{[S.rec,S.one,S.ops,S.tasks]=JSON.parse(s)}", keep)
+    return fails
+
 def money_checks(b):
     """Подсчёты на выдуманных числах. Дата зафиксирована: 10 февраля 2027."""
     fails = 0
@@ -124,19 +206,20 @@ def money_checks(b):
       S.set.accounts=[{id:'a1',name:'А',balance:100000,at:5,date:'2027-02-01'}];S.set.cats.save=[{id:'dep',name:'Первые'},{id:'s2',name:'Вторые'}];
       S.ops=[op('inc','zp',300000,'2027-02-05'),op('exp','prod',20000,'2027-02-06'),op('inc','vozvrat',5000,'2027-02-07'),op('save','s2',40000,'2027-02-08'),
         op('inc','izdep',15000,'2027-02-09',{from:'s2'}),op('exp','prod',999,'2027-01-20')];
-      S.rec=[{id:'r1',name:'Аренда',cat:'dom',amount:50000,day:31,from:'2027-02-01',to:''},{id:'r2',name:'Курс',cat:'other',amount:7000,day:20,from:'2027-02-15',to:''},
-        {id:'r3',name:'Старое',cat:'other',amount:1,day:20,from:'',to:'2027-01-31'},{id:'r4',name:'Сеансы',cat:'other',amount:9000,each:3000,days:[5,15,31],day:5,from:'',to:''},
-        {id:'r5',name:'Убрано',cat:'other',amount:1,day:12,from:'',to:'',skip:['2027-02-12']}];
+      S.rec=[{id:'r1',name:'Аренда',cat:'dom',amount:50000,day:31,from:'2027-02-01',to:''},{id:'r2',name:'Курс',cat:'other',amount:7000,day:20,from:'2027-02-15',to:'',since:'2027-01-01'},
+        {id:'r3',name:'Старое',cat:'other',amount:1,day:20,from:'',to:'2027-01-31',since:'2027-01-25'},{id:'r4',name:'Сеансы',cat:'other',amount:9000,each:3000,days:[5,15,31],day:5,from:'2027-02-01',to:''},
+        {id:'r5',name:'Убрано',cat:'other',amount:1,day:12,from:'2027-02-01',to:'',skip:['2027-02-12']}];
       S.one=[{id:'n1',name:'Просрочено',cat:'other',amount:2000,month:'2027-02',day:'3'}];S.pinc=[]}""")
     ok(pg.evaluate("(()=>{const c=calc('2027-02');return [c.inc,c.back,c.exp,c.save]})()"), [300000, 20000, 20000, 40000], 'возврат и снятие не доход')
     ok(pg.evaluate("accBal(S.set.accounts[0]).b"), 100000 + 300000 - 20000 + 5000 - 40000 + 15000, 'остаток счёта')
     ok(pg.evaluate("savedNow()"), {'s2|': 25000}, 'снятие из выбранных накоплений')
     ok(pg.evaluate("timeline(calc('2027-02')).map(e=>[e.name,e.d,e.amt])"),
-       [['Аренда', 28, -50000], ['Курс', 20, -7000], ['Сеансы', 15, -3000], ['Сеансы', 28, -3000], ['Просрочено', 3, -2000]], 'платежи февраля, 31-е число')
-    ok(pg.evaluate("(()=>{const c=calc('2027-02');return [c.parts.dom.rec,c.parts.other.rec]})()"), [50000, 16001], 'план на месяц учитывает платёж с середины месяца')
-    ok(pg.evaluate("freeNow(calc('2027-02'),moneyNow(calc('2027-02')).cash).free"), 360000 - 65000, 'можно потратить')
+       [['Аренда', 28, -50000], ['Курс', 20, -7000], ['Сеансы', 10, -3000], ['Сеансы', 15, -3000], ['Сеансы', 28, -3000], ['Просрочено', 10, -2000]], 'платежи февраля, 31-е число')
+    ok(pg.evaluate("(()=>{const c=calc('2027-02');return [c.parts.dom.rec,c.parts.other.rec]})()"), [50000, 16000], 'план на месяц учитывает платёж с середины месяца')
+    ok(pg.evaluate("freeNow(calc('2027-02'),moneyNow(calc('2027-02')).cash).free"), 360000 - 68000, 'можно потратить')
     pg.evaluate("R.tab='money';mgo('cal')")
-    ok('срок прошёл: 3-го' in pg.inner_text('#app'), True, 'просроченный платёж виден в календаре')
+    ok('с 3 февр.' in pg.inner_text('#app'), True, 'неоплаченный платёж виден в календаре')
+    fails += due_checks(pg)
     # правка записей не теряет поля
     pg.evaluate("openOp(S.ops.find(o=>o.from==='s2'))")
     pg.locator('.sheet').get_by_role('button', name='Сохранить', exact=True).click()

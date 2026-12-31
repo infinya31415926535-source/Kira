@@ -61,11 +61,12 @@ function dayView(){
       qtile('scale','Вес',wt?wt+' кг':'',()=>H.ready&&openWeight(SD)),
       qtile('money','Потрачено',spent?money(spent):'',()=>openDaySpend(SD)),
       qtile('check','Задачи',doneT.length+dueT.length?`${doneT.length} из ${doneT.length+dueT.length}`:'',()=>{const e=document.getElementById('dtasks');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}),
-      sleepPill(SD),medPill(SD),waterPill(SD),...quickRow(SD))];
+      sleepPill(SD),medPill(SD),waterPill(SD),...quickRow(SD)),isT?triageBar():null];
   const left=[],right=[];
   left.push(sl('Расписание',h('span',{style:'display:flex;gap:14px'},h('button',{on:{click:()=>openDayTL(SD)}},'по часам'),h('button',{on:{click:()=>openEv({date:SD})}},'+ событие'))),ev.length?h('div',{class:'evl'},ev.map(evRow)):h('p',{class:'empty'},'Ничего по расписанию'));
   left.push(Object.assign(sl(isT?'Задачи на сегодня':'Задачи на день',h('button',{on:{click:()=>openTask({due:SD})}},'+ задача')),{id:'dtasks'}),
     dueT.length||doneT.length?list(dueT.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===SD})),doneT.map(t=>taskCard(t,{proj:true,parent:true,noDue:true}))):h('p',{class:'empty'},'На этот день задач нет'));
+  if(isT)left.push(dayPays());
   if(sugg.length){if(!sugg.some(t=>t.id===PICK))PICK=sugg[0].id;const pk=sugg.find(t=>t.id===PICK);
     const roll=e=>{const o=sugg.filter(t=>t.id!==PICK);if(!o.length)return;PICK=o[Math.floor(Math.random()*o.length)].id;const b=e.currentTarget;b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');setTimeout(render,160)};
     left.push(sl([ici('spark'),'Можно сделать'],h('span',{style:'display:flex;gap:14px;align-items:center'},sugg.length>1?h('button',{class:'dice','aria-label':'Другая задача',on:{click:roll}},ic('dice')):null,h('button',{on:{click:()=>tab('proj')}},'все дела'))),list(taskCard(pk,{proj:true,parent:true})));}

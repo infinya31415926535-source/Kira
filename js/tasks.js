@@ -15,17 +15,17 @@ function doneView(){
     ...g.map(([n,f])=>{const ts=ds.filter(f);return ts.length?[sl(n+' · '+ts.length),list(ts.map(t=>taskCard(t,{proj:true,parent:true})))]:null}));
 }
 function taskCard(t,o={}){
-  const kids=S.tasks.filter(x=>x.parent===t.id);const done=t.status==='done';const late=t.due&&!done&&t.due<TODAY;
+  const kids=S.tasks.filter(x=>x.parent===t.id);const done=t.status==='done';const past=!!t.due&&!done&&t.due<TODAY,late=past&&t.hard;
   const meta=[];
   if(o.proj&&!o.sub){const p=S.proj.find(p=>p.id===t.proj);meta.push(h('span',null,ic('proj'),p?p.name:'Входящие'))}
   if(o.parent&&t.parent){const pt=S.tasks.find(x=>x.id===t.parent);if(pt)meta.push(h('span',null,'↳ '+pt.title))}
   if(t.status==='wait')meta.push(h('span',null,'жду ответа'));
-  if(t.due&&!o.noDue)meta.push(h('span',{class:late?'late':''},(late?'был срок ':'')+fmtDue(t.due)));
+  if(t.due&&!o.noDue)meta.push(h('span',{class:late?'late':''},late?'срок прошёл '+dShort(t.due):past?sinceTxt(t.due):fmtDue(t.due)));if(t.hard&&t.due&&!done&&!past)meta.push(h('span',null,'крайний срок'));
   if(kids.length)meta.push(h('span',null,`${kids.filter(k=>k.status==='done').length}/${kids.length}`));
   if(t.note)meta.push(h('span',null,t.note));
   return h('div',{class:'tr'+(o.sub?' sub':'')+(done?' isdone':'')},
     h('button',{class:'ck '+(t.status||'todo'),'aria-label':done?'Вернуть в работу':'Отметить сделанным',on:{click:()=>toggleTask(t)}},done?ic('check'):null),
-    h('button',{class:'tx',on:{click:()=>openTask(t)}},h('b',null,t.title),meta.length?h('span',{class:'meta'},meta):null));
+    h('button',{class:'tx',on:{click:()=>openTask(t)}},h('b',null,t.title),meta.length?h('span',{class:'meta'},meta):null),past?taskActs(t,o.all):null);
 }
 const list=(...c)=>{const k=c.flat(3).filter(x=>x!=null&&x!==false);return k.length?h('div',{class:'list'},k):null};
 const lrow=(icon,title,metaKids,right,fn)=>h(fn?'button':'div',{class:'lr',on:fn?{click:fn}:null},icon?h('span',{class:'li2'},ic(icon)):null,h('span',{class:'t'},h('b',null,title),metaKids&&[].concat(metaKids).filter(Boolean).length?h('span',{class:'meta'},metaKids):null),right||null);
@@ -49,8 +49,8 @@ function projectsView(){
       lrow('repeat','Расписание',(()=>{const nm_=new Date();const now=pad(nm_.getHours())+':'+pad(nm_.getMinutes());const srt=a=>[...a].filter(x=>!x.tail).sort((a,b)=>(a.from||'').localeCompare(b.from||''));const t=srt(dayItems(TODAY)).filter(x=>(x.e||x).start&&((x.e||x).end||(x.e||x).start)>=now)[0];const tm=srt(dayItems(addD(TODAY,1)))[0];const e=t?(t.e||t):tm?(tm.e||tm):null;return e?[h('span',null,(t?'сегодня ':'завтра ')+(e.start||'')+' · '+e.title)]:[h('span',null,'на сегодня и завтра пусто')]})(),null,()=>push({v:'sched'})),
       lrow('note','Заметки',[h('span',null,'идеи, черновики, наработки')],cnt(S.notes.length),()=>push({v:'notes'})),
       lrow('check','Сделано',[h('span',null,(()=>{const n=S.tasks.filter(t=>t.status==='done'&&doneDay(t)>=addD(TODAY,-6)).length;return n?'за 7 дней: '+n:'выполненные задачи'})())],null,()=>push({v:'done'})),lrow('pstar','План на год',[h('span',null,(yearDoc()||{}).period||'цели и шаги по порядку')],null,()=>{YR.open=null;push({v:'year'})})),
-    soon.length?(()=>{const g=[['Просрочено',t=>t.due<TODAY,'warn'],['Сегодня',t=>t.due===TODAY],['Завтра',t=>t.due===addD(TODAY,1)],['На неделе',t=>t.due>addD(TODAY,1)]];
-      return g.map(([n,f,c])=>{const ts=soon.filter(f);return ts.length?[sl(h('span',{class:c||''},n+' · '+ts.length)),list(ts.map(t=>taskCard(t,{proj:true,parent:true,noDue:n==='Сегодня'||n==='Завтра'})))]:null})})():null,
+    soon.length?(()=>{const g=[['Просрочено',t=>t.due<TODAY&&t.hard,'warn'],['Сегодня',t=>t.due===TODAY||(t.due<TODAY&&!t.hard)],['Завтра',t=>t.due===addD(TODAY,1)],['На неделе',t=>t.due>addD(TODAY,1)]];
+      return g.map(([n,f,c])=>{const ts=soon.filter(f);return ts.length?[sl(h('span',{class:c||''},n+' · '+ts.length)),list(ts.map(t=>taskCard(t,{proj:true,parent:true,noDue:t.due===TODAY||n==='Завтра'})))]:null})})():null,
     wait.length?[sl('Жду ответа'),list(wait.map(t=>taskCard(t,{proj:true,parent:true})))]:null,
     sl('Проекты',h('button',{on:{click:()=>openProj({})}},'+ проект')),
     h('div',{class:'list'},projs.map(p=>{const all=S.tasks.filter(t=>t.proj===p.id);const d=all.filter(t=>t.status==='done').length;const open=all.filter(t=>t.status!=='done');const nx=open.filter(t=>!S.tasks.some(k=>k.parent===t.id&&k.status!=='done')).sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1)[0];
@@ -88,12 +88,12 @@ function openProj(p){
       if(await put(pc('proj'),p.id,{...clean(p),name:v.name.trim(),icon:v.icon.trim(),order:p.order??Date.now()})){close();toast('Сохранено')}},close));
 }
 function openTask(t){
-  const v={title:t.title||'',proj:t.proj??'',parent:t.parent||'',status:t.status||'todo',due:t.due||'',note:t.note||''};
+  const v={title:t.title||'',proj:t.proj??'',parent:t.parent||'',status:t.status||'todo',due:t.due||'',hard:!!t.hard,note:t.note||''};
   const {box,close}=sheet();const err=h('div',{class:'err'});
   const kids=t.id?S.tasks.filter(x=>x.parent===t.id):[];
   let inp;
   const save=async()=>{if(!v.title.trim()){err.textContent='Впишите задачу';return}
-    const data={...clean(t),title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null,...(t.order!=null?{order:t.order}:{})};
+    const data={...clean(t),title:v.title.trim(),proj:v.proj,parent:v.parent,status:v.status,due:v.due,hard:v.hard&&!!v.due,note:v.note.trim(),created:t.created||Date.now(),doneAt:v.status==='done'?(t.doneAt||TODAY):null,...(t.order!=null?{order:t.order}:{})};
     if(await put(pc('tasks'),t.id,data)){if(t.id&&v.proj!==(t.proj||''))for(const k of kids)await put(pc('tasks'),k.id,{...clean(k),proj:v.proj});close();toast('Сохранено')}};
   const draw=()=>{const parents=S.tasks.filter(x=>(x.proj||'')===v.proj&&!x.parent&&x.id!==t.id&&x.status!=='done');
     inp=h('input',{type:'text',value:v.title,placeholder:'Что сделать',on:{input:x=>v.title=x.target.value}});
@@ -101,7 +101,7 @@ function openTask(t){
       field('Статус',chips(TS.map(x=>x[1]),TSL[v.status],l=>{v.status=TS.find(x=>x[1]===l)[0];draw()})),
       field('Проект',h('div',{class:'chips'},[{id:'',name:'Входящие'},...[...S.proj].sort((a,b)=>(a.order||0)-(b.order||0))].map(p=>h('button',{type:'button',class:'chip'+(v.proj===p.id?' on':''),on:{click:()=>{v.proj=p.id;v.parent='';draw()}}},p.name)))),
       !kids.length&&parents.length?field('Это подзадача для',h('div',{class:'chips'},[{id:'',title:'нет, отдельная'},...parents].map(p=>h('button',{type:'button',class:'chip'+(v.parent===p.id?' on':''),on:{click:()=>{v.parent=p.id;draw()}}},p.title)))):null,
-      field('День (необязательно)',h('input',{type:'date',value:v.due,on:{input:x=>v.due=x.target.value}})),
+      field('День (необязательно)',h('input',{type:'date',value:v.due,on:{input:x=>v.due=x.target.value}})),hardChip(v),
       field('Заметка',h('input',{type:'text',value:v.note,placeholder:'необязательно',on:{input:x=>v.note=x.target.value}})),err,
       t.id&&!t.parent?h('button',{class:'btn add',on:{click:()=>{close();openTask({proj:t.proj||'',parent:t.id})}}},'+ Подзадача'):null,
       actions(!!t.id,async()=>{const more=kids.map(k=>[pc('tasks'),k.id,clean(k)]);for(const k of kids)await remove(pc('tasks'),k.id,true);return remove(pc('tasks'),t.id,false,more)},save,close))};

@@ -237,7 +237,7 @@ function build(D, fam) {
     list.forEach(t => {
       const r = w.addStack(); r.spacing = 8; r.centerAlignContent();
       const dd = diffD(t.due, TODAY);
-      chip(r, dd < 0 ? 'срок!' : dd === 0 ? 'сегодня' : dd === 1 ? 'завтра' : `${+t.due.slice(8)} ${MON[+t.due.slice(5, 7) - 1]}`, dd < 0 ? C.warn : C.acc);
+      chip(r, dd < 0 && t.hard ? 'срок!' : dd <= 0 ? 'сегодня' : dd === 1 ? 'завтра' : `${+t.due.slice(8)} ${MON[+t.due.slice(5, 7) - 1]}`, dd < 0 && t.hard ? C.warn : C.acc);
       txt(r, t.title || '', 13, C.text, MF(13));
       r.addSpacer();
       w.addSpacer(6);

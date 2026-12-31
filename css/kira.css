@@ -352,3 +352,12 @@ button.cyc{text-align:left;color:var(--ink);min-height:64px}
 .psx{padding:10px 12px;margin-bottom:8px}.psh{display:flex;align-items:center;gap:4px}.psh b{flex:1}
 .ps2{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.ps2 label{font-size:12px;color:var(--mute)}.ps2 input{color:var(--ink);margin-top:4px}
 .psown{display:flex;gap:8px;align-items:center;margin-top:8px}.psown input{flex:1}.psown .btn{width:auto;padding:0 16px}.psn{width:18px;text-align:center;flex:none}
+
+/* сроки: кнопки у того, что осталось с прошлых дней */
+.lact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.lact button{display:grid;place-items:center;min-height:36px;padding:6px 10px;border-radius:12px;background:var(--card2);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap}
+.lact .pri{background:var(--acc);color:var(--accInk);font-weight:600}
+.lask{grid-column:1/-1;font-size:13px;color:var(--mute);margin-bottom:-4px}
+.tr>.ci{justify-self:center;margin-top:2px}
+.payn{display:flex!important;justify-content:space-between;gap:10px}.payn .num{white-space:nowrap}
+.trg{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:12px 16px;text-align:left;font-size:15px}.trg span{flex:1}.trg .ico{width:16px;height:16px;color:var(--mute)}

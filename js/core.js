@@ -150,6 +150,7 @@ const fmtDue=d=>{const n=diffD(d,TODAY);return n===0?'сегодня':n===1?'з�
 const clean=o=>{const c={...o};delete c.id;return c};
 const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 let lErr=0;function loadErr(){if(lErr++)return;const b=h('div',{class:'toast tbtn'},'Часть данных не загрузилась',h('button',{on:{click:()=>location.reload()}},'Обновить'));document.body.append(b);setTimeout(()=>b.remove(),8000)}
+function undoToast(msg,fn){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},msg,h('button',{on:{click:async()=>{b.remove();if(await fn()!==false)toast('Возвращено')}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
 function toast(t){const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
 // ---------- данные ----------
@@ -179,7 +180,7 @@ async function put(col,id,data){
 async function remove(col,id,quiet,more=[]){let old=null;try{const g=await db.doc(col+'/'+id).get();if(g.exists)old=JSON.parse(JSON.stringify(g.data()))}catch(e){}
   try{await db.doc(col+'/'+id).delete()}catch(e){toast(e&&e.code==='offline'?'Нет сети — не удалилось':'Не удалилось');return false}
   if(quiet)return true;
-  if(old){document.querySelectorAll('.toast').forEach(x=>x.remove());const b=h('div',{class:'toast tbtn'},'Удалено',h('button',{on:{click:async()=>{b.remove();if(await put(col,id,old)){for(const [c,i,d] of more)await put(c,i,d);toast('Возвращено')}}}},'Отменить'));document.body.append(b);setTimeout(()=>b.remove(),5000)}
+  if(old)undoToast('Удалено',async()=>{if(!await put(col,id,old))return false;for(const [c,i,d] of more)await put(c,i,d)});
   return true}
 let saving=Promise.resolve();let rt=0;const rerender=()=>{clearTimeout(rt);rt=setTimeout(render,40)};
 function saveSet(){render();saving=saving.then(()=>put('app','settings',JSON.parse(JSON.stringify(S.set)))).then(ok=>{if(ok)toast('Сохранено')})}
@@ -201,9 +202,10 @@ function render(){
   if(!db||!S.got.has('set')){rc(topEl,h('div',{class:'ttl'},'Кира'));return}
   if(!S.set){rc(topEl,h('div',{class:'ttl'},''));setup();return}
   document.title=S.set.name;
+  seenChk();
   const cur=R.stack[R.stack.length-1];
   if(!cur||cur.v!=='intim')P.unlocked=false;
-  if(cur)({mdet:mDetView,plan:planView,planset:planSetView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
+  if(cur)({mdet:mDetView,triage:triageView,plan:planView,planset:planSetView,done:doneView,project:projectView,notes:notesView,year:yearView,buy:buyView,sched:schedListView,settings:setView,intim:intimView})[cur.v](cur);
   else({day:dayView,proj:projectsView,health:healthView,money:moneyView})[R.tab]();
 }
 
